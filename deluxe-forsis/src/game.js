@@ -1313,60 +1313,17 @@ const USER_HEAD = [
   '..........oo...........'];
 const headCache = {};
 function userHead(hc) { return headCache[hc] || (headCache[hc] = mkSpr(USER_HEAD, { o: KP.o, G: '#141824', H: '#7ad0ff', m: KP.m, d: KP.d, h: hc, e: hc === KP.m ? KP.d : shade(hc, .7) })); }
-// 사용자가 직접 찍은 전신 도트 (33×37). # 테두리 · m 몸 · w 흰색(주먹·렌즈 반사·신발) · r 신발 · y 팔다리
-const USER_FULL = [
-  '........................#........',
-  '.......................#m#.......',
-  '.................#....#m#........',
-  '................#....#mm#........',
-  '...............##...#mm#....##...',
-  '..............#m#..#mmm#...#mm#..',
-  '.............#mm#.#mmmm#..#mm#...',
-  '............#mm#..#mmmm#.#mm#....',
-  '...........#mmm#.#mmmm#.#mmm#....',
-  '...........#mmm##mmmmm#.#mm#.....',
-  '..........#mmmm#mmmmmmm#mmm#.....',
-  '.......#..#mmmm#mmmmmmmmmmm#.....',
-  '.......###mmmmmmmmmmmmmmmm#..#...',
-  '........##mmmmmmmmmmmmmmmm#.###..',
-  '........###mmmmmmmmmmmmmmm###....',
-  '........####mmmmmmmmmmmmm####....',
-  '.........####mmmmmmmmmmm####.....',
-  '.........#####mmmmmmmmm#####.....',
-  '........#########mmmmm#####......',
-  '.......#yy#####w##mm##ww###......',
-  '......#y#######ww#####w#####.....',
-  '.....#y#.######www###ww###y###...',
-  '...###y#.#m###www####w##m##www#..',
-  '..#www##.#mmm##w###m###mm#wwwww#.',
-  '.#wwwww#.#mmmm####mmm##mmm#wwww#.',
-  '.#wwwww#.#mmmmmm#mmmmmmmm####ww#.',
-  '.#www#w#..##mmmmmm###mmm#.#www#..',
-  '.##ww##.....##mmmmmmmmm#...####..',
-  '..####........##mmmmmm##.........',
-  '..............#y###m###y#........',
-  '.............#y#...#..#y#........',
-  '...........##y#.......###........',
-  '.........##w###.......####.......',
-  '.......###ww#rr#.....#r#w##......',
-  '......#rrr#w##r#.....#r##rr#.....',
-  '.....#rrrr#ww#r#.....##w#rrr#....',
-  '.....###########.....########....'];
+// 사용자가 직접 찍은 전신 도트(q = 원본, 비스듬한 모습)와 거기서 만든 정면·뒤·옆 모습.
+// g: 그림 (# 테두리 · m 몸 · w 흰색 · r 신발 · y 팔다리) / p: 조각 (b 몸통 · a 왼팔 · f 오른주먹 · F 몸통에도 남는 칸 · l 왼다리 · r 오른다리)
+const USER_VIEWS = {"q": {"x0": -2, "g": ["........................#........", ".......................#m#.......", ".................#....#m#........", "................#....#mm#........", "...............##...#mm#....##...", "..............#m#..#mmm#...#mm#..", ".............#mm#.#mmmm#..#mm#...", "............#mm#..#mmmm#.#mm#....", "...........#mmm#.#mmmm#.#mmm#....", "...........#mmm##mmmmm#.#mm#.....", "..........#mmmm#mmmmmmm#mmm#.....", ".......#..#mmmm#mmmmmmmmmmm#.....", ".......###mmmmmmmmmmmmmmmm#..#...", "........##mmmmmmmmmmmmmmmm#.###..", "........###mmmmmmmmmmmmmmm###....", "........####mmmmmmmmmmmmm####....", ".........####mmmmmmmmmmm####.....", ".........#####mmmmmmmmm#####.....", "........#########mmmmm#####......", ".......#yy#####w##mm##ww###......", "......#y#######ww#####w#####.....", ".....#y#.######www###ww###y###...", "...###y#.#m###www####w##m##www#..", "..#www##.#mmm##w###m###mm#wwwww#.", ".#wwwww#.#mmmm####mmm##mmm#wwww#.", ".#wwwww#.#mmmmmm#mmmmmmmm####ww#.", ".#www#w#..##mmmmmm###mmm#.#www#..", ".##ww##.....##mmmmmmmmm#...####..", "..####........##mmmmmm##.........", "..............#y###m###y#........", ".............#y#...#..#y#........", "...........##y#.......###........", ".........##w###.......####.......", ".......###ww#rr#.....#r#w##......", "......#rrr#w##r#.....#r##rr#.....", ".....#rrrr#ww#r#.....##w#rrr#....", ".....###########.....########...."], "p": ["........................b........", ".......................bbb.......", ".................b....bbb........", "................b....bbbb........", "...............bb...bbbb....bb...", "..............bbb..bbbbb...bbbb..", ".............bbbb.bbbbbb..bbbb...", "............bbbb..bbbbbb.bbbb....", "...........bbbbb.bbbbbb.bbbbb....", "...........bbbbbbbbbbbb.bbbb.....", "..........bbbbbbbbbbbbbbbbbb.....", ".......b..bbbbbbbbbbbbbbbbbb.....", ".......bbbbbbbbbbbbbbbbbbbb..b...", "........bbbbbbbbbbbbbbbbbbb.bbb..", "........bbbbbbbbbbbbbbbbbbbbb....", "........bbbbbbbbbbbbbbbbbbbbb....", ".........bbbbbbbbbbbbbbbbbbb.....", ".........bbbbbbbbbbbbbbbbbbb.....", "........bbbbbbbbbbbbbbbbbbb......", ".......aaabbbbbbbbbbbbbbbbb......", "......aabbbbbbbbbbbbbbbbbbbb.....", ".....aaa.bbbbbbbbbbbbbbbbbffff...", "...aaaaa.bbbbbbbbbbbbbbbbbFffff..", "..aaaaaa.bbbbbbbbbbbbbbbbbffffff.", ".aaaaaaa.bbbbbbbbbbbbbbbbbFfffff.", ".aaaaaaa.bbbbbbbbbbbbbbbbbFfffff.", ".aaaaaaa..bbbbbbbbbbbbbbb.Fffff..", ".aaaaaa.....bbbbbbbbbbbb...ffff..", "..aaaa........bbbbbbbbbb.........", "..............llbbbbbbbrr........", ".............lll...b..rrr........", "...........llll.......rrr........", ".........llllll.......rrrr.......", ".......lllllllll.....rrrrrr......", "......llllllllll.....rrrrrrr.....", ".....lllllllllll.....rrrrrrrr....", ".....lllllllllll.....rrrrrrrr...."]}, "front": {"x0": -3, "g": [".......................................", "...................#...................", "..................#m#..................", "................#.#m#.#................", "...............##.#m#.##...............", "..............#m##mmm##m#..............", ".............#mm##mmm##mm#.............", "............#mm#.#mmm#.#mm#............", "...........#mmm#.#mmm#.#mmm#...........", "...........#mmm##mmmmm##mmm#...........", "..........#mmmm#mmmmmmm#mmmm#..........", ".......#..#mmmm#mmmmmmm#mmmm#..#.......", ".......###mmmmmmmmmmmmmmmmmmm###.......", "........##mmmmmmmmmmmmmmmmmmm##........", "........###mmmmmmmmmmmmmmmmm###........", "........####mmmmmmmmmmmmmmm####........", ".........####mmmmmmmmmmmmm####.........", ".........#####mmmmmmmmmmm#####.........", "........#########mmmmm#########........", ".......#yy#####w##mmm##w#####yy#.......", "......#y#######ww#####ww#######y#......", ".....#y#.######www###www######.#y#.....", "...###y#.#m###www#####www###m#.#y###...", "..#www##.#mmm##w###m###w##mmm#.##www#..", ".#wwwww#.#mmmm####mmm####mmmm#.#wwwww#.", ".#wwwww#.#mmmmmm#mmmmm#mmmmmm#.#wwwww#.", ".#www#w#..##mmmmmm###mmmmmm##..#w#www#.", ".##ww##.....##mmmmmmmmmmm##.....##ww##.", "..####........##mmmmmmm##........####..", "..............#y###m###y#..............", ".............#y#...#...#y#.............", "...........##y#.........#y##...........", ".........##w###.........###w##.........", ".......###ww#rr#.......#rr#ww###.......", "......#rrr#w##r#.......#r##w#rrr#......", ".....#rrrr#ww#r#.......#r#ww#rrrr#.....", ".....###########.......###########....."], "p": [".......................................", "...................b...................", "..................bbb..................", "................b.bbb.b................", "...............bb.bbb.bb...............", "..............bbbbbbbbbbb..............", ".............bbbbbbbbbbbbb.............", "............bbbb.bbbbb.bbbb............", "...........bbbbb.bbbbb.bbbbb...........", "...........bbbbbbbbbbbbbbbbb...........", "..........bbbbbbbbbbbbbbbbbbb..........", ".......b..bbbbbbbbbbbbbbbbbbb..b.......", ".......bbbbbbbbbbbbbbbbbbbbbbbbb.......", "........bbbbbbbbbbbbbbbbbbbbbbb........", "........bbbbbbbbbbbbbbbbbbbbbbb........", "........bbbbbbbbbbbbbbbbbbbbbbb........", ".........bbbbbbbbbbbbbbbbbbbbb.........", ".........bbbbbbbbbbbbbbbbbbbbb.........", "........bbbbbbbbbbbbbbbbbbbbbbb........", ".......aaabbbbbbbbbbbbbbbbbbbfff.......", "......aabbbbbbbbbbbbbbbbbbbbbbbff......", ".....aaa.bbbbbbbbbbbbbbbbbbbbb.fff.....", "...aaaaa.bbbbbbbbbbbbbbbbbbbbb.fffff...", "..aaaaaa.bbbbbbbbbbbbbbbbbbbbb.ffffff..", ".aaaaaaa.bbbbbbbbbbbbbbbbbbbbb.fffffff.", ".aaaaaaa.bbbbbbbbbbbbbbbbbbbbb.fffffff.", ".aaaaaaa..bbbbbbbbbbbbbbbbbbb..fffffff.", ".aaaaaa.....bbbbbbbbbbbbbbb.....ffffff.", "..aaaa........bbbbbbbbbbb........ffff..", "..............llbbbbbbbrr..............", ".............lll...b...rrr.............", "...........llll.........rrrr...........", ".........llllll.........rrrrrr.........", ".......lllllllll.......rrrrrrrrr.......", "......llllllllll.......rrrrrrrrrr......", ".....lllllllllll.......rrrrrrrrrrr.....", ".....lllllllllll.......rrrrrrrrrrr....."]}, "back": {"x0": -3, "g": [".......................................", "...................#...................", "..................#m#..................", "................#.#m#.#................", "...............##.#m#.##...............", "..............#m##mmm##m#..............", ".............#mm##mmm##mm#.............", "............#mm#.#mmm#.#mm#............", "...........#mmm#.#mmm#.#mmm#...........", "...........#mmm##mmmmm##mmm#...........", "..........#mmmm#mmmmmmm#mmmm#..........", ".......#..#mmmmmmmmmmmmmmmmm#..#.......", ".......###mmmmmmmmmmmmmmmmmmm###.......", "........#mmmmmmmmmmmmmmmmmmmmm#........", "........#mmmmmmmmmmmmmmmmmmmmm#........", "........##mmmmm#mmmmmmm#mmmmm##........", ".........#mmmmmm#mmmmm#mmmmmm#.........", ".........#mmmmmm#mmmmm#mmmmmm#.........", "........##mmmmmmmmmmmmmmmmmmm##........", ".......#yymmmmmmmmm#mmmmmmmmmyy#.......", "......#y##mmmmmmmmm#mmmmmmmmm##y#......", ".....#y#.#mmmmmmmmm#mmmmmmmmm#.#y#.....", "...###y#.#mmmmmmmmmmmmmmmmmmm#.#y###...", "..#www##.#mmmmmmmmmmmmmmmmmmm#.##www#..", ".#wwwww#.#mmmmmmmmmmmmmmmmmmm#.#wwwww#.", ".#wwwww#.#mmmmmmmmmmmmmmmmmmm#.#wwwww#.", ".#www#w#..##mmmmmmmmmmmmmmm##..#w#www#.", ".##ww##.....##mmmmmmmmmmm##.....##ww##.", "..####........#mmmmmmmmm#........####..", "..............#y###m###y#..............", ".............#y#...#...#y#.............", "...........##y#.........#y##...........", ".........##w###.........###w##.........", ".......###ww#rr#.......#rr#ww###.......", "......#rrr#w##r#.......#r##w#rrr#......", ".....#rrrr#ww#r#.......#r#ww#rrrr#.....", ".....###########.......###########....."], "p": [".......................................", "...................b...................", "..................bbb..................", "................b.bbb.b................", "...............bb.bbb.bb...............", "..............bbbbbbbbbbb..............", ".............bbbbbbbbbbbbb.............", "............bbbb.bbbbb.bbbb............", "...........bbbbb.bbbbb.bbbbb...........", "...........bbbbbbbbbbbbbbbbb...........", "..........bbbbbbbbbbbbbbbbbbb..........", ".......b..bbbbbbbbbbbbbbbbbbb..b.......", ".......bbbbbbbbbbbbbbbbbbbbbbbbb.......", "........bbbbbbbbbbbbbbbbbbbbbbb........", "........bbbbbbbbbbbbbbbbbbbbbbb........", "........bbbbbbbbbbbbbbbbbbbbbbb........", ".........bbbbbbbbbbbbbbbbbbbbb.........", ".........bbbbbbbbbbbbbbbbbbbbb.........", "........bbbbbbbbbbbbbbbbbbbbbbb........", ".......aaabbbbbbbbbbbbbbbbbbbfff.......", "......aabbbbbbbbbbbbbbbbbbbbbbbff......", ".....aaa.bbbbbbbbbbbbbbbbbbbbb.fff.....", "...aaaaa.bbbbbbbbbbbbbbbbbbbbb.fffff...", "..aaaaaa.bbbbbbbbbbbbbbbbbbbbb.ffffff..", ".aaaaaaa.bbbbbbbbbbbbbbbbbbbbb.fffffff.", ".aaaaaaa.bbbbbbbbbbbbbbbbbbbbb.fffffff.", ".aaaaaaa..bbbbbbbbbbbbbbbbbbb..fffffff.", ".aaaaaa.....bbbbbbbbbbbbbbb.....ffffff.", "..aaaa........bbbbbbbbbbb........ffff..", "..............llbbbbbbbrr..............", ".............lll...b...rrr.............", "...........llll.........rrrr...........", ".........llllll.........rrrrrr.........", ".......lllllllll.......rrrrrrrrr.......", "......llllllllll.......rrrrrrrrrr......", ".....lllllllllll.......rrrrrrrrrrr.....", ".....lllllllllll.......rrrrrrrrrrr....."]}, "side": {"x0": -2, "g": ["........................#........", ".......................#m#.......", ".................#....#m#........", "................#....#mm#........", "...............##...#mm#....##...", "..............#m#..#mmm#...#mm#..", ".............#mm#.#mmmm#..#mm#...", "............#mm#..#mmmm#.#mm#....", "...........#mmm#.#mmmm#.#mmm#....", "...........#mmm##mmmmm#.#mm#.....", "..........#mmmm#mmmmmmm#mmm#.....", "..........#mmmmmmmmmmmmmmmm#.....", "..........#mmmmmmmmmmmmmmm#..#...", "..........#mmmmmmmmmmmmmmm#.###..", "..........###mmmmmmmmmmmmm###....", "..........######mmmmmmmmm####....", "..........#mm######mmmmm####.....", "..........#mmmmm#####mm#####.....", "..........#mmmmmmmm########......", "..........#mmmmmmmmm##ww###......", "..........#mmmmmmmm###w#####.....", "..........#mmmmmmmm##ww###y###...", ".........#mmmmmmmmm##w##m##www#..", ".........#mmmmmmmmmm###mm#wwwww#.", ".........#mmmmmmmmmmm##mmm#wwww#.", ".........#mmmmmmmmmmmmmmm####ww#.", "..........##mmmmmm###mmm#.#www#..", "............##mmmmmmmmm#...####..", "..............##mmmmmm##.........", "................###m###y#........", "...................#..#y#........", "......................###........", "......................####.......", ".....................#r#w##......", ".....................#r##rr#.....", ".....................##w#rrr#....", ".....................########...."], "p": ["........................b........", ".......................bbb.......", ".................b....bbb........", "................b....bbbb........", "...............bb...bbbb....bb...", "..............bbb..bbbbb...bbbb..", ".............bbbb.bbbbbb..bbbb...", "............bbbb..bbbbbb.bbbb....", "...........bbbbb.bbbbbb.bbbbb....", "...........bbbbbbbbbbbb.bbbb.....", "..........bbbbbbbbbbbbbbbbbb.....", "..........bbbbbbbbbbbbbbbbbb.....", "..........bbbbbbbbbbbbbbbbb..b...", "..........bbbbbbbbbbbbbbbbb.bbb..", "..........bbbbbbbbbbbbbbbbbbb....", "..........bbbbbbbbbbbbbbbbbbb....", "..........bbbbbbbbbbbbbbbbbb.....", "..........bbbbbbbbbbbbbbbbbb.....", "..........bbbbbbbbbbbbbbbbb......", "..........bbbbbbbbbbbbbbbbb......", "..........bbbbbbbbbbbbbbbbbb.....", "..........bbbbbbbbbbbbbbbbffff...", ".........bbbbbbbbbbbbbbbbbFffff..", ".........bbbbbbbbbbbbbbbbbffffff.", ".........bbbbbbbbbbbbbbbbbFfffff.", ".........bbbbbbbbbbbbbbbbbFfffff.", "..........bbbbbbbbbbbbbbb.Fffff..", "............bbbbbbbbbbbb...ffff..", "..............bbbbbbbbbb.........", "................bbbbbbbrr........", "...................b..rrr........", "......................rrr........", "......................rrrr.......", ".....................rrrrrr......", ".....................rrrrrrr.....", ".....................rrrrrrrr....", ".....................rrrrrrrr...."], "legB": [".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", ".................................", "...............y#................", "..............#y#................", "..............###................", "..............####...............", ".............#r#w##..............", ".............#r##rr#.............", ".............##w#rrr#............", ".............########............"]}};
 const UC = { o: '#0c0c12', m: '#acf0bf' };
 const partCache = {};
-function userParts(ab) {
-  const k = ab || 'none'; if (partCache[k]) return partCache[k];
-  const fc = ab ? elem(ab).col : '#ffffff', pal = { '#': UC.o, m: UC.m, w: '#ffffff', r: '#cf4747', y: '#f1efb9' }, palF = Object.assign({}, pal, { w: fc });
-  const cut = (pick, pl = pal) => mkSpr(USER_FULL.map((row, r) => row.split('').map((ch, c) => pick(r, c, ch) ? ch : '.').join('')), pl);
-  // 조각 나누기 (행 r, 열 c는 위 그림 기준)
-  const inArmL = (r, c) => r >= 19 && r <= 28 && c <= (r === 19 ? 9 : 7);
-  const inFistR = (r, c) => r >= 21 && r <= 27 && c >= 26;
-  const inLegL = (r, c) => r >= 29 && c <= 15, inLegR = (r, c) => r >= 29 && c >= (r === 29 ? 23 : 21);
-  const rowsOf = pick => { const o = []; for (let y = 29; y < USER_FULL.length; y++) o.push({ y, c: mkSpr(USER_FULL.map((row, r) => r === y ? row.split('').map((ch, c) => pick(r, c) ? ch : '.').join('') : '.'.repeat(row.length)), pal) }); return o; };
-  return partCache[k] = {
-    body: cut((r, c, ch) => !inArmL(r, c) && !inLegL(r, c) && !inLegR(r, c) && (!inFistR(r, c) || (c === 26 && ch === '#'))),
-    armL: cut((r, c) => inArmL(r, c), palF), fistR: cut((r, c) => inFistR(r, c), palF),
-    legL: rowsOf(inLegL), legR: rowsOf(inLegR) };
+function userParts(ab, view) {
+  const k = (ab || 'none') + view; if (partCache[k]) return partCache[k];
+  const V = USER_VIEWS[view], fc = ab ? elem(ab).col : '#ffffff', pal = { '#': UC.o, m: UC.m, w: '#ffffff', r: '#cf4747', y: '#f1efb9' }, palF = Object.assign({}, pal, { w: fc });
+  const cut = (ids, pl = pal) => mkSpr(V.g.map((row, r) => row.split('').map((ch, c) => ids.includes(V.p[r][c]) ? ch : '.').join('')), pl);
+  const rowsOf = (id, G = V.g, any = false) => { const o = []; for (let y = 29; y < G.length; y++) o.push({ y, c: mkSpr(G.map((row, r) => r === y ? row.split('').map((ch, c) => any || V.p[r][c] === id ? ch : '.').join('') : '.'.repeat(row.length)), pal) }); return o; };
+  return partCache[k] = { x0: V.x0, body: cut('bF'), armL: cut('a', palF), fistR: cut('fF', palF), legL: V.legB ? rowsOf('', V.legB, true) : rowsOf('l'), legR: rowsOf('r') };
 }
 const fistCache = {};
 function fistSpr(ab) {
@@ -1379,13 +1336,18 @@ function composeKarbai(p) {
   const st = p.state, isFull = p.mouth && p.mouth.length > 0, puff = st === 'hover' || isFull, t = Loop.frame;
   if (st === 'stone') { kc.drawImage(SPR.stone, 9, 17); return; }
   // 몸 전체가 사용자가 직접 찍은 도트다. 몸통·왼팔·오른주먹·두 다리로 잘라 두고, 동작에 따라 조각을 옮겨 붙인다
-  const U = userParts(p.ability), X0 = -2, Y0 = -8, t2 = t;
   const walking = p.on && Math.abs(p.vx) > .3, run = walking && Math.abs(p.vx) > 2.2, air = !p.on;
-  const cyc = Math.floor(p.anim * (run ? .5 : .6)) % 4, bob = walking && (cyc === 1 || cyc === 3) ? -1 : 0, flapK = Math.floor(t / 4) % 2;
+  // 방향: 걷기·달리기·돌진은 옆모습, 가만히 서서 위를 누르면 뒷모습, 가드와 타이틀은 정면, 나머지는 원본(비스듬한 모습)
+  const idle = st === 'normal' && p.on && !walking;
+  const view = p.view || (walking && st === 'normal' || st === 'rush' || st === 'slide' ? 'side' : idle && p === P && Input.held.up ? 'back' : st === 'guard' ? 'front' : 'q');
+  const U = userParts(p.ability, view), X0 = U.x0, Y0 = -8, t2 = t, flat = view === 'front' || view === 'back';
+  const cyc = Math.floor(p.anim * (run ? .5 : .6)) % 4, flapK = Math.floor(t / 4) % 2;
+  // 들썩임: 걸을 때는 발걸음마다, 서 있을 때는 숨 쉬듯 천천히
+  const bob = walking ? (cyc === 1 || cyc === 3 ? -1 : 0) : (st === 'normal' || st === 'guard') && p.on ? (Math.floor(t / 26) % 2 ? -1 : 0) : 0;
   // 다리: [왼다리 dx, 들림, 오른다리 dx, 들림]. 엉덩이는 붙여 두고 발 쪽으로 갈수록 많이 움직인다(기울이기)
   const sd = run ? 3 : 2;
   const L = air ? [1, -2, -1, -1] : !walking ? [0, 0, 0, 0] : [[-sd, 0, sd, 0], [0, -1, 0, 0], [sd, 0, -sd, 0], [0, 0, 0, -1]][cyc];
-  const leg = (rowsOf, dx, lift) => { for (const q of rowsOf) { const k = Math.min(1, (q.y - 29) / 4); kc.drawImage(q.c, X0 + Math.round(dx * k), Y0 + (q.y >= 31 ? lift : bob)); } };
+  const leg = (rowsOf, dx, lift) => { for (const q of rowsOf) { const k = Math.min(1, (q.y - 29) / 4); const x = X0 + Math.round(dx * k); kc.drawImage(q.c, x, Y0 + (q.y >= 31 ? lift : 0)); if (q.y < 31 && bob) kc.drawImage(q.c, x, Y0 + bob); } };
   leg(U.legL, L[0], L[1]);
   // 팔: [왼팔 dx, dy, 오른주먹 dx, dy]
   let ax = 0, ay = 0, rx = 0, ry = 0;
@@ -1405,14 +1367,15 @@ function composeKarbai(p) {
   if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, 14 - Math.floor(d.width / 2), Y0 + 5 + bob - d.height); }
   if (A && A.deco === 'wings') { const w = st === 'hover' && flapK ? -1 : 0; kc.drawImage(DECO.wing, bx + bw - 1, by + 2 + w); kc.save(); kc.translate(bx + 1, 0); kc.scale(-1, 1); kc.drawImage(DECO.wing, 0, by + 2 + w); kc.restore(); }
   // ---- 입: 기본은 도트에 그려진 그대로. 다른 표정일 때만 지우고 다시 그린다 ----
-  const mx = X0 + 20, my = Y0 + 26 + bob, isF = isFull;
+  const mx = X0 + (flat ? 18 : 20), my = Y0 + 26 + bob, isF = isFull && view !== 'back';
+  if (view === 'back') { } else
   if (st === 'inhale' || st === 'hurt') px(mx, my, UC.m, 3, 1);
   if (st === 'inhale') { px(mx, my - 1, '#3a1020', 3, 3); px(mx, my + 1, '#c8406a', 3, 1); }
   else if (st === 'hurt') { px(mx, my, UC.o, 3, 2); }
   else if (isF) { px(mx - 5, my - 1, '#ff9fb0', 2, 1); px(mx + 5, my - 1, '#ff9fb0', 2, 1); }
   leg(U.legR, L[2], L[3]);
   // ---- 오른주먹(앞주먹): 멀리 뻗으면 팔을 선으로 잇는다 ----
-  if (Math.abs(rx) + Math.abs(ry) > 2) { const n = Math.max(Math.abs(rx), Math.abs(ry)); for (let i = 0; i <= n; i++) px(X0 + 27 + Math.round(rx * i / n), Y0 + 24 + bob + Math.round(ry * i / n), '#f1efb9', 1, 1); }
+  if (!flat && Math.abs(rx) + Math.abs(ry) > 2) { const n = Math.max(Math.abs(rx), Math.abs(ry)); for (let i = 0; i <= n; i++) px(X0 + 27 + Math.round(rx * i / n), Y0 + 24 + bob + Math.round(ry * i / n), '#f1efb9', 1, 1); }
   kc.drawImage(U.fistR, X0 + rx, Y0 + ry + bob);
   const E = elem(p.ability), fxp = X0 + 27 + rx, fyp = Y0 + 21 + ry + bob;
   if (E.fx === 'burn' && (t2 >> 2) % 2) { px(fxp + 2, fyp - 2, '#ffd04a', 2, 2); px(fxp + 1, fyp - 1, '#ff5a2a'); }
@@ -1788,7 +1751,7 @@ const CONTROLS = {
 function drawControls(y) { (CONTROLS[Input.device] || CONTROLS.touch).forEach((l, i) => txt(l, view.vw / 2, y + i * 13, 8.5, '#e8fbff')); }
 function drawTitle() {
   const t = Loop.frame, gx = TITLE_MAP.pw / 2, gy = 14 * T;
-  const fakeP = { x: gx - 6, y: gy - 14 - Math.abs(Math.sin(t * .06)) * 26, w: 12, h: 14, face: 1, sqx: 1, sqy: 1, anim: t * .1, on: false, state: 'normal', ability: null, mouth: [] };
+  const fakeP = { view: 'front', x: gx - 6, y: gy - 14 - Math.abs(Math.sin(t * .06)) * 26, w: 12, h: 14, face: 1, sqx: 1, sqy: 1, anim: t * .1, on: false, state: 'normal', ability: null, mouth: [] };
   drawKarbai(fakeP, 2);
 }
 function drawTitleUI() {
