@@ -1349,15 +1349,24 @@ function composeKarbai(p) {
   const bob = walking ? (Math.abs(cs) < .6 ? -1 : 0) : (st === 'normal' || st === 'guard') && p.on ? (Math.floor(t / 26) % 2 ? -1 : 0) : 0;
   // 다리: [뒷다리 dx, 들림, 앞다리 dx, 들림]. 엉덩이는 붙여 두고 발 쪽으로 갈수록 많이 움직인다(기울이기)
   const sd = run ? 5 : 3, up = run ? 4 : 3;
-  const L = st === 'hover' ? [-1, -2 - flapK, 1, -1 - flapK]
+  let L = st === 'hover' ? [-1, -2 - flapK, 1, -1 - flapK]
     : air ? (vy < 0 ? [-1, -5, 2, -3] : [-4, -2, 3, -1])                       // 올라갈 때는 다리를 접고, 내려올 때는 벌린다
     : st === 'upper' || st === 'dp' ? [-2, 0, 2, -3]
     : st === 'inhale' ? [-2, 0, 2, 0]                                          // 흡입: 버티고 선다
     : st === 'guard' ? [-1, 0, 1, 0]
     : !walking ? [0, 0, 0, 0]
     : [Math.round(-sd * cs), -Math.round(Math.max(0, sn) * up), Math.round(sd * cs), -Math.round(Math.max(0, -sn) * up)];
-  const leg = (rowsOf, dx, lift) => { for (const q of rowsOf) { const k = Math.min(1, (q.y - LT) / 4); const x = X0 + Math.round(dx * k); kc.drawImage(q.c, x, Y0 + (q.y >= LT + 2 ? lift : 0)); if (q.y < LT + 2 && bob) kc.drawImage(q.c, x, Y0 + bob); } };
-  leg(U.legL, L[0], L[1]);
+  // 다리: 엉덩이(몸통에 붙어 함께 들썩임)에서 신발(땅을 딛거나 들림)까지 줄마다 조금씩 옮기고, 벌어진 틈은 메워서 끊기지 않게 한다
+  const SH = UV.shoe || LT + 4;
+  const leg = (rows, dx, lift) => {
+    let x0 = null, y0 = 0;
+    for (const q of rows) {
+      const u = q.y >= SH ? 1 : (q.y - LT + 1) / (SH - LT + 1);
+      const ox = Math.round(dx * u), oy = Math.round(bob * (1 - u) + lift * u);
+      if (x0 !== null && q.y <= SH) { const n = Math.max(Math.abs(ox - x0), Math.abs(oy - y0)); for (let i = 1; i < n; i++) kc.drawImage(q.c, X0 + Math.round(x0 + (ox - x0) * i / n), Y0 + Math.round(y0 + (oy - y0) * i / n)); }
+      kc.drawImage(q.c, X0 + ox, Y0 + oy); x0 = ox; y0 = oy;
+    }
+  };
   // 팔: 뒷주먹(ax, ay) · 앞주먹(rx, ry)
   let ax = 0, ay = 0, rx = 0, ry = 0, lean = 0;
   if (st === 'hover') { ay = flapK ? -5 : 1; ry = flapK ? -5 : 1; ax = -2; rx = 2; }
@@ -1368,28 +1377,38 @@ function composeKarbai(p) {
   else if (st === 'swallow') { ax = 2; ay = -2 - flapK; rx = -1; ry = -2 - flapK; }
   else if (air) { if (vy < 0) { ay = -3; ry = -4; ax = -1; rx = 1; } else { ay = -7; ry = -8; ax = -3; rx = 2; } }
   else if (walking) { const a = run ? 3 : 2; ax = Math.round(a * cs); rx = Math.round(-a * cs); ay = -Math.abs(Math.round(sn)); ry = ay; lean = run ? 1 : 0; }
-  // ---- 몸통(머리카락 + 선글라스 + 얼굴) ----
   if (UV.whole) { ax = ay = rx = ry = 0; }
+  // 부드럽게: 자세가 바뀔 때 주먹·다리·몸 기울기가 순간이동하지 않고 몇 프레임에 걸쳐 따라간다
+  const tg = [ax, ay, rx, ry, lean, ...L];
+  let z = p._pz; if (!z || z.length !== tg.length) z = p._pz = tg.slice();
+  const kf = st === 'hurt' || UV.whole ? 1 : walking ? .55 : .35;
+  for (let i = 0; i < tg.length; i++) { z[i] += (tg[i] - z[i]) * kf; if (Math.abs(tg[i] - z[i]) < .1) z[i] = tg[i]; }
+  [ax, ay, rx, ry, lean] = z.slice(0, 5).map(Math.round); L = z.slice(5).map(Math.round);
+  ax += lean; rx += lean;
+  // 숨쉬기: 주먹은 몸보다 조금 늦게 따라 들썩인다
+  const abob = idle ? (Math.floor((t - 7) / 26) % 2 ? -1 : 0) : bob;
+  leg(U.legL, L[0], L[1]);
+  // ---- 몸통(머리카락 + 선글라스 + 얼굴) ----
   kc.drawImage(U.body, X0 + lean, Y0 + bob);
-  kc.drawImage(U.armL, X0 + ax, Y0 + ay + bob);   // 왼주먹은 몸 앞에 온다
+  kc.drawImage(U.armL, X0 + ax, Y0 + ay + abob);   // 왼주먹은 몸 앞에 온다
   const A = p.ability ? ABILITY[p.ability] : null, bx = 7, bw = 17, by = 2 + bob;
-  if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, X0 + UV.hat[0] - Math.floor(d.width / 2), Y0 + UV.hat[1] + bob - d.height); }
+  if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, X0 + lean + UV.hat[0] - Math.floor(d.width / 2), Y0 + UV.hat[1] + bob - d.height); }
   if (A && A.deco === 'wings') { const w = st === 'hover' && flapK ? -1 : 0; kc.drawImage(DECO.wing, bx + bw - 1, by + 2 + w); kc.save(); kc.translate(bx + 1, 0); kc.scale(-1, 1); kc.drawImage(DECO.wing, 0, by + 2 + w); kc.restore(); }
   // ---- 입: 기본은 도트에 그려진 그대로. 다른 표정일 때만 지우고 다시 그린다 ----
-  const mx = X0 + UV.mouth[0], my = Y0 + UV.mouth[1] + bob, isF = isFull && !UV.whole;
+  const mx = X0 + lean + UV.mouth[0], my = Y0 + UV.mouth[1] + bob, isF = isFull && !UV.whole;
   if (UV.whole) { }
   else if (st === 'inhale') {   // 크게 벌린 입: 얼굴 앞쪽에 어두운 타원 + 혀
-    const ox = mx + lean - 1, oy = my - 2;
+    const ox = mx - 1, oy = my - 2;
     px(ox + 1, oy, UC.o, 4, 1); px(ox, oy + 1, UC.o, 6, 4); px(ox + 1, oy + 5, UC.o, 4, 1);
     px(ox + 1, oy + 1, '#3a1020', 4, 4); px(ox + 1, oy + 4, '#c8406a', 3, 1); px(ox + 2, oy + 3, '#c8406a', 2, 1);
   }
-  else if (st === 'hurt') { px(mx + lean, my, UC.m, 3, 1); px(mx + lean, my - 1, UC.o, 4, 1); px(mx + lean, my, '#3a1020', 4, 2); px(mx + lean, my + 2, UC.o, 4, 1); }
+  else if (st === 'hurt') { px(mx, my, UC.m, 3, 1); px(mx, my - 1, UC.o, 4, 1); px(mx, my, '#3a1020', 4, 2); px(mx, my + 2, UC.o, 4, 1); }
   else if (isF) { px(mx - 1, my - 1, UC.o, 5, 1); px(mx + 4, my, UC.o, 1, 2); px(mx - 6, my - 2, '#ff9fb0', 2, 1); }   // 입에 머금음: 볼록한 입
   leg(U.legR, L[2], L[3]);
   // ---- 오른주먹(앞주먹): 멀리 뻗으면 팔을 선으로 잇는다 ----
-  if (!flat && Math.abs(rx) + Math.abs(ry) > 2) { const n = Math.max(Math.abs(rx), Math.abs(ry)); for (let i = 0; i <= n; i++) px(X0 + UV.sh[0] + Math.round(rx * i / n), Y0 + UV.sh[1] + bob + Math.round(ry * i / n), '#f1efb9', 1, 1); }
-  kc.drawImage(U.fistR, X0 + rx, Y0 + ry + bob);
-  const E = elem(p.ability), fxp = X0 + UV.fo[0] + rx, fyp = Y0 + UV.fo[1] + ry + bob;
+  if (!flat && Math.abs(rx) + Math.abs(ry) > 2) { const n = Math.max(Math.abs(rx), Math.abs(ry)); for (let i = 0; i <= n; i++) px(X0 + lean + UV.sh[0] + Math.round((rx - lean) * i / n), Y0 + UV.sh[1] + abob + Math.round(ry * i / n), '#f1efb9', 1, 1); }
+  kc.drawImage(U.fistR, X0 + rx, Y0 + ry + abob);
+  const E = elem(p.ability), fxp = X0 + UV.fo[0] + rx, fyp = Y0 + UV.fo[1] + ry + abob;
   if (E.fx === 'burn' && (t2 >> 2) % 2) { px(fxp + 2, fyp - 2, '#ffd04a', 2, 2); px(fxp + 1, fyp - 1, '#ff5a2a'); }
   if (E.fx === 'chain' && t2 % 6 < 3) { px(fxp - 1, fyp + 1, '#fff6a0'); px(fxp + 6, fyp + 3, '#fff6a0'); }
   if (E.fx === 'freeze' && t2 % 20 < 4) px(fxp + 1, fyp + 1, '#ffffff');
