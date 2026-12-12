@@ -1210,34 +1210,34 @@ const ISPR = {
 };
 
 // ---- 썬글라스맨 합성: 32×32 임시 캔버스에 파츠를 1:1로 쌓고, 늘이기/줄이기·뒤집기만 화면에서 처리 ----
-const KC = document.createElement('canvas'); KC.width = KC.height = 40; const kc = KC.getContext('2d', { willReadFrequently: true });
+const KC = document.createElement('canvas'); KC.width = 40; KC.height = 48; const kc = KC.getContext('2d', { willReadFrequently: true });
 // 주인공 '썬글라스맨': 얼굴(몸)에 가늘고 긴 팔다리가 바로 붙은 민트색 동그리 + 위로 솟은 머리카락 세 갈래 + 뾰족한 부메랑형 선글라스
 // 주인공 '썬글라스맨' (사용자 스케치 기준): 아래로 뾰족한 V자 얼굴 = 몸, 위로 솟은 머리카락 세 갈래,
 // 끝이 치켜 올라간 V자 선글라스, 한쪽 입꼬리를 올린 씨익 웃음, 큰 주먹, 가는 다리, 앞코가 뾰족한 신발
 const LIMB = '#2f6f63', SOLE = '#5a3a10';
 function px(x, y, c, w = 1, h = 1) { kc.fillStyle = c; kc.fillRect(x, y, w, h); }
-function spike(cxp, baseY, h, lean, col, dark) {
+function spike(cxp, baseY, h, lean, col, dark, bw = 5) {
   for (let pass = 0; pass < 2; pass++) for (let r = 0; r < h; r++) {
-    const w = r < h / 3 ? 4 : r < h * 2 / 3 ? 3 : r < h - 1 ? 2 : 1, x = cxp - Math.floor(w / 2) - Math.round(r * lean), y = baseY - r;
+    const w = Math.max(1, Math.round(bw * (1 - r / h))), x = cxp - Math.floor(bw / 2) - Math.round(r * lean), y = baseY - r;   // 왼쪽 변이 곧고 오른쪽 변이 기운 삼각형
     if (pass === 0) { px(x - 1, y, '#1e2a10', w + 2, 1); if (r === h - 1) px(x, y - 1, '#1e2a10'); }
-    else { px(x, y, col, w, 1); if (w > 1) px(x, y, dark, 1, 1); if (w > 2 && r % 3 === 1) px(x + w - 1, y, shade(col, 1.25), 1, 1); }
+    else { px(x, y, col, w, 1); if (w > 2) px(x + w - 1, y, dark, 1, 1); if (w > 3 && r % 2 === 0) px(x + 1, y, shade(col, 1.25), 1, 1); }
   }
 }
-const FISTP = ['..ooo..', '.oFFFo.', 'oFLFFFo', 'oFFFfFo', 'oFfFfFo', '.oFFFo.', '..ooo..'];
+const mirror = rows => rows.map(h => h + h.split('').reverse().join(''));
+const FISTP = ['..oooo..', '.oFFFFo.', 'oFLFFFFo', 'oFFFfFfo', 'oFFFfFfo', 'oFfFFFFo', '.oFFFFo.', '..oooo..'];
 const SGM = {
   head: mkSpr([
-    'oooooooooooooooo', 'omllllmmmmmmmmmo', 'omllmmmmmmmmmmmo', 'omlmmmmmmmmmmmmo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', '.ommmmmmmmmmmmdo',
-    '.ommmmmmmmmmmdo.', '..ommmmmmmmmmdo.', '..ommmmmmmmmdo..', '...ommmmmmmdo...', '....ommmmmdo....', '.....ommmdo.....', '......oddo......', '.......oo.......'], KP),
+    '.oooooooooooooo.', 'ommmmmmmmmmmmmmo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', '.ommmmmmmmmmmdo.', '.ommmmmmmmmmmdo.',
+    '..ommmmmmmmmdo..', '...ommmmmmmdo...', '....ommmmmdo....', '.....ommmdo.....', '......oddo......', '.......oo.......'], KP),
   puff: mkSpr([
     '...oooooooooooo...', '..ommllllmmmmmmo..', '.omllllmmmmmmmmmo.', 'omllmmmmmmmmmmmmmo', 'omlmmmmmmmmmmmmmmo', 'omlmmmmmmmmmmmmmdo', 'ommmmmmmmmmmmmmmdo',
     'ommmmmmmmmmmmmmmdo', '.ommmmmmmmmmmmmdo.', '.ommmmmmmmmmmmmdo.', '..ommmmmmmmmmmdo..', '...ommmmmmmmmdo...', '....oommmmmddo....', '......oooooo......'], KP),
-  shades: mkSpr([
-    'GG................GG', 'GGG..............GGG', 'gGGGg..........gGGGg', '.GGWGGg......gGGWGG.', '.GHGWGGGg..gGGHGWGG.', '..GGHGGGGGGGGGHGGG..',
-    '...GGGGGG..GGGGGG...', '....GGGG....GGGG....', '.....GG......GG.....'],
+  shades: mkSpr(mirror([
+    'GG.........', 'GGGG.......', '.GGWGGG....', '..GGWGHGG..', '...GGWGHGGG', '....GGGHGGG', '.....GGGGG.', '......GGGG.', '.......GG..']),
     { G: '#141824', g: '#3a4258', H: '#7ad0ff', W: '#e8f6ff' }),
   fist: mkSpr(FISTP, { o: '#3a2410', F: '#ffb020', f: '#c87a10', L: '#ffe09a' }),
-  shoe: mkSpr(['..SS......', '.SSSBS....', 'SSSSBSBSS.', 'oooooooooo'], { S: '#ffcc33', B: '#2f6f63', o: '#5a3a10' }),
-  cuff: mkSpr(['ooo', 'FFF'], { o: '#3a2410', F: '#ffb020' })
+  shoe: mkSpr(['..SSS......', '.SSSSB.....', '.SSSBSSBS..', 'SSSSBSSBSSS', 'ooooooooooo'], { S: '#ffcc33', B: '#c47a14', o: '#5a3a10' }),
+  cuff: mkSpr(['oooo', 'FFFF', 'oooo'], { o: '#3a2410', F: '#ffb020' })
 };
 const fistCache = {};
 function fistSpr(ab) {
@@ -1246,33 +1246,33 @@ function fistSpr(ab) {
   return fistCache[k] = mkSpr(FISTP, { o: '#3a2410', F: c, f: c2, L: shade(c, 1.45) });
 }
 function composeKarbai(p) {
-  kc.setTransform(1, 0, 0, 1, 0, 0); kc.clearRect(0, 0, 40, 40); kc.translate(4, 8);
+  kc.setTransform(1, 0, 0, 1, 0, 0); kc.clearRect(0, 0, 40, 48); kc.translate(4, 16);
   const st = p.state, isFull = p.mouth && p.mouth.length > 0, puff = st === 'hover' || isFull, t = Loop.frame;
   if (st === 'stone') { kc.drawImage(SPR.stone, 9, 17); return; }
   const H = puff ? SGM.puff : SGM.head, bw = H.width, bx = 16 - Math.floor(bw / 2) - (puff ? 0 : 1);
   const walking = p.on && Math.abs(p.vx) > .3, run = walking && Math.abs(p.vx) > 2.2, air = !p.on;
   const cyc = Math.floor(p.anim * (run ? .5 : .6)) % 4;
-  let by = 21 - H.height + 1;
+  let by = 16 - H.height + 1;
   const bob = walking && (cyc === 1 || cyc === 3) ? -1 : 0; by += bob;
-  const cx0 = 16, hipY = 21, soleY = 28;   // 얼굴 아래 꼭짓점(21)에서 다리가 나온다
+  const cx0 = 16, hipY = 16, soleY = 28;   // 얼굴 아래 꼭짓점(21)에서 다리가 나온다
   // ---- 다리 + 발목 + 뾰족 신발 ----
   const stride = run ? 4 : 3;
   // [발 x 오프셋, 들림, 신발 방향(1 앞 / -1 뒤)]
   const pose = air ? [[3, -2, 1], [-3, -1, 1]]
-    : !walking ? [[4, 0, 1], [-4, 0, -1]]                    // 서 있기: 스케치처럼 양발을 벌리고 앞뒤로
+    : !walking ? [[5, 0, 1], [-5, 0, -1]]                    // 서 있기: 스케치처럼 양발을 벌리고 앞뒤로
     : [[[stride, 0, 1], [-stride, 0, 1]], [[0, -1, 1], [0, 0, 1]], [[-stride, 0, 1], [stride, 0, 1]], [[0, 0, 1], [0, -1, 1]]][cyc];
   const leg = ([dx, lift, dir], back) => {
     const fx = cx0 + dx, fy = soleY + lift;
-    const top = hipY + bob, bottom = fy - 4;
+    const top = hipY + bob, bottom = fy - 7;
     let lx = cx0 + (back ? -1 : 0); for (let y = top; y <= bottom; y++) { const k = (y - top) / Math.max(1, bottom - top), nx = Math.round(cx0 + (back ? -1 : 0) + (fx - cx0) * k); px(Math.min(lx, nx), y, back ? shade(LIMB, .7) : LIMB, Math.abs(nx - lx) + 1, 1); lx = nx; }
-    kc.drawImage(SGM.cuff, fx - 1, fy - 4);
-    kc.save(); if (dir < 0) { kc.translate(fx + 1, 0); kc.scale(-1, 1); kc.drawImage(SGM.shoe, -3, fy - 3); } else kc.drawImage(SGM.shoe, fx - 3, fy - 3);
-    if (back) { kc.globalCompositeOperation = 'source-atop'; kc.fillStyle = 'rgba(0,0,0,.18)'; kc.fillRect(dir < 0 ? -3 : fx - 3, fy - 3, 10, 4); }
+    kc.drawImage(SGM.cuff, fx - 2, fy - 7);
+    kc.save(); if (dir < 0) { kc.translate(fx + 1, 0); kc.scale(-1, 1); kc.drawImage(SGM.shoe, -3, fy - 4); } else kc.drawImage(SGM.shoe, fx - 3, fy - 4);
+    if (back) { kc.globalCompositeOperation = 'source-atop'; kc.fillStyle = 'rgba(0,0,0,.18)'; kc.fillRect(dir < 0 ? -3 : fx - 3, fy - 4, 11, 5); }
     kc.restore();
   };
   leg(pose[1], true);
   // ---- 팔 + 큰 주먹 ----
-  const shY = by + 7, flapK = Math.floor(t / 4) % 2;
+  const shY = by + 6, flapK = Math.floor(t / 4) % 2;
   const swing = walking ? (cyc === 0 ? 1 : cyc === 2 ? -1 : 0) : 0;
   const arm = (side, front) => {
     // side: -1 뒤(왼쪽) / 1 앞(오른쪽)
@@ -1283,7 +1283,7 @@ function composeKarbai(p) {
     else if (isFull) ey = 1;
     else if (air) ey = -4;
     else if (walking) ey = (front ? swing : -swing) * 2 - 1;
-    else ey = -3;
+    else ey = front ? -4 : 3;   // 서 있기: 스케치처럼 앞주먹은 들고 뒷주먹은 내린다
     let ex = side * (st === 'inhale' && front ? 6 : 4);
     // 공격 자세: 앞주먹을 쭉 뻗거나(펀치·돌진·에너지포) 위로 올린다(어퍼)
     const atk = front && (st === 'punch' && p.abT < 7 || st === 'rush' || st === 'cast');
@@ -1291,7 +1291,7 @@ function composeKarbai(p) {
     if (front && (st === 'upper' || st === 'dp')) { ex = 3; ey = -9; }
     if (!front && st === 'punch' && p.combo === 2 && p.abT < 7) { ey = 1; ex = -2; }
     const an = Math.max(Math.abs(ex), Math.abs(ey), 1); for (let i = 1; i < an; i++) px(sx + Math.round(ex * i / an), shY + Math.round(ey * i / an), LIMB);
-    const fs = fistSpr(p.ability), fxp = sx + ex - 3 + (side > 0 ? 1 : -2), fyp = shY + ey - 3;
+    const fs = fistSpr(p.ability), fxp = sx + ex - 3 + (side > 0 ? 1 : -3), fyp = shY + ey - 4;
     kc.drawImage(fs, fxp, fyp);
     const E = elem(p.ability);
     if (E.fx === 'burn' && (t >> 2) % 2) { px(fxp + 2, fyp - 2, '#ffd04a', 2, 2); px(fxp + 1, fyp - 1, '#ff5a2a'); }
@@ -1306,21 +1306,21 @@ function composeKarbai(p) {
   // ---- 머리카락 세 갈래 ----
   const A = p.ability ? ABILITY[p.ability] : null, hc = A ? A.cap : '#ffcc33', hd = shade(hc, .7);
   const sway = st === 'hover' ? flapK : 0;
-  spike(bx + 3, by, 7, .45, hc, hd);
-  spike(bx + Math.floor(bw / 2), by, 10 + sway, .08, hc, hd);
-  spike(bx + bw - 4, by, 12, -.3, hc, hd);
-  if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, bx + Math.floor(bw / 2) - Math.floor(d.width / 2), by - 7 - d.height); }
+  spike(bx + 3, by, 8, .25, hc, hd, 5);
+  spike(bx + Math.floor(bw / 2), by, 11 + sway, 0, hc, hd, 5);
+  spike(bx + bw - 3, by, 13, 0, hc, hd, 6);
+  if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, bx + Math.floor(bw / 2) - Math.floor(d.width / 2), by - 12 - d.height); }
   if (A && A.deco === 'wings') { const w = st === 'hover' && flapK ? -1 : 0; kc.drawImage(DECO.wing, bx + bw - 1, by + 2 + w); kc.save(); kc.translate(bx + 1, 0); kc.scale(-1, 1); kc.drawImage(DECO.wing, 0, by + 2 + w); kc.restore(); }
   // ---- V자 선글라스 ----
-  const gx = bx + Math.floor(bw / 2) - 10, gy = by + 2;
+  const gx = bx + Math.floor(bw / 2) - 11, gy = by - 1;
   if (st === 'hurt') { kc.save(); kc.translate(0, 1); kc.drawImage(SGM.shades, gx, gy); kc.restore(); } else kc.drawImage(SGM.shades, gx, gy);
   if (st !== 'hurt' && t % 120 < 6) { px(gx + 4 + (t % 120) * 2, gy + 4, '#ffffff', 1, 2); }
   // ---- 입: 기본은 한쪽 입꼬리를 올린 씨익 ----
-  const mx = bx + Math.floor(bw / 2) - 1, my = by + 11;
+  const mx = bx + Math.floor(bw / 2) - 1, my = by + (puff ? 11 : 8);
   if (st === 'inhale') { px(mx, my - 1, '#3a1020', 3, 3); px(mx, my + 1, '#c8406a', 3, 1); }
   else if (isFull) { px(mx - 4, my - 1, '#ff9fb0', 2, 1); px(mx + 4, my - 1, '#ff9fb0', 2, 1); px(mx, my, '#173a35', 3, 1); }
   else if (st === 'hurt') { px(mx, my, '#173a35', 3, 2); }
-  else { px(mx - 2, my, '#173a35', 5, 1); px(mx + 3, my - 1, '#173a35'); px(mx + 4, my - 2, '#173a35'); px(mx, my - 1, '#ffffff', 3, 1); }
+  else { px(mx - 1, my, '#0e221e', 4, 1); px(mx + 3, my - 1, '#0e221e'); px(mx, my + 1, '#ffffff', 2, 1); }
   // ---- 앞쪽 다리·팔 ----
   leg(pose[0], false);
   arm(1, true);
@@ -1490,10 +1490,10 @@ function drawKarbai(p, scale = 1) {
   if (p.state === 'swallow') { const k = Math.sin(p.swT * .6) * .12; sx *= 1 + k; sy *= 1 - k; }
   const fx = Math.round(p.x + p.w / 2), fy = Math.round(p.y + p.h);
   const rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / (Math.PI / 4)) * (Math.PI / 4) : 0;
-  scanRuns(kc.getImageData(0, 0, 40, 40).data, 40, 40, DYN);
+  scanRuns(kc.getImageData(0, 0, 40, 48).data, 40, 48, DYN);
   const hot = p.candy > 0 || p.state === 'swallow' || p.state === 'burn' || p.state === 'dp';
   RR.batch.style(hot ? S_HEROGLOW : S_HERO);
-  blit(DYN, fx, fy, { flip: p.face < 0, sx: Math.round(sx * 8) / 8 * scale, sy: Math.round(sy * 8) / 8 * scale, ax: 20, ay: 37, rot, py: -7 });
+  blit(DYN, fx, fy, { flip: p.face < 0, sx: Math.round(sx * 8) / 8 * scale, sy: Math.round(sy * 8) / 8 * scale, ax: 20, ay: 45, rot, py: -7 });
   if (p.state === 'guard' || p.state === 'roll') { FG(1.2); RR.fx.ring(fx, fy - 8, 11, 1, 0xa0e6ff, .9); lite(fx, fy - 8, 0xa0e6ff, 26, .6, 'glow', .3); }
   if (p.candy > 0) lite(fx, fy - 8, hslN(p.t * 12 % 360, .9, .7), 40, 1, 'point');
   if (p.state === 'swallow') lite(fx, fy - 8, 0xffffff, 44, 1.2, 'point');
