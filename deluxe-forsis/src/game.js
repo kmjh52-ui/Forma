@@ -787,7 +787,7 @@ function updatePlayer() {
 
   if (!p.on) p.topY = Math.min(p.topY, p.y);
   if (p.on && !wasOn) {
-    const fh = p.y - p.topY; p.sqx = 1.3; p.sqy = .74;
+    const fh = p.y - p.topY; p.sqx = 1.3; p.sqy = .74; p.landT = 8;
     if (p.state === 'hover') p.state = 'normal';
     if (p.state === 'plunge' || p.state === 'dive') {
       for (const s of W.shots) if (s.k === 'plunge' || s.k === 'dive') s.life = 0;
@@ -800,7 +800,7 @@ function updatePlayer() {
     } else if (fh > 44) { FX.dust(cx(p), p.y + p.h, 6); sfx.land(); Cam.shake(Math.min(3, fh / 40), 8); }
   }
   if (p.on) p.topY = p.y;
-  p.sqx += (1 - p.sqx) * .2; p.sqy += (1 - p.sqy) * .2;
+  p.sqx += (1 - p.sqx) * .2; p.sqy += (1 - p.sqy) * .2; if (p.landT > 0) p.landT--;
   p.anim += p.on ? Math.abs(p.vx) * .18 : .1;
   if (p.on && p.ground === 1 && p.inv === 0 && ++p.safeT > 20) { p.safe = { x: p.x, y: p.y }; p.safeT = 0; }
 
@@ -1366,17 +1366,27 @@ function composeKarbai(p) {
   // 방향: 걷기·달리기·돌진은 옆모습, 가드와 타이틀은 정면, 나머지는 원본(비스듬한 모습)
   const idle = st === 'normal' && p.on && !walking;
   // 모습: 큰 도트(46칸)가 기준. 주먹을 내지르는 동안은 사용자가 찍은 펀치 그림 한 장, 나머지는 옆모습을 조각내어 움직인다
-  const hitting = st === 'punch' && p.abT < 7 || st === 'rush' || st === 'cast';
+  const hitting = st === 'punch' && p.abT < 7 || st === 'rush';
   const view = hitting ? 'punch' : 'side';
   const U = userParts(p.ability, view), X0 = U.x0, UV = U.V, Y0 = UV.y0, LT = UV.lt, t2 = t, flat = view === 'front' || view === 'back';
   const flapK = Math.floor(t / 4) % 2, vy = p.vy || 0;
   // 걸음: 한 바퀴(ph 0→2π) 동안 두 발이 번갈아 앞뒤로 가고, 앞으로 나가는 발은 들린다
   const ph = (p.anim * (run ? .55 : .7)) % 4 / 4 * Math.PI * 2, cs = Math.cos(ph), sn = Math.sin(ph);
   // 들썩임: 걸을 때는 두 발이 엇갈릴 때, 서 있을 때는 숨 쉬듯 천천히
-  const bob = walking ? (Math.abs(cs) < .6 ? -1 : 0) : (st === 'normal' || st === 'guard') && p.on ? (Math.floor(t / 26) % 2 ? -1 : 0) : 0;
+  let bob = walking ? (Math.abs(cs) < .6 ? -1 : 0) : (st === 'normal' || st === 'guard') && p.on ? (Math.floor(t / 26) % 2 ? -1 : 0) : 0;
+  const crouch = p.crouch && st === 'normal', landing = p.landT > 0 && p.on && st === 'normal' && !walking;
+  if (st === 'slide' || crouch) bob = 5; else if (landing) bob = p.landT > 4 ? 3 : 1; else if (st === 'cast') bob = 1;
   // 다리: [뒷다리 dx, 들림, 앞다리 dx, 들림]. 엉덩이는 붙여 두고 발 쪽으로 갈수록 많이 움직인다(기울이기)
   const sd = run ? 5 : 3, up = run ? 4 : 3;
   let L = st === 'hover' ? [-1, -2 - flapK, 1, -1 - flapK]
+    : st === 'slide' ? [-4, 0, 8, -1]                                           // 슬라이딩 킥: 앞발을 쭉 뻗는다
+    : crouch ? [-2, 0, 2, 0]
+    : st === 'spin' || st === 'roll' ? [2, -6, -1, -6]                          // 몸을 말아 공처럼
+    : st === 'plunge' ? [-1, -6, 1, -6]
+    : st === 'dive' ? [-4, -4, -3, -5]
+    : st === 'burn' ? [-6, -1, 4, 0]
+    : st === 'cast' ? [-3, 0, 3, 0]
+    : landing ? [-3, 0, 3, 0]
     : air ? (vy < 0 ? [-1, -5, 2, -3] : [-4, -2, 3, -1])                       // 올라갈 때는 다리를 접고, 내려올 때는 벌린다
     : st === 'upper' || st === 'dp' ? [-2, 0, 2, -3]
     : st === 'inhale' ? [-2, 0, 2, 0]                                          // 흡입: 버티고 선다
@@ -1399,12 +1409,20 @@ function composeKarbai(p) {
   if (st === 'hover') { ay = flapK ? -5 : 1; ry = flapK ? -5 : 1; ax = -2; rx = 2; }
   else if (st === 'inhale') { rx = 4; ry = 2; ax = -3; ay = 1; lean = 1; }
   else if (st === 'hurt') { ax = -3; ay = -5; rx = 2; ry = -6; lean = -1; }
-  else if (st === 'guard') { ax = 15; ay = -3; rx = -2; ry = -2; }               // 가드: 두 주먹을 얼굴 앞에 모은다
+  else if (st === 'guard') { ax = 15; ay = -3; rx = -2; ry = -2; }
+  else if (st === 'slide') { ax = -4; ay = -1; rx = -6; ry = -2; lean = -1; }
+  else if (crouch) { ax = 2; ay = 0; rx = 1; ry = 0; }
+  else if (st === 'spin' || st === 'roll') { ax = 8; ay = 3; rx = -4; ry = 3; }
+  else if (st === 'plunge') { ax = -2; ay = -5; rx = 1; ry = 10; }               // 내려찍기: 주먹을 아래로
+  else if (st === 'dive') { ax = -5; ay = -2; rx = -7; ry = -1; lean = 2; }       // 박치기: 머리부터, 팔은 뒤로
+  else if (st === 'burn') { ax = 12; ay = -1; rx = 7; ry = 0; lean = 2; }
+  else if (st === 'cast') { const ch = p.abT > 10; ax = ch ? 9 : 13; ay = 6; rx = ch ? 4 : 8; ry = 4; lean = ch ? 0 : -1; }   // 에너지포: 두 손을 모아 앞으로
+  else if (landing) { ax = -3; ay = 2; rx = 3; ry = 2; }               // 가드: 두 주먹을 얼굴 앞에 모은다
   else if (st === 'upper' || st === 'dp') { rx = -1; ry = -12; ax = -2; ay = 2; }
   else if (st === 'swallow') { ax = 2; ay = -2 - flapK; rx = -1; ry = -2 - flapK; }
   else if (air) { if (vy < 0) { ay = -3; ry = -4; ax = -1; rx = 1; } else { ay = -7; ry = -8; ax = -3; rx = 2; } }
   else if (walking) { const a = run ? 3 : 2; ax = Math.round(a * cs); rx = Math.round(-a * cs); ay = -Math.abs(Math.round(sn)); ry = ay; lean = run ? 1 : 0; }
-  if (UV.whole) { ax = ay = rx = ry = 0; }
+  if (UV.whole) { ax = 4; ay = 0; rx = 10; ry = 0; lean = 0; }   // 펀치 그림 동안: 다음 프레임부터 주먹이 이 자리에서 천천히 돌아온다
   // 부드럽게: 자세가 바뀔 때 주먹·다리·몸 기울기가 순간이동하지 않고 몇 프레임에 걸쳐 따라간다
   const tg = [ax, ay, rx, ry, lean, ...L];
   let z = p._pz; if (!z || z.length !== tg.length) z = p._pz = tg.slice();
@@ -1412,6 +1430,7 @@ function composeKarbai(p) {
   for (let i = 0; i < tg.length; i++) { z[i] += (tg[i] - z[i]) * kf; if (Math.abs(tg[i] - z[i]) < .1) z[i] = tg[i]; }
   [ax, ay, rx, ry, lean] = z.slice(0, 5).map(Math.round); L = z.slice(5).map(Math.round);
   ax += lean; rx += lean;
+  if (UV.whole) ax = ay = rx = ry = lean = 0;
   // 숨쉬기: 주먹은 몸보다 조금 늦게 따라 들썩인다
   const abob = idle ? (Math.floor((t - 7) / 26) % 2 ? -1 : 0) : bob;
   leg(U.legL, L[0], L[1]);
@@ -1603,10 +1622,10 @@ function drawKarbai(p, scale = 1) {
   composeKarbai(p);
   let sx = p.sqx, sy = p.sqy;
   if (p.mouth && p.mouth.length > 1) { const k = Math.min(5, p.mouth.length) - 1; sx *= 1 + k * .07; sy *= 1 + k * .04; }
-  if (p.h < 14) { sy *= .7; sx *= 1.12; }
+  
   if (p.state === 'swallow') { const k = Math.sin(p.swT * .6) * .12; sx *= 1 + k; sy *= 1 - k; }
   const fx = Math.round(p.x + p.w / 2), fy = Math.round(p.y + p.h);
-  const rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / (Math.PI / 4)) * (Math.PI / 4) : 0;
+  const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : p.state === 'dive' ? p.face * q8 : 0;
   scanRuns(kc.getImageData(0, 0, 56, 56).data, 56, 56, DYN);
   const hot = p.candy > 0 || p.state === 'swallow' || p.state === 'burn' || p.state === 'dp';
   RR.batch.style(hot ? S_HEROGLOW : S_HERO);
