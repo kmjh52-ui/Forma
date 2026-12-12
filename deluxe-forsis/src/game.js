@@ -1313,7 +1313,7 @@ const USER_HEAD = [
   '..........oo...........'];
 const headCache = {};
 function userHead(hc) { return headCache[hc] || (headCache[hc] = mkSpr(USER_HEAD, { o: KP.o, G: '#141824', H: '#7ad0ff', m: KP.m, d: KP.d, h: hc, e: hc === KP.m ? KP.d : shade(hc, .7) })); }
-// 사용자가 직접 찍은 전신 도트 (33×37). # 테두리 · m 몸 · w 흰색 · W 안쪽 흰색(주먹·팔·다리·신발) · r 신발 · y 손목 띠
+// 사용자가 직접 찍은 전신 도트 (33×37). # 테두리 · m 몸 · w 흰색(주먹·렌즈 반사·신발) · r 신발 · y 팔다리
 const USER_FULL = [
   '........................#........',
   '.......................#m#.......',
@@ -1323,8 +1323,8 @@ const USER_FULL = [
   '..............#m#..#mmm#...#mm#..',
   '.............#mm#.#mmmm#..#mm#...',
   '............#mm#..#mmmm#.#mm#....',
-  '...........#mmm#.#mmmm#W#mmm#....',
-  '...........#mmm##mmmmm#W#mm#.....',
+  '...........#mmm#.#mmmm#.#mmm#....',
+  '...........#mmm##mmmmm#.#mm#.....',
   '..........#mmmm#mmmmmmm#mmm#.....',
   '.......#..#mmmm#mmmmmmmmmmm#.....',
   '.......###mmmmmmmmmmmmmmmm#..#...',
@@ -1336,27 +1336,27 @@ const USER_FULL = [
   '........#########mmmmm#####......',
   '.......#yy#####w##mm##ww###......',
   '......#y#######ww#####w#####.....',
-  '.....#w#.######www###ww###w###...',
-  '...###w#.#m###www####w##m##WWW#..',
-  '..#WWW##.#mmm##w###m###mm#WWWWW#.',
-  '.#WWWWW#.#mmmm####mmm##mmm#WWWW#.',
-  '.#WWWWW#.#mmmmmm#mmmmmmmm####WW#.',
-  '.#WWW#W#..##mmmmmm###mmm#.#WWW#..',
-  '.##WW##.....##mmmmmmmmm#...####..',
+  '.....#y#.######www###ww###y###...',
+  '...###y#.#m###www####w##m##www#..',
+  '..#www##.#mmm##w###m###mm#wwwww#.',
+  '.#wwwww#.#mmmm####mmm##mmm#wwww#.',
+  '.#wwwww#.#mmmmmm#mmmmmmmm####ww#.',
+  '.#www#w#..##mmmmmm###mmm#.#www#..',
+  '.##ww##.....##mmmmmmmmm#...####..',
   '..####........##mmmmmm##.........',
-  '..............#w###m###w#........',
-  '.............#w#...#..#w#........',
-  '...........##w#.......###........',
-  '.........##W###.......####.......',
-  '.......###WW#rr#.....#r#W##......',
-  '......#rrr#W##r#.....#r##rr#.....',
-  '.....#rrrr#WW#r#.....##W#rrr#....',
+  '..............#y###m###y#........',
+  '.............#y#...#..#y#........',
+  '...........##y#.......###........',
+  '.........##w###.......####.......',
+  '.......###ww#rr#.....#r#w##......',
+  '......#rrr#w##r#.....#r##rr#.....',
+  '.....#rrrr#ww#r#.....##w#rrr#....',
   '.....###########.....########....'];
 const UC = { o: '#0c0c12', m: '#acf0bf' };
 const partCache = {};
 function userParts(ab) {
   const k = ab || 'none'; if (partCache[k]) return partCache[k];
-  const fc = ab ? elem(ab).col : '#ffffff', pal = { '#': UC.o, m: UC.m, w: '#ffffff', W: '#ffffff', r: '#cf4747', y: '#efe973' }, palF = Object.assign({}, pal, { W: fc });
+  const fc = ab ? elem(ab).col : '#ffffff', pal = { '#': UC.o, m: UC.m, w: '#ffffff', r: '#cf4747', y: '#f1efb9' }, palF = Object.assign({}, pal, { w: fc });
   const cut = (pick, pl = pal) => mkSpr(USER_FULL.map((row, r) => row.split('').map((ch, c) => pick(r, c, ch) ? ch : '.').join('')), pl);
   // 조각 나누기 (행 r, 열 c는 위 그림 기준)
   const inArmL = (r, c) => r >= 19 && r <= 28 && c <= (r === 19 ? 9 : 7);
@@ -1412,7 +1412,7 @@ function composeKarbai(p) {
   else if (isF) { px(mx - 5, my - 1, '#ff9fb0', 2, 1); px(mx + 5, my - 1, '#ff9fb0', 2, 1); }
   leg(U.legR, L[2], L[3]);
   // ---- 오른주먹(앞주먹): 멀리 뻗으면 팔을 선으로 잇는다 ----
-  if (Math.abs(rx) + Math.abs(ry) > 2) { const n = Math.max(Math.abs(rx), Math.abs(ry)); for (let i = 0; i <= n; i++) px(X0 + 27 + Math.round(rx * i / n), Y0 + 24 + bob + Math.round(ry * i / n), UC.o, 1, 2); }
+  if (Math.abs(rx) + Math.abs(ry) > 2) { const n = Math.max(Math.abs(rx), Math.abs(ry)); for (let i = 0; i <= n; i++) px(X0 + 27 + Math.round(rx * i / n), Y0 + 24 + bob + Math.round(ry * i / n), '#f1efb9', 1, 1); }
   kc.drawImage(U.fistR, X0 + rx, Y0 + ry + bob);
   const E = elem(p.ability), fxp = X0 + 27 + rx, fyp = Y0 + 21 + ry + bob;
   if (E.fx === 'burn' && (t2 >> 2) % 2) { px(fxp + 2, fyp - 2, '#ffd04a', 2, 2); px(fxp + 1, fyp - 1, '#ff5a2a'); }
