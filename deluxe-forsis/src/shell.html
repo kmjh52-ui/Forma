@@ -29,8 +29,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #rp{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:196px;height:168px}
 .k{position:absolute;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.42);text-shadow:0 1px 0 rgba(0,0,0,.45);font-size:20px;line-height:1;text-align:center}
 .k.on{background:rgba(255,204,51,.55)}
-.d{width:56px;height:56px;border-radius:14px}
-#kU{left:56px;top:0}#kL{left:0;top:56px}#kR{left:112px;top:56px}#kD{left:56px;top:112px}
+#stB{position:absolute;left:18px;top:18px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06) 0 38%,rgba(255,255,255,.16) 39% 100%);border:2px solid rgba(255,255,255,.42);pointer-events:none}
+#stB::before{content:"";position:absolute;inset:8px;border-radius:50%;border:2px dashed rgba(255,255,255,.18)}
+#stK{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.75),rgba(255,255,255,.35) 60%,rgba(255,255,255,.22));border:2px solid rgba(255,255,255,.7);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#lp.on #stK{background:radial-gradient(circle at 40% 35%,rgba(255,236,170,.95),rgba(255,204,51,.7) 60%,rgba(255,204,51,.5))}
+#lp.run #stB{border-color:rgba(255,204,51,.9)}
 .r{border-radius:50%}
 .r small{display:block;font-size:10px;margin-top:3px;opacity:.92}
 #kA{right:0;bottom:30px;width:72px;height:72px}
@@ -65,8 +68,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 <div id="toast"></div>
 <div id="help"><b>B</b> 펀치 3연타 · 꾹 누르면 흡입 · 머금고 B 섬광탄 · ▼ 삼켜서 능력 주먹 &nbsp; <b>▲+B</b> 어퍼컷 &nbsp; <b>G+B</b> 또는 <b>↓↘→+B</b> 에너지포 &nbsp; <b>→↓↘+B</b> 회오리 어퍼 &nbsp; 달리며 <b>B</b> 돌진 스트레이트 &nbsp; 공중 <b>▼+B</b> 내려찍기 &nbsp; <b>A</b> 점프·호버링 &nbsp; <b>G</b> 가드(+◀▶ 구르기) &nbsp; <b>X</b> 능력 해제</div>
 <div class="pad" id="lp">
-  <div class="k d" id="kU" data-b="up">▲</div><div class="k d" id="kL" data-b="left">◀</div>
-  <div class="k d" id="kR" data-b="right">▶</div><div class="k d" id="kD" data-b="down">▼</div>
+  <div id="stB"><div id="stK"></div></div>
 </div>
 <div class="pad" id="rp">
   <div class="k r" id="kA" data-b="a">A<small>점프</small></div>

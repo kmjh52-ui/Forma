@@ -150,18 +150,18 @@ const Input = (() => {
     KeyJ: 'a', KeyK: 'b', KeyL: 'g', KeyI: 'x',
     Space: 'a', Enter: 'start', Escape: 'start', Tab: 'select', Backquote: 'select',
     ShiftLeft: 'run', ShiftRight: 'run' };
-  const keys = new Set(), touch = new Set(), tapped = new Set(), held = {}, prev = {};  // tapped: 한 프레임보다 짧은 입력도 놓치지 않게
+  const keys = new Set(), stick = new Set(), touch = new Set(), tapped = new Set(), held = {}, prev = {};  // tapped: 한 프레임보다 짧은 입력도 놓치지 않게
   const tap = { left: -99, right: -99 };
   const I = { held, hist: [], run: false, device: 'touch', padName: '', frame: 0, onDevice: null,
     pressed: b => !!held[b] && !prev[b], released: b => !held[b] && !!prev[b], poll };
   const setDev = d => { if (I.device !== d) { I.device = d; I.onDevice && I.onDevice(d); } };
   addEventListener('keydown', e => { const b = KM[e.code]; if (b) { keys.add(b); tapped.add(b); e.preventDefault(); } if (e.code === 'KeyM') toggleMute(); if (e.code === 'KeyF' && !e.repeat) toggleFs(); setDev('keyboard'); });
   addEventListener('keyup', e => { const b = KM[e.code]; if (b) keys.delete(b); });
-  addEventListener('blur', () => { keys.clear(); touch.clear(); });
+  addEventListener('blur', () => { keys.clear(); touch.clear(); stick.clear(); I.stickRun = false; });
   function poll() {
     I.frame++;
     for (const b of BTN) prev[b] = held[b];
-    const cur = new Set([...keys, ...touch, ...tapped]); tapped.clear();
+    const cur = new Set([...keys, ...touch, ...stick, ...tapped]); tapped.clear();
     let padRun = false;
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (const gp of pads) {
@@ -181,7 +181,7 @@ const Input = (() => {
     I.hist.push({ x: (held.right ? 1 : 0) - (held.left ? 1 : 0), y: held.down ? 1 : held.up ? -1 : 0 }); if (I.hist.length > 30) I.hist.shift();
     for (const d of ['left', 'right']) if (held[d] && !prev[d]) { if (I.frame - tap[d] < 15) I.run = true; tap[d] = I.frame; }
     if (!held.left && !held.right) I.run = false;
-    if (keys.has('run') || padRun) I.run = true;
+    if (keys.has('run') || padRun || I.stickRun) I.run = true;
   }
   // 터치: 영역마다 포인터 캡처, pointerId별로 버튼을 따로 추적 → 이동하면서 점프·흡입해도 꼬이지 않는다
   function bindZone(zone) {
@@ -198,6 +198,33 @@ const Input = (() => {
     zone.addEventListener('pointermove', e => { if (!ptr.has(e.pointerId)) return; const b = at(e.clientX, e.clientY); if (b) ptr.set(e.pointerId, b); sync(); });
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(ev, e => { ptr.delete(e.pointerId); sync(); });
   }
+  // 아날로그 스틱: 손가락을 대고 돌리는 대로 8방향. 끝까지 밀면 달리기
+  function bindStick(zone) {
+    const base = zone.querySelector('#stB'), knob = zone.querySelector('#stK');
+    let id = null, cx = 0, cy = 0;
+    const R = 50;
+    const set = (dx, dy) => {
+      const d = Math.hypot(dx, dy), k = d > R ? R / d : 1; dx *= k; dy *= k;
+      knob.style.transform = `translate(${dx}px,${dy}px)`;
+      const nx = dx / R, ny = dy / R, m = Math.min(1, d / R), old = new Set(stick);
+      stick.clear();
+      if (m > .28) {
+        const a = Math.atan2(ny, nx) * 180 / Math.PI;   // 0=오른쪽, 90=아래
+        if (a > -67.5 && a < 67.5) stick.add('right');
+        if (a > 112.5 || a < -112.5) stick.add('left');
+        if (a > 22.5 && a < 157.5) stick.add('down');
+        if (a < -22.5 && a > -157.5) stick.add('up');
+      }
+      for (const b of stick) if (!old.has(b)) tapped.add(b);
+      I.stickRun = m > .92 && (stick.has('left') || stick.has('right'));
+      zone.classList.toggle('on', stick.size > 0); zone.classList.toggle('run', I.stickRun);
+    };
+    const center = () => { const r = base.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; };
+    zone.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); if (id !== null) return; id = e.pointerId; try { zone.setPointerCapture(id); } catch (_) { } center(); setDev('touch'); set(e.clientX - cx, e.clientY - cy); });
+    zone.addEventListener('pointermove', e => { if (e.pointerId === id) { center(); set(e.clientX - cx, e.clientY - cy); } });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(ev, e => { if (e.pointerId !== id) return; id = null; set(0, 0); });
+  }
+  I.bindStick = bindStick;
   I.bindZone = bindZone;
   return I;
 })();
@@ -1777,7 +1804,7 @@ function render() {
 const CONTROLS = {
   keyboard: ['① 방향키 이동 · Z 점프 · X 펀치(꾹: 흡입) · C 가드 · V 능력 해제   ② WASD · J · K · L · I', '▲+펀치 어퍼컷 · 가드+펀치 또는 ↓↘→+펀치 에너지포 · →↓↘+펀치 회오리 어퍼', 'Shift 달리기 · 달리며 펀치 돌진 · 공중 ▼+펀치 내려찍기 · Enter 일시정지 · Tab 테스트 · M 소리 · F 전체화면'],
   pad: ['게임패드: 스틱/십자키 이동 · A 점프 · X 펀치(꾹: 흡입) · B·LB·RB 가드 · Y 능력 해제 · LT·RT 달리기', '▲+X 어퍼컷 · 가드+X 또는 ↓↘→+X 에너지포 · →↓↘+X 회오리 어퍼 · 공중 ▼+X 내려찍기'],
-  touch: ['B 펀치(꾹: 흡입) · ▲+B 어퍼 · G+B 에너지포 · ◀◀ 두 번 탭 후 B 돌진 · 공중 ▼+B 내려찍기', '↓↘→+B 에너지포 · →↓↘+B 회오리 어퍼 · A 점프·호버링 · G 가드 · X 능력 해제']
+  touch: ['B 펀치(꾹: 흡입) · ▲+B 어퍼 · G+B 에너지포 · 스틱 끝까지 밀면 달리기 · 달리며 B 돌진 · 공중 ▼+B 내려찍기', '↓↘→+B 에너지포 · →↓↘+B 회오리 어퍼 · A 점프·호버링 · G 가드 · X 능력 해제']
 };
 function drawControls(y) { (CONTROLS[Input.device] || CONTROLS.touch).forEach((l, i) => txt(l, view.vw / 2, y + i * 13, 8.5, '#e8fbff')); }
 function drawTitle() {
@@ -1831,7 +1858,7 @@ function frame(now) {
 /* =========================================================
    15. 시스템 UI (버튼판, 일시정지, 소리, 전체화면, 테스트 패널)
    ========================================================= */
-Input.bindZone(document.getElementById('lp')); Input.bindZone(document.getElementById('rp'));
+Input.bindStick(document.getElementById('lp')); Input.bindZone(document.getElementById('rp'));
 const setTouchUI = on => document.body.classList.toggle('notouch', !on);
 setTouchUI(matchMedia('(pointer:coarse)').matches);
 Input.onDevice = d => { if (d === 'pad') { setTouchUI(false); toast('게임패드 연결: ' + Input.padName.slice(0, 30)); } else if (d === 'keyboard') setTouchUI(false); else setTouchUI(true); };
@@ -1884,4 +1911,4 @@ Sound.play('title');
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, loadArea, Cam, KC, composeKarbai, HAIR };
+window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, loadArea, Cam, KC, composeKarbai, HAIR, Input };
