@@ -697,7 +697,11 @@ function updatePlayer() {
       break;
     case 'rush':
       ctrl = false; p.vx = p.face * 4.4; if (p.t % 2 === 0) FX.add({ x: cx(p) - p.face * 8, y: cy(p) + rnd(-4, 4), vx: -p.face, life: 12, max: 12, r: 3, c: elem(p.ability).col, k: 'puff' });
-      if (--p.abT <= 0 || p.wall) { p.state = 'normal'; p.vx *= .4; }
+      if (--p.abT <= 0 || p.wall) {
+        p.state = 'normal'; p.vx *= .4;
+        // 달리다가 B를 꾹 누르고 있었으면 돌진이 끝나자마자 흡입으로 이어진다 (전에는 여기서 흡입이 안 나왔다)
+        if (inp.held.b && !full()) { if (!p.ability) { p.state = 'inhale'; p.inhT = 0; p.capT = 0; sfx.inhale(); } else abilityPress(); }
+      }
       break;
     case 'cast': ctrl = false; if (p.on) p.vx *= .6; else { airDrift(dir); grav = .15; } if (--p.abT <= 0) p.state = 'normal'; break;
     case 'spin':
