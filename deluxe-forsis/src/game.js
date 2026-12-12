@@ -1240,6 +1240,13 @@ const SGM = {
   head: mkSpr([
     '.oooooooooooooo.', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo',
     'ommmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo', '.ommmmmmmmmmmdo.', '..ommmmmmmmmdo..', '...oommmmmdoo...', '.....oomdoo.....', '.......oo.......'], KP),
+  // 걸을 때: 몸을 진행 방향으로 45도쯤 튼 모습. 턱이 앞쪽으로 치우치고, 선글라스는 앞(먼 쪽) 렌즈가 짧게 보인다
+  headT: mkSpr([
+    '.oooooooooooooo.', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo',
+    'ommmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo', '..ommmmmmmmmmdo.', '....ommmmmmmdo..', '......oommmdoo..', '........oomdoo..', '..........oo....'], KP),
+  shadesT: mkSpr(['G............', 'GGG..........', '.GGGWG.......', '..GGGWGGGG...', '...GGGWGGWG..', '...GGGGWGGWG.', '....GGGGWGGWG', '.....GGGGGGGG', '......GGGGGGG', '.......GGGGG.', '.........GG..']
+    .map((h, i) => h + ['........G', '......GGG', '....GWGG.', '..GGGWGG.', '.GWGGGG..', 'GGWGGGG..', 'GWGGGG...', 'GGGGGG...', 'GGGGG....', '.GGGG....', '.GG......'][i]),
+    { G: '#141824', g: '#3a4258', H: '#7ad0ff', W: '#e8f6ff' }),
   puff: mkSpr([
     '...oooooooooooo...', '..ommllllmmmmmmo..', '.omllllmmmmmmmmmo.', 'omllmmmmmmmmmmmmmo', 'omlmmmmmmmmmmmmmmo', 'omlmmmmmmmmmmmmmdo', 'ommmmmmmmmmmmmmmdo',
     'ommmmmmmmmmmmmmmdo', '.ommmmmmmmmmmmmdo.', '.ommmmmmmmmmmmmdo.', '..ommmmmmmmmmmdo..', '...ommmmmmmmmdo...', '....oommmmmddo....', '......oooooo......'], KP),
@@ -1261,12 +1268,13 @@ function composeKarbai(p) {
   kc.setTransform(1, 0, 0, 1, 0, 0); kc.clearRect(0, 0, 40, 48); kc.translate(4, 16);
   const st = p.state, isFull = p.mouth && p.mouth.length > 0, puff = st === 'hover' || isFull, t = Loop.frame;
   if (st === 'stone') { kc.drawImage(SPR.stone, 9, 17); return; }
-  const H = puff ? SGM.puff : SGM.head, bw = H.width, bx = 16 - Math.floor(bw / 2) - (puff ? 0 : 1);
+  const turned = !puff && st === 'normal' && p.on && Math.abs(p.vx) > .3, tw = turned ? 3 : 0;   // 걷기·달리기: 45도 튼 모습
+  const H = puff ? SGM.puff : turned ? SGM.headT : SGM.head, bw = H.width, bx = 16 - Math.floor(bw / 2) - (puff ? 0 : 1);
   const walking = p.on && Math.abs(p.vx) > .3, run = walking && Math.abs(p.vx) > 2.2, air = !p.on;
   const cyc = Math.floor(p.anim * (run ? .5 : .6)) % 4;
   let by = 16 - H.height + 1;
   const bob = walking && (cyc === 1 || cyc === 3) ? -1 : 0; by += bob;
-  const cx0 = 16, hipY = 16, soleY = 28;   // 얼굴 아래 꼭짓점(21)에서 다리가 나온다
+  const cx0 = 16 + (turned ? 1 : 0), hipY = 16, soleY = 28;   // 얼굴 아래 꼭짓점(21)에서 다리가 나온다
   // ---- 다리 + 발목 + 뾰족 신발 ----
   const stride = run ? 4 : 3;
   // [발 x 오프셋, 들림, 신발 방향(1 앞 / -1 뒤)]
@@ -1324,11 +1332,11 @@ function composeKarbai(p) {
   if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, bx + Math.floor(bw / 2) - Math.floor(d.width / 2), by - 12 - d.height); }
   if (A && A.deco === 'wings') { const w = st === 'hover' && flapK ? -1 : 0; kc.drawImage(DECO.wing, bx + bw - 1, by + 2 + w); kc.save(); kc.translate(bx + 1, 0); kc.scale(-1, 1); kc.drawImage(DECO.wing, 0, by + 2 + w); kc.restore(); }
   // ---- V자 선글라스 ----
-  const gx = bx + Math.floor(bw / 2) - 13, gy = by - 1;
-  if (st === 'hurt') { kc.save(); kc.translate(0, 1); kc.drawImage(SGM.shades, gx, gy); kc.restore(); } else kc.drawImage(SGM.shades, gx, gy);
+  const gx = bx + Math.floor(bw / 2) - 13 + tw, gy = by - 1, SH = turned ? SGM.shadesT : SGM.shades;
+  if (st === 'hurt') { kc.save(); kc.translate(0, 1); kc.drawImage(SH, gx, gy); kc.restore(); } else kc.drawImage(SH, gx, gy);
   if (st !== 'hurt' && t % 120 < 6) { px(gx + 4 + (t % 120) * 2, gy + 4, '#ffffff', 1, 2); }
   // ---- 입: 기본은 한쪽 입꼬리를 올린 씨익 ----
-  const mx = bx + Math.floor(bw / 2) - 1, my = by + 11;
+  const mx = bx + Math.floor(bw / 2) - 1 + tw, my = by + 11;
   if (st === 'inhale') { px(mx, my - 1, '#3a1020', 3, 3); px(mx, my + 1, '#c8406a', 3, 1); }
   else if (isFull) { px(mx - 4, my - 1, '#ff9fb0', 2, 1); px(mx + 4, my - 1, '#ff9fb0', 2, 1); px(mx, my, '#173a35', 3, 1); }
   else if (st === 'hurt') { px(mx, my, '#173a35', 3, 2); }
