@@ -1228,16 +1228,24 @@ function spike(cxp, baseY, h, lean, col, dark, bw = 5) {
   }
 }
 const mirror = rows => rows.map(h => h + h.split('').reverse().join(''));
+// 렌즈 안쪽(테두리 제외)에 비스듬한 반사광 줄을 넣는다
+const hatch = rows => rows.map((row, r) => row.split('').map((ch, c) => {
+  const G = (rr, cc) => (rows[rr] || '')[cc] === 'G';
+  if (ch !== 'G' || !(G(r - 1, c) && G(r + 1, c) && G(r, c - 1) && G(r, c + 1))) return ch;
+  const k = ((c < row.length / 2 ? c + r : row.length - 1 - c + r) % 4 + 4) % 4; return k === 0 ? 'W' : k === 1 ? 'H' : ch;
+}).join(''));
 const FISTP = ['..oooo..', '.oFFFFo.', 'oFLFFFFo', 'oFFFfFfo', 'oFFFfFfo', 'oFfFFFFo', '.oFFFFo.', '..oooo..'];
 const SGM = {
+  // 얼굴 = 몸: 옆이 곧게 내려오다가 아래에서 모여 턱이 뾰족한 방패 모양 (윗부분은 머리카락과 선글라스가 덮는다)
   head: mkSpr([
-    '.oooooooooooooo.', 'ommmmmmmmmmmmmmo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', '.ommmmmmmmmmmdo.', '.ommmmmmmmmmmdo.',
-    '..ommmmmmmmmdo..', '...ommmmmmmdo...', '....ommmmmdo....', '.....ommmdo.....', '......oddo......', '.......oo.......'], KP),
+    '.oooooooooooooo.', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'omlmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo',
+    'ommmmmmmmmmmmmdo', 'ommmmmmmmmmmmmdo', '.ommmmmmmmmmmdo.', '..ommmmmmmmmdo..', '...oommmmmdoo...', '.....oomdoo.....', '.......oo.......'], KP),
   puff: mkSpr([
     '...oooooooooooo...', '..ommllllmmmmmmo..', '.omllllmmmmmmmmmo.', 'omllmmmmmmmmmmmmmo', 'omlmmmmmmmmmmmmmmo', 'omlmmmmmmmmmmmmmdo', 'ommmmmmmmmmmmmmmdo',
     'ommmmmmmmmmmmmmmdo', '.ommmmmmmmmmmmmdo.', '.ommmmmmmmmmmmmdo.', '..ommmmmmmmmmmdo..', '...ommmmmmmmmdo...', '....oommmmmddo....', '......oooooo......'], KP),
+  // 선글라스: 가운데가 깊게 파인 V자. 렌즈는 바깥 끝이 위로 치솟은 칼날 모양이고, 안쪽 아래에 꼭짓점이 하나씩 있다. 흰 빗금은 반사광
   shades: mkSpr(mirror([
-    'GG.........', 'GGGG.......', '.GGWGGG....', '..GGWGHGG..', '...GGWGHGGG', '....GGGHGGG', '.....GGGGG.', '......GGGG.', '.......GG..']),
+    'G............', 'GGG..........', '.GGGWG.......', '..GGGWGGGG...', '...GGGWGGWG..', '...GGGGWGGWG.', '....GGGGWGGWG', '.....GGGGGGGG', '......GGGGGGG', '.......GGGGG.', '.........GG..']),
     { G: '#141824', g: '#3a4258', H: '#7ad0ff', W: '#e8f6ff' }),
   fist: mkSpr(FISTP, { o: '#3a2410', F: '#ffb020', f: '#c87a10', L: '#ffe09a' }),
   shoe: mkSpr(['..SSS......', '.SSSSB.....', '.SSSBSSBS..', 'SSSSBSSBSSS', 'ooooooooooo'], { S: '#ffcc33', B: '#c47a14', o: '#5a3a10' }),
@@ -1276,7 +1284,7 @@ function composeKarbai(p) {
   };
   leg(pose[1], true);
   // ---- 팔 + 큰 주먹 ----
-  const shY = by + 6, flapK = Math.floor(t / 4) % 2;
+  const shY = by + 7, flapK = Math.floor(t / 4) % 2;
   const swing = walking ? (cyc === 0 ? 1 : cyc === 2 ? -1 : 0) : 0;
   const arm = (side, front) => {
     // side: -1 뒤(왼쪽) / 1 앞(오른쪽)
@@ -1288,7 +1296,7 @@ function composeKarbai(p) {
     else if (air) ey = -4;
     else if (walking) ey = (front ? swing : -swing) * 2 - 1;
     else ey = front ? -4 : 3;   // 서 있기: 스케치처럼 앞주먹은 들고 뒷주먹은 내린다
-    let ex = side * (st === 'inhale' && front ? 6 : 4);
+    let ex = side * (st === 'inhale' && front ? 6 : 5);
     // 공격 자세: 앞주먹을 쭉 뻗거나(펀치·돌진·에너지포) 위로 올린다(어퍼)
     const atk = front && (st === 'punch' && p.abT < 7 || st === 'rush' || st === 'cast');
     if (atk) { ex = 8; ey = st === 'punch' && p.combo === 2 ? 2 : 0; }
@@ -1310,21 +1318,21 @@ function composeKarbai(p) {
   // ---- 머리카락 세 갈래 ----
   const A = p.ability ? ABILITY[p.ability] : null, hc = A ? A.cap : KP.m, hd = A ? shade(hc, .7) : KP.d;
   const sway = st === 'hover' ? flapK : 0;
-  spike(bx + 3, by, 8, .25, hc, hd, 5);
-  spike(bx + Math.floor(bw / 2), by, 11 + sway, 0, hc, hd, 5);
-  spike(bx + bw - 3, by, 13, 0, hc, hd, 6);
+  spike(bx + 2, by, 8, .15, hc, hd, 5);
+  spike(bx + Math.floor(bw / 2) - 1, by, 11 + sway, 0, hc, hd, 5);
+  spike(bx + bw - 4, by, 13, 0, hc, hd, 7);
   if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, bx + Math.floor(bw / 2) - Math.floor(d.width / 2), by - 12 - d.height); }
   if (A && A.deco === 'wings') { const w = st === 'hover' && flapK ? -1 : 0; kc.drawImage(DECO.wing, bx + bw - 1, by + 2 + w); kc.save(); kc.translate(bx + 1, 0); kc.scale(-1, 1); kc.drawImage(DECO.wing, 0, by + 2 + w); kc.restore(); }
   // ---- V자 선글라스 ----
-  const gx = bx + Math.floor(bw / 2) - 11, gy = by - 1;
+  const gx = bx + Math.floor(bw / 2) - 13, gy = by - 1;
   if (st === 'hurt') { kc.save(); kc.translate(0, 1); kc.drawImage(SGM.shades, gx, gy); kc.restore(); } else kc.drawImage(SGM.shades, gx, gy);
   if (st !== 'hurt' && t % 120 < 6) { px(gx + 4 + (t % 120) * 2, gy + 4, '#ffffff', 1, 2); }
   // ---- 입: 기본은 한쪽 입꼬리를 올린 씨익 ----
-  const mx = bx + Math.floor(bw / 2) - 1, my = by + (puff ? 11 : 8);
+  const mx = bx + Math.floor(bw / 2) - 1, my = by + 11;
   if (st === 'inhale') { px(mx, my - 1, '#3a1020', 3, 3); px(mx, my + 1, '#c8406a', 3, 1); }
   else if (isFull) { px(mx - 4, my - 1, '#ff9fb0', 2, 1); px(mx + 4, my - 1, '#ff9fb0', 2, 1); px(mx, my, '#173a35', 3, 1); }
   else if (st === 'hurt') { px(mx, my, '#173a35', 3, 2); }
-  else { px(mx - 1, my, '#0e221e', 4, 1); px(mx + 3, my - 1, '#0e221e'); px(mx, my + 1, '#ffffff', 2, 1); }
+  else { px(mx - 1, my, '#0e221e', 4, 1); px(mx + 3, my - 1, '#0e221e'); px(mx + 4, my - 2, '#0e221e'); }
   // ---- 앞쪽 다리·팔 ----
   leg(pose[0], false);
   arm(1, true);
