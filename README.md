@@ -12,3 +12,13 @@
 - 방향키 + Z 점프 · X 공격/꾹 흡입 · C 가드 · V 능력 해제
 - 또는 WASD + J 점프 · K 공격/흡입 · L 가드 · I 능력 해제
 - Shift 달리기 · Enter 일시정지 · Tab 테스트 패널 · M 소리 · F 전체화면
+
+### 그래픽 (pixelcore)
+화면은 [pixelcore](https://github.com/xikhar/pixelcore) 엔진(MIT 라이선스, © 2026 Shikhar)으로 그립니다. 배경과 땅은 층층이 구운 도트 그림이고, 빛과 그림자는 실시간으로 계산합니다. 느린 기기에서는 빛 품질이 자동으로 낮아집니다.
+
+- `deluxe-forsis/index.html` — 완성본 (이 파일 하나만 열면 됩니다)
+- `deluxe-forsis/classic/index.html` — 바꾸기 전 원래 그래픽
+- `deluxe-forsis/src/` — 원본 소스 (`game.js` 게임, `px.js` 그래픽, `shell.html` 틀)
+- `deluxe-forsis/vendor/pixelcore/` — 엔진 사본과 라이선스
+
+고친 뒤 다시 만들기: `cd deluxe-forsis && npm i esbuild && node build.mjs`

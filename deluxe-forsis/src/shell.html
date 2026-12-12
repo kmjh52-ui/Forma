@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>썬글라스맨 디럭스 포시스</title>
+<meta name="claude:search" content="썬글라스맨 디럭스 포시스. 주먹이 무기인 격투가 썬글라스맨이 펀치 콤보·어퍼컷·에너지포로 싸우고, 적을 빨아들이고, 머금은 개수만큼 커지는 섬광탄으로 뱉거나 삼켜 능력 10종으로 변신하는 GBA풍 도트 2D 횡스크롤 액션 플랫포머입니다. 위로 솟은 머리카락 세 갈래와 뾰족한 선글라스, 가는 팔다리가 특징이며 1-1 스테이지와 보스전, 스마트폰 터치·키보드·블루투스 게임패드를 지원합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 통통 튀는 동화풍 액션, 보스전에서만 긴장감
+   IDEA: 손에 쥔 휴대용 게임기 — 위는 화면, 아래는 버튼판
+   PICTURE: 게임 화면 자체 (가로: 전체 / 세로: 위쪽 4:3)
+   COLOUR and TYPE: 하늘 #5ab8ea, 초원 #5bbd5b, 썬글라스맨 민트 #7fe0c3, 머리카락 노랑 #ffcc33, 버튼판 #0d1620 / Jua
+   LAYOUT: 가로 = 화면 위에 반투명 버튼, 세로 = 화면 아래 버튼판 (겹치지 않음) */
+:root{color-scheme:dark;--bg:#0d1620;--ink:#fff;--accent:#ffcc33}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.4 Jua,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#wrap{position:fixed;inset:0;height:100dvh;background:var(--bg)}
+#c,#gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.pad{position:absolute;z-index:2;touch-action:none}
+#lp{left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:168px;height:168px}
+#rp{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:196px;height:168px}
+.k{position:absolute;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.42);text-shadow:0 1px 0 rgba(0,0,0,.45);font-size:20px;line-height:1;text-align:center}
+.k.on{background:rgba(255,204,51,.55)}
+.d{width:56px;height:56px;border-radius:14px}
+#kU{left:56px;top:0}#kL{left:0;top:56px}#kR{left:112px;top:56px}#kD{left:56px;top:112px}
+.r{border-radius:50%}
+.r small{display:block;font-size:10px;margin-top:3px;opacity:.92}
+#kA{right:0;bottom:30px;width:72px;height:72px}
+#kB{right:80px;bottom:0;width:72px;height:72px}
+#kG{right:136px;bottom:84px;width:54px;height:54px;font-size:17px}
+#kX{right:62px;bottom:106px;width:54px;height:54px;font-size:17px}
+.notouch .pad{display:none}
+.bar{position:absolute;z-index:3;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:6px}
+.bar button,#dbg button{font:inherit;font-size:12px;color:#fff;background:rgba(8,20,30,.62);border:2px solid rgba(255,255,255,.4);border-radius:10px;padding:5px 9px;min-height:34px}
+.bar button:focus-visible,#dbg button:focus-visible{outline:3px solid var(--accent)}
+#toast{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:max(46px,calc(env(safe-area-inset-top) + 42px));font-size:13px;background:rgba(8,20,30,.78);padding:6px 14px;border-radius:20px;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+#dbg{position:absolute;z-index:5;top:max(46px,calc(env(safe-area-inset-top) + 42px));right:max(8px,env(safe-area-inset-right));width:min(300px,calc(100vw - 16px));max-height:calc(100dvh - 60px);overflow:auto;display:none;background:rgba(8,20,30,.9);border:2px solid rgba(255,255,255,.25);padding:10px;border-radius:14px}
+#dbg.show{display:block}
+#dbg h3{margin:8px 0 6px;font-size:13px;font-weight:400;color:var(--accent)}
+#dbg h3:first-child{margin-top:0}
+#dbg .row{display:flex;flex-wrap:wrap;gap:6px}
+#dbg button.on{background:rgba(255,204,51,.5)}
+#help{display:none}
+@media (orientation:portrait){
+  #c,#gl{height:min(58dvh,75vw)}
+  #lp{bottom:max(28px,env(safe-area-inset-bottom))}
+  #rp{bottom:max(28px,env(safe-area-inset-bottom))}
+  #help{display:block;position:absolute;left:16px;right:16px;top:calc(min(58dvh,75vw) + 14px);font-size:13px;line-height:1.5;color:#b9cbd8}
+  #help b{color:#fff;font-weight:400}
+}
+</style>
+<div id="wrap">
+<div id="gl"></div>
+<canvas id="c"></canvas>
+<div class="bar"><button id="bTest" type="button">테스트</button><button id="bMute" type="button">소리 켜짐</button><button id="bFs" type="button">전체화면</button><button id="bPause" type="button">일시정지</button></div>
+<div id="toast"></div>
+<div id="help"><b>B</b> 펀치 3연타 · 꾹 누르면 흡입 · 머금고 B 섬광탄 · ▼ 삼켜서 능력 주먹 &nbsp; <b>▲+B</b> 어퍼컷 &nbsp; <b>G+B</b> 또는 <b>↓↘→+B</b> 에너지포 &nbsp; <b>→↓↘+B</b> 회오리 어퍼 &nbsp; 달리며 <b>B</b> 돌진 스트레이트 &nbsp; 공중 <b>▼+B</b> 내려찍기 &nbsp; <b>A</b> 점프·호버링 &nbsp; <b>G</b> 가드(+◀▶ 구르기) &nbsp; <b>X</b> 능력 해제</div>
+<div class="pad" id="lp">
+  <div class="k d" id="kU" data-b="up">▲</div><div class="k d" id="kL" data-b="left">◀</div>
+  <div class="k d" id="kR" data-b="right">▶</div><div class="k d" id="kD" data-b="down">▼</div>
+</div>
+<div class="pad" id="rp">
+  <div class="k r" id="kA" data-b="a">A<small>점프</small></div>
+  <div class="k r" id="kB" data-b="b">B<small>공격·꾹흡입</small></div>
+  <div class="k r" id="kG" data-b="g">G<small>가드</small></div>
+  <div class="k r" id="kX" data-b="x">X<small>해제</small></div>
+</div>
+<div id="dbg">
+  <h3>능력 즉시 장착</h3>
+  <div class="row" id="dbgAb"></div>
+  <h3>이동</h3>
+  <div class="row"><button type="button" data-cmd="stage">1-1 처음</button><button type="button" data-cmd="door">보스 문 앞</button><button type="button" data-cmd="boss">보스 더미전</button></div>
+  <h3>게임 속도</h3>
+  <div class="row" id="dbgSpeed"><button type="button" data-speed="0.7">70%</button><button type="button" data-speed="0.8">80%</button><button type="button" data-speed="0.9">90%</button><button type="button" data-speed="1">100%</button></div>
+  <h3>치트와 도구</h3>
+  <div class="row"><button type="button" data-cmd="god">무적</button><button type="button" data-cmd="heal">체력 회복</button><button type="button" data-cmd="slow">슬로모 ×0.25</button><button type="button" data-cmd="hit">히트박스</button><button type="button" data-cmd="reset">세이브 초기화</button></div>
+</div>
+</div>
+
