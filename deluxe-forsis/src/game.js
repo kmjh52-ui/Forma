@@ -1219,7 +1219,7 @@ function px(x, y, c, w = 1, h = 1) { kc.fillStyle = c; kc.fillRect(x, y, w, h); 
 function spike(cxp, baseY, h, lean, col, dark, bw = 5) {
   for (let pass = 0; pass < 2; pass++) for (let r = 0; r < h; r++) {
     const w = Math.max(1, Math.round(bw * (1 - r / h))), x = cxp - Math.floor(bw / 2) - Math.round(r * lean), y = baseY - r;   // 왼쪽 변이 곧고 오른쪽 변이 기운 삼각형
-    if (pass === 0) { px(x - 1, y, '#1e2a10', w + 2, 1); if (r === h - 1) px(x, y - 1, '#1e2a10'); }
+    if (pass === 0) { px(x - 1, y, KP.o, w + 2, 1); if (r === h - 1) px(x, y - 1, KP.o); }
     else { px(x, y, col, w, 1); if (w > 2) px(x + w - 1, y, dark, 1, 1); if (w > 3 && r % 2 === 0) px(x + 1, y, shade(col, 1.25), 1, 1); }
   }
 }
@@ -1304,7 +1304,7 @@ function composeKarbai(p) {
   // ---- 얼굴(몸) ----
   kc.drawImage(H, bx, by);
   // ---- 머리카락 세 갈래 ----
-  const A = p.ability ? ABILITY[p.ability] : null, hc = A ? A.cap : '#ffcc33', hd = shade(hc, .7);
+  const A = p.ability ? ABILITY[p.ability] : null, hc = A ? A.cap : KP.m, hd = A ? shade(hc, .7) : KP.d;
   const sway = st === 'hover' ? flapK : 0;
   spike(bx + 3, by, 8, .25, hc, hd, 5);
   spike(bx + Math.floor(bw / 2), by, 11 + sway, 0, hc, hd, 5);
