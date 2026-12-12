@@ -1227,6 +1227,29 @@ function spike(cxp, baseY, h, lean, col, dark, bw = 5) {
     else { px(x, y, col, w, 1); if (w > 2) px(x + w - 1, y, dark, 1, 1); if (w > 3 && r % 2 === 0) px(x + 1, y, shade(col, 1.25), 1, 1); }
   }
 }
+// ---- 머리카락 시안: 다각형(점 목록)이나 원 [x, y, r]으로 그린다. 좌표는 머리 왼쪽 위가 (0,0), 위쪽이 -y ----
+const HAIR = { n: +((/[?&]hair=(\d)/.exec(location.search) || [0, 0])[1]) };
+const HAIRS = [null,
+  /* 1 왕관   */ [[[0, 0], [-2, -8], [5, 0]], [[11, 0], [18, -8], [16, 0]], [[4, 0], [8, -13], [12, 0]]],
+  /* 2 큰 불꽃 */ [[[0, 0], [-2, -9], [6, 0]], [[4, 0], [5, -12], [11, -3], [11, 0]], [[9, 0], [10, -15], [17, -5], [16, 0]]],
+  /* 3 뒤로 넘김 */ [[[0, 0], [-6, -4], [-1, -4], [6, 0]], [[3, 0], [-3, -9], [3, -7], [11, 0]], [[7, 0], [2, -13], [9, -9], [16, 0]]],
+  /* 4 뭉게   */ [[2, -1, 3], [14, -1, 3], [5, -4, 3], [11, -4, 3], [8, -6, 3]],
+  /* 5 볏     */ [[[2, 0], [5, -13], [8, -7], [10, -11], [12, -5], [14, -7], [15, 0]]],
+  /* 6 가시 다섯 */ [[[0, 0], [-3, -6], [4, 0]], [[13, 0], [19, -6], [16, 0]], [[2, 0], [2, -10], [7, 0]], [[9, 0], [14, -10], [14, 0]], [[5, 0], [8, -14], [11, 0]]]];
+function span(x0, x1, y, pass, col, dark) {
+  if (x1 < x0) return;
+  if (pass === 0) { px(x0 - 1, y, KP.o, x1 - x0 + 3, 1); px(x0, y - 1, KP.o, x1 - x0 + 1, 1); px(x0, y + 1, KP.o, x1 - x0 + 1, 1); }
+  else { px(x0, y, col, x1 - x0 + 1, 1); if (x1 - x0 > 1) px(x1, y, dark); if (x1 - x0 > 3 && (y & 1)) px(x0 + 1, y, shade(col, 1.2)); }
+}
+function poly(pts, ox, oy, pass, col, dark) {
+  let y0 = 99, y1 = -99; for (const q of pts) { y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+  for (let y = y0; y <= y1; y++) {
+    let a = 99, b = -99; const yc = y === y0 ? y + .25 : y === y1 ? y - .25 : y;
+    for (let i = 0; i < pts.length; i++) { const P1 = pts[i], P2 = pts[(i + 1) % pts.length]; if ((P1[1] - yc) * (P2[1] - yc) > 0 || P1[1] === P2[1]) continue; const x = P1[0] + (P2[0] - P1[0]) * (yc - P1[1]) / (P2[1] - P1[1]); a = Math.min(a, x); b = Math.max(b, x); }
+    if (b >= a) span(ox + Math.round(a), ox + Math.max(Math.round(a), Math.round(b) - 1), oy + y, pass, col, dark);
+  }
+}
+function disc(cxp, cyp, r, pass, col, dark) { for (let y = -r; y <= 0; y++) { const w = Math.round(Math.sqrt(r * r - y * y + r * .6)); span(cxp - w, cxp + w - 1, cyp + y, pass, col, dark); } }
 const mirror = rows => rows.map(h => h + h.split('').reverse().join(''));
 // 렌즈 안쪽(테두리 제외)에 비스듬한 반사광 줄을 넣는다
 const hatch = rows => rows.map((row, r) => row.split('').map((ch, c) => {
@@ -1326,9 +1349,16 @@ function composeKarbai(p) {
   // ---- 머리카락 세 갈래 ----
   const A = p.ability ? ABILITY[p.ability] : null, hc = A ? A.cap : KP.m, hd = A ? shade(hc, .7) : KP.d;
   const sway = st === 'hover' ? flapK : 0;
-  spike(bx + 2, by, 8, .15, hc, hd, 5);
-  spike(bx + Math.floor(bw / 2) - 1, by, 11 + sway, 0, hc, hd, 5);
-  spike(bx + bw - 4, by, 13, 0, hc, hd, 7);
+  const ox = bx + Math.floor((bw - 16) / 2);
+  if (HAIR.n === 0) {
+    spike(bx + 2, by, 8, .15, hc, hd, 5);
+    spike(bx + Math.floor(bw / 2) - 1, by, 11 + sway, 0, hc, hd, 5);
+    spike(bx + bw - 4, by, 13, 0, hc, hd, 7);
+  } else {
+    const st2 = HAIRS[HAIR.n];
+    for (let pass = 0; pass < 2; pass++) for (const q of st2)
+      if (typeof q[0] === 'number') disc(ox + q[0], by + q[1], q[2], pass, hc, hd); else poly(q, ox, by, pass, hc, hd);
+  }
   if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, bx + Math.floor(bw / 2) - Math.floor(d.width / 2), by - 12 - d.height); }
   if (A && A.deco === 'wings') { const w = st === 'hover' && flapK ? -1 : 0; kc.drawImage(DECO.wing, bx + bw - 1, by + 2 + w); kc.save(); kc.translate(bx + 1, 0); kc.scale(-1, 1); kc.drawImage(DECO.wing, 0, by + 2 + w); kc.restore(); }
   // ---- V자 선글라스 ----
@@ -1814,4 +1844,4 @@ Sound.play('title');
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, loadArea, Cam, KC, composeKarbai };
+window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, loadArea, Cam, KC, composeKarbai, HAIR };
