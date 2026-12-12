@@ -1342,39 +1342,49 @@ function composeKarbai(p) {
   const hitting = st === 'punch' && p.abT < 7 || st === 'rush' || st === 'cast';
   const view = hitting ? 'punch' : 'side';
   const U = userParts(p.ability, view), X0 = U.x0, UV = U.V, Y0 = UV.y0, LT = UV.lt, t2 = t, flat = view === 'front' || view === 'back';
-  const cyc = Math.floor(p.anim * (run ? .5 : .6)) % 4, flapK = Math.floor(t / 4) % 2;
-  // 들썩임: 걸을 때는 발걸음마다, 서 있을 때는 숨 쉬듯 천천히
-  const bob = walking ? (cyc === 1 || cyc === 3 ? -1 : 0) : (st === 'normal' || st === 'guard') && p.on ? (Math.floor(t / 26) % 2 ? -1 : 0) : 0;
-  // 다리: [왼다리 dx, 들림, 오른다리 dx, 들림]. 엉덩이는 붙여 두고 발 쪽으로 갈수록 많이 움직인다(기울이기)
-  const sd = run ? 3 : 2;
-  const L = air ? [1, -2, -1, -1] : !walking ? [0, 0, 0, 0] : [[-sd, 0, sd, 0], [0, -1, 0, 0], [sd, 0, -sd, 0], [0, 0, 0, -1]][cyc];
+  const flapK = Math.floor(t / 4) % 2, vy = p.vy || 0;
+  // 걸음: 한 바퀴(ph 0→2π) 동안 두 발이 번갈아 앞뒤로 가고, 앞으로 나가는 발은 들린다
+  const ph = (p.anim * (run ? .55 : .7)) % 4 / 4 * Math.PI * 2, cs = Math.cos(ph), sn = Math.sin(ph);
+  // 들썩임: 걸을 때는 두 발이 엇갈릴 때, 서 있을 때는 숨 쉬듯 천천히
+  const bob = walking ? (Math.abs(cs) < .6 ? -1 : 0) : (st === 'normal' || st === 'guard') && p.on ? (Math.floor(t / 26) % 2 ? -1 : 0) : 0;
+  // 다리: [뒷다리 dx, 들림, 앞다리 dx, 들림]. 엉덩이는 붙여 두고 발 쪽으로 갈수록 많이 움직인다(기울이기)
+  const sd = run ? 5 : 3, up = run ? 4 : 3;
+  const L = st === 'hover' ? [-1, -2 - flapK, 1, -1 - flapK]
+    : air ? (vy < 0 ? [-1, -5, 2, -3] : [-4, -2, 3, -1])                       // 올라갈 때는 다리를 접고, 내려올 때는 벌린다
+    : st === 'upper' || st === 'dp' ? [-2, 0, 2, -3]
+    : st === 'inhale' ? [-2, 0, 2, 0]                                          // 흡입: 버티고 선다
+    : st === 'guard' ? [-1, 0, 1, 0]
+    : !walking ? [0, 0, 0, 0]
+    : [Math.round(-sd * cs), -Math.round(Math.max(0, sn) * up), Math.round(sd * cs), -Math.round(Math.max(0, -sn) * up)];
   const leg = (rowsOf, dx, lift) => { for (const q of rowsOf) { const k = Math.min(1, (q.y - LT) / 4); const x = X0 + Math.round(dx * k); kc.drawImage(q.c, x, Y0 + (q.y >= LT + 2 ? lift : 0)); if (q.y < LT + 2 && bob) kc.drawImage(q.c, x, Y0 + bob); } };
   leg(U.legL, L[0], L[1]);
-  // 팔: [왼팔 dx, dy, 오른주먹 dx, dy]
-  let ax = 0, ay = 0, rx = 0, ry = 0;
-  const swing = walking ? (cyc === 0 ? 1 : cyc === 2 ? -1 : 0) : 0;
-  if (st === 'hover') { ay = flapK ? -3 : 1; ry = flapK ? -3 : 1; }
-  else if (st === 'inhale') { rx = 3; ry = 1; ax = 1; }
-  else if (st === 'hurt') { ay = -2; ry = -2; }
-  else if (st === 'punch' && p.abT < 7) { if (p.combo === 2) { ax = 3; ay = -2; rx = 2; } else { rx = 6; ry = p.combo === 3 ? -2 : 0; ax = -1; } }
-  else if (st === 'rush' || st === 'cast') { rx = 6; ax = -2; }
-  else if (st === 'upper' || st === 'dp') { rx = -1; ry = -9; ay = 1; }
-  else if (air) { ay = -2; ry = -2; }
-  else if (walking) { ay = swing; ry = -swing; }
+  // 팔: 뒷주먹(ax, ay) · 앞주먹(rx, ry)
+  let ax = 0, ay = 0, rx = 0, ry = 0, lean = 0;
+  if (st === 'hover') { ay = flapK ? -5 : 1; ry = flapK ? -5 : 1; ax = -2; rx = 2; }
+  else if (st === 'inhale') { rx = 4; ry = 2; ax = -3; ay = 1; lean = 1; }
+  else if (st === 'hurt') { ax = -3; ay = -5; rx = 2; ry = -6; lean = -1; }
+  else if (st === 'guard') { ax = 15; ay = -3; rx = -2; ry = -2; }               // 가드: 두 주먹을 얼굴 앞에 모은다
+  else if (st === 'upper' || st === 'dp') { rx = -1; ry = -12; ax = -2; ay = 2; }
+  else if (st === 'swallow') { ax = 2; ay = -2 - flapK; rx = -1; ry = -2 - flapK; }
+  else if (air) { if (vy < 0) { ay = -3; ry = -4; ax = -1; rx = 1; } else { ay = -7; ry = -8; ax = -3; rx = 2; } }
+  else if (walking) { const a = run ? 3 : 2; ax = Math.round(a * cs); rx = Math.round(-a * cs); ay = -Math.abs(Math.round(sn)); ry = ay; lean = run ? 1 : 0; }
   // ---- 몸통(머리카락 + 선글라스 + 얼굴) ----
   if (UV.whole) { ax = ay = rx = ry = 0; }
-  kc.drawImage(U.body, X0, Y0 + bob);
+  kc.drawImage(U.body, X0 + lean, Y0 + bob);
   kc.drawImage(U.armL, X0 + ax, Y0 + ay + bob);   // 왼주먹은 몸 앞에 온다
   const A = p.ability ? ABILITY[p.ability] : null, bx = 7, bw = 17, by = 2 + bob;
   if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, X0 + UV.hat[0] - Math.floor(d.width / 2), Y0 + UV.hat[1] + bob - d.height); }
   if (A && A.deco === 'wings') { const w = st === 'hover' && flapK ? -1 : 0; kc.drawImage(DECO.wing, bx + bw - 1, by + 2 + w); kc.save(); kc.translate(bx + 1, 0); kc.scale(-1, 1); kc.drawImage(DECO.wing, 0, by + 2 + w); kc.restore(); }
   // ---- 입: 기본은 도트에 그려진 그대로. 다른 표정일 때만 지우고 다시 그린다 ----
   const mx = X0 + UV.mouth[0], my = Y0 + UV.mouth[1] + bob, isF = isFull && !UV.whole;
-  if (UV.whole) { } else
-  if (st === 'inhale' || st === 'hurt') px(mx, my, UC.m, 3, 1);
-  if (st === 'inhale') { px(mx, my - 1, '#3a1020', 3, 3); px(mx, my + 1, '#c8406a', 3, 1); }
-  else if (st === 'hurt') { px(mx, my, UC.o, 3, 2); }
-  else if (isF) { px(mx - 5, my - 1, '#ff9fb0', 2, 1); px(mx + 5, my - 1, '#ff9fb0', 2, 1); }
+  if (UV.whole) { }
+  else if (st === 'inhale') {   // 크게 벌린 입: 얼굴 앞쪽에 어두운 타원 + 혀
+    const ox = mx + lean - 1, oy = my - 2;
+    px(ox + 1, oy, UC.o, 4, 1); px(ox, oy + 1, UC.o, 6, 4); px(ox + 1, oy + 5, UC.o, 4, 1);
+    px(ox + 1, oy + 1, '#3a1020', 4, 4); px(ox + 1, oy + 4, '#c8406a', 3, 1); px(ox + 2, oy + 3, '#c8406a', 2, 1);
+  }
+  else if (st === 'hurt') { px(mx + lean, my, UC.m, 3, 1); px(mx + lean, my - 1, UC.o, 4, 1); px(mx + lean, my, '#3a1020', 4, 2); px(mx + lean, my + 2, UC.o, 4, 1); }
+  else if (isF) { px(mx - 1, my - 1, UC.o, 5, 1); px(mx + 4, my, UC.o, 1, 2); px(mx - 6, my - 2, '#ff9fb0', 2, 1); }   // 입에 머금음: 볼록한 입
   leg(U.legR, L[2], L[3]);
   // ---- 오른주먹(앞주먹): 멀리 뻗으면 팔을 선으로 잇는다 ----
   if (!flat && Math.abs(rx) + Math.abs(ry) > 2) { const n = Math.max(Math.abs(rx), Math.abs(ry)); for (let i = 0; i <= n; i++) px(X0 + UV.sh[0] + Math.round(rx * i / n), Y0 + UV.sh[1] + bob + Math.round(ry * i / n), '#f1efb9', 1, 1); }
