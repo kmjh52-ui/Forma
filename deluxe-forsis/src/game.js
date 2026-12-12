@@ -1281,6 +1281,38 @@ const SGM = {
   shoe: mkSpr(['..SSS......', '.SSSSB.....', '.SSSBSSBS..', 'SSSSBSSBSSS', 'ooooooooooo'], { S: '#ffcc33', B: '#c47a14', o: '#5a3a10' }),
   cuff: mkSpr(['oooo', 'FFFF', 'oooo'], { o: '#3a2410', F: '#ffb020' })
 };
+// 사용자가 직접 찍은 32×32 도트 머리(머리카락 + 선글라스 + 얼굴). o 테두리 · G 선글라스 · H 렌즈 반사 · m/d 얼굴 · h/e 머리카락
+const USER_HEAD = [
+  '.....ooo.....ooo......o',
+  '....oooeo....oeo.....oo',
+  '....ooheoo.ooheo...ooeo',
+  '...ooohheooohheo..ooeo.',
+  '...oohhheoohhheo.ooheo.',
+  '...oohhheoohhheooohheo.',
+  'GG.ohhhhhhhhhheoohheoo.',
+  'GGGGhhhhhhhhhheohhheo..',
+  '.GGGGGhhhhhhhhhhhhheo..',
+  '.GGGGGGmmmmmmmmmmmmGGGG',
+  '..GGGGGGGmmmmmmmmmmGGG.',
+  '..GGGGGGGGmmmmmmmmmGGG.',
+  '..GGGGGGGGGGmmmmmmGGGG.',
+  '..GGGGGGGHHGGmmmmGGGG..',
+  '..GGGGGGHHHHGGmmGGGGG..',
+  '..GGGGGGHHHGGGmGGGGG...',
+  '..omGGGHHHGGGHGGGGGG...',
+  '..omGGHHHHGGGGGGGGGG...',
+  '..omGGGGHGGGGmGGGGGG...',
+  '..ommmmGGGGGmmGGGdo....',
+  '..ommmmmGGGGmmmGGdo....',
+  '..ommmmmmmmmmmmmmdo....',
+  '..oommmmmmdoooommdo....',
+  '...ooommmmmmmmmmmdo....',
+  '......oommmmmmmmdoo....',
+  '.......oommmmmdoo......',
+  '.........oooooo........',
+  '..........oo...........'];
+const headCache = {};
+function userHead(hc) { return headCache[hc] || (headCache[hc] = mkSpr(USER_HEAD, { o: KP.o, G: '#141824', H: '#7ad0ff', m: KP.m, d: KP.d, h: hc, e: hc === KP.m ? KP.d : shade(hc, .7) })); }
 const fistCache = {};
 function fistSpr(ab) {
   const k = ab || 'none'; if (fistCache[k]) return fistCache[k];
@@ -1291,11 +1323,10 @@ function composeKarbai(p) {
   kc.setTransform(1, 0, 0, 1, 0, 0); kc.clearRect(0, 0, 40, 48); kc.translate(4, 16);
   const st = p.state, isFull = p.mouth && p.mouth.length > 0, puff = st === 'hover' || isFull, t = Loop.frame;
   if (st === 'stone') { kc.drawImage(SPR.stone, 9, 17); return; }
-  const turned = !puff && st === 'normal' && p.on && Math.abs(p.vx) > .3, tw = turned ? 3 : 0;   // 걷기·달리기: 45도 튼 모습
-  const H = puff ? SGM.puff : turned ? SGM.headT : SGM.head, bw = H.width, bx = 16 - Math.floor(bw / 2) - (puff ? 0 : 1);
+  const turned = false, bw = 17, bx = 7;   // 머리는 사용자 도트 그대로: 얼굴 옆선이 x=7과 x=23
   const walking = p.on && Math.abs(p.vx) > .3, run = walking && Math.abs(p.vx) > 2.2, air = !p.on;
   const cyc = Math.floor(p.anim * (run ? .5 : .6)) % 4;
-  let by = 16 - H.height + 1;
+  let by = 2;
   const bob = walking && (cyc === 1 || cyc === 3) ? -1 : 0; by += bob;
   const cx0 = 16 + (turned ? 1 : 0), hipY = 16, soleY = 28;   // 얼굴 아래 꼭짓점(21)에서 다리가 나온다
   // ---- 다리 + 발목 + 뾰족 신발 ----
@@ -1344,33 +1375,17 @@ function composeKarbai(p) {
     if (E.fx === 'pull' && t % 8 < 4) { px(fxp - 1, fyp - 1, '#c9a0ff'); px(fxp + 6, fyp + 6, '#c9a0ff'); }
   };
   arm(-1, false);
-  // ---- 얼굴(몸) ----
-  kc.drawImage(H, bx, by);
-  // ---- 머리카락 세 갈래 ----
-  const A = p.ability ? ABILITY[p.ability] : null, hc = A ? A.cap : KP.m, hd = A ? shade(hc, .7) : KP.d;
-  const sway = st === 'hover' ? flapK : 0;
-  const ox = bx + Math.floor((bw - 16) / 2);
-  if (HAIR.n === 0) {
-    spike(bx + 2, by, 8, .15, hc, hd, 5);
-    spike(bx + Math.floor(bw / 2) - 1, by, 11 + sway, 0, hc, hd, 5);
-    spike(bx + bw - 4, by, 13, 0, hc, hd, 7);
-  } else {
-    const st2 = HAIRS[HAIR.n];
-    for (let pass = 0; pass < 2; pass++) for (const q of st2)
-      if (typeof q[0] === 'number') disc(ox + q[0], by + q[1], q[2], pass, hc, hd); else poly(q, ox, by, pass, hc, hd);
-  }
-  if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, bx + Math.floor(bw / 2) - Math.floor(d.width / 2), by - 12 - d.height); }
+  // ---- 머리(사용자 도트): 턱 끝이 엉덩이(다리 시작점)에 오도록 놓는다 ----
+  const A = p.ability ? ABILITY[p.ability] : null, hx = 5, hy = by - 13;
+  kc.drawImage(userHead(A ? A.cap : KP.m), hx, hy + (st === 'hurt' ? 1 : 0));
+  if (A) { const d = A.deco === 'wings' ? null : DECO[A.deco]; if (d) kc.drawImage(d, bx + Math.floor(bw / 2) - Math.floor(d.width / 2), hy + 2 - d.height); }
   if (A && A.deco === 'wings') { const w = st === 'hover' && flapK ? -1 : 0; kc.drawImage(DECO.wing, bx + bw - 1, by + 2 + w); kc.save(); kc.translate(bx + 1, 0); kc.scale(-1, 1); kc.drawImage(DECO.wing, 0, by + 2 + w); kc.restore(); }
-  // ---- V자 선글라스 ----
-  const gx = bx + Math.floor(bw / 2) - 13 + tw, gy = by - 1, SH = turned ? SGM.shadesT : SGM.shades;
-  if (st === 'hurt') { kc.save(); kc.translate(0, 1); kc.drawImage(SH, gx, gy); kc.restore(); } else kc.drawImage(SH, gx, gy);
-  if (st !== 'hurt' && t % 120 < 6) { px(gx + 4 + (t % 120) * 2, gy + 4, '#ffffff', 1, 2); }
-  // ---- 입: 기본은 한쪽 입꼬리를 올린 씨익 ----
-  const mx = bx + Math.floor(bw / 2) - 1 + tw, my = by + 11;
+  // ---- 입: 기본(씨익)은 도트에 그려져 있다. 다른 표정일 때만 지우고 다시 그린다 ----
+  const mx = hx + 12, my = hy + 22;
+  if (st === 'inhale' || isFull || st === 'hurt') px(hx + 10, my, KP.m, 5, 1);
   if (st === 'inhale') { px(mx, my - 1, '#3a1020', 3, 3); px(mx, my + 1, '#c8406a', 3, 1); }
-  else if (isFull) { px(mx - 4, my - 1, '#ff9fb0', 2, 1); px(mx + 4, my - 1, '#ff9fb0', 2, 1); px(mx, my, '#173a35', 3, 1); }
-  else if (st === 'hurt') { px(mx, my, '#173a35', 3, 2); }
-  else { px(mx - 1, my, '#0e221e', 4, 1); px(mx + 3, my - 1, '#0e221e'); px(mx + 4, my - 2, '#0e221e'); }
+  else if (isFull) { px(mx - 5, my - 1, '#ff9fb0', 2, 1); px(mx + 4, my - 1, '#ff9fb0', 2, 1); px(mx, my, KP.o, 3, 1); }
+  else if (st === 'hurt') { px(mx, my, KP.o, 3, 2); }
   // ---- 앞쪽 다리·팔 ----
   leg(pose[0], false);
   arm(1, true);
