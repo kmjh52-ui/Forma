@@ -22,3 +22,7 @@
 - `deluxe-forsis/vendor/pixelcore/` — 엔진 사본과 라이선스
 
 고친 뒤 다시 만들기: `cd deluxe-forsis && npm i esbuild && node build.mjs`
+
+### 웹에서 바로 하기 (GitHub Pages)
+저장소 Settings → Pages에서 Source를 `Deploy from a branch`, 브랜치를 게임이 있는 브랜치, 폴더를 `/ (root)`로 두고 저장하면
+`https://kmjh52-ui.github.io/forma/` 주소에서 바로 게임이 열립니다. 블루투스 컨트롤러는 이 주소를 사파리·크롬으로 열었을 때 가장 잘 됩니다.
