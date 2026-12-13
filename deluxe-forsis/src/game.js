@@ -345,7 +345,7 @@ const ENEMY = {
 // paint op: ['rect',x0,y0,x1,y1,문자] / ['line',x,y,길이,문자] / ['row',x,y,'문자열']   좌표 단위 = 타일
 const STAGES = {
   '1-1': { id: '1-1', name: '산들바람 초원', crystals: 3, areas: {
-    main: { w: 224, h: 17, theme: 'meadow', bgm: 'stage', spawn: [3, 12],
+    main: { w: 224, h: 17, theme: 'meadow', bgm: 'stage', spawn: [8, 12],
       paint: [
         ['rect', 0, 14, 224, 17, '#'],
         ['rect', 30, 14, 34, 17, '.'],
@@ -385,8 +385,8 @@ const STAGES = {
         { t: 'sign', x: 160, y: 5.6, s: '새 친구들: 빔·스워드·아이스·밤·윙' },
         { t: 'sign', x: 178, y: 9.6, s: '얼린 적은 걸어가서 밀어 차기' },
         { t: 'sign', x: 191, y: 6.6, s: '균열 철벽: 밤으로 폭파 → 보너스 능력 방' },
-        { t: 'sign', x: 3, y: 8.6, s: 'B: 펀치 · B 꾹: 흡입 → B 섬광탄 / ▼ 삼키기' },
-        { t: 'sign', x: 23, y: 8.6, s: 'G+B: 에너지포 · ▲+B: 어퍼컷' },
+        { t: 'sign', x: 3, y: 8.6, s: 'B: 펀치!  B를 꾹 누르면 적을 빨아들여요' },
+        { t: 'sign', x: 23, y: 8.6, s: '입에 넣은 뒤 ▼: 삼켜서 능력 변신  ·  B: 뱉기' },
         { t: 'sign', x: 42, y: 9.6, s: '불씨벌레를 삼키면 불주먹!' },
         { t: 'sign', x: 52, y: 6.4, s: '얼음벽은 불로 녹여요' },
         { t: 'sign', x: 82, y: 9, s: '바위 지붕: 스톤으로 위에서 쿵' },
@@ -431,7 +431,7 @@ function loadArea(stageId, areaName, keepPlayer) {
   GFX.setArea({ map: W.map, theme: a.theme, signs: W.signs.map(sg => ({ x: sg.x, y: sg.y, w: signW(sg.s) })), doors: W.doors, seed: 7 });
   Sound.play(a.bgm);
 }
-function startStage(id) { W.time = 0; W.crystals = new Set(); W.cleared = 0; P = null; loadArea(id, 'main'); scene = 'play'; }
+function startStage(id) { document.body.classList.remove('title'); W.time = 0; W.crystals = new Set(); W.cleared = 0; P = null; loadArea(id, 'main'); scene = 'play'; }
 function goDoor(to) { fade = 1; fadeTo = () => { loadArea(W.stage.id, to, true); sfx.door(); }; }
 
 /* =========================================================
@@ -810,7 +810,7 @@ function updatePlayer() {
     } else if (fh > 44) { FX.dust(cx(p), p.y + p.h, 6); sfx.land(); Cam.shake(Math.min(3, fh / 40), 8); }
   }
   if (p.on) p.topY = p.y;
-  p.sqx += (1 - p.sqx) * .2; p.sqy += (1 - p.sqy) * .2; if (p.landT > 0) p.landT--;
+  p.sqx += (1 - p.sqx) * .2; p.sqy += (1 - p.sqy) * .2; if (p.landT > 0) p.landT--; if (p.abilityT !== undefined) p.abilityT++;
   p.anim += p.on ? Math.abs(p.vx) * .18 : .1;
   if (p.on && p.ground === 1 && p.inv === 0 && ++p.safeT > 20) { p.safe = { x: p.x, y: p.y }; p.safeT = 0; }
 
@@ -868,7 +868,8 @@ function spit() {
 function swallow() {
   const p = P, ab = p.mouth.find(a => a);
   p.mouth = [];
-  if (ab) { p.state = 'swallow'; p.swT = 40; p.newAb = ab; if (p.ability) dropAbility(-p.face * 1.2, true); Loop.hitstop = 8; sfx.transform(); FX.stars(cx(p), cy(p), 8, '#fff'); }
+  Save.data.swallowed = (Save.data.swallowed || 0) + 1; Save.write();
+  if (ab) { p.state = 'swallow'; p.swT = 40; p.newAb = ab; p.abilityT = 0; if (p.ability) dropAbility(-p.face * 1.2, true); Loop.hitstop = 8; sfx.transform(); FX.stars(cx(p), cy(p), 8, '#fff'); }
   else { sfx.gulp(); p.sqx = 1.2; p.sqy = .8; FX.text(cx(p), p.y - 4, '꿀꺽', '#fff'); }
 }
 function dropAbility(vx, silent) {
@@ -1752,6 +1753,23 @@ function arcF(x, y, rx, ry, a0, a1, w, c, a = 1) {
   for (let i = 1; i <= n; i++) { const an = a0 + (a1 - a0) * i / n, qx = x + Math.cos(an) * rx, qy = y + Math.sin(an) * ry; F.line(px, py, qx, qy, w, c, a); px = qx; py = qy; }
 }
 
+// 상황 도움말: 지금 무엇을 누르면 되는지 주인공 머리 위에 짧게 보여준다
+function hintText() {
+  const p = P, d = Save.data;
+  if (!p || p.state === 'swallow' || scene !== 'play') return null;
+  if (p.mouth && p.mouth.length) return p.mouth.some(a => a) ? '▼ 삼키면 능력 변신 · B 뱉기' : '▼ 삼키기 · B 뱉기';
+  if ((d.swallowed || 0) < 2 && !p.ability && p.state === 'normal') {
+    const e = W.enemies.find(e => !e.dead && Math.abs(cx(e) - cx(p)) < 72 && Math.abs(cy(e) - cy(p)) < 32);
+    if (e) return e.d.ab ? `B 꾹: 빨아들여서 ${ABILITY[e.d.ab].name} 능력 얻기` : 'B: 펀치  ·  B 꾹: 빨아들이기';
+  }
+  if (p.ability && p.abilityT !== undefined && p.abilityT < 240) return `B: ${ABILITY[p.ability].name} 기술 · X: 버리기`;
+  return null;
+}
+function drawHint() {
+  const s = hintText(); if (!s) return;
+  const x = Math.round(cx(P)), y = Math.round(P.y - 22 + Math.sin(Loop.frame * .12) * 1.5);
+  txt(s, x, y, 7, '#fff6a0');
+}
 function drawSign(sg) { txt(sg.s, Math.round(sg.x) + 5, Math.round(sg.y - 7) + 7.5, 6.5, '#3a2208', 'left', true); }
 function drawDoor(d) {
   const x = d.x, y = d.y, t = Loop.frame, F = RR.fx;
@@ -1926,6 +1944,7 @@ function render() {
     if (W.boss) drawBoss(W.boss);
     for (const s of W.eshots) drawEShot(s);
     if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) drawKarbai(P);
+    drawHint();
     for (const s of W.shots) drawShot(s);
     drawFX();
     drawAmbient(th, camX, camY);
@@ -1952,7 +1971,7 @@ function render() {
     drawHUD();
     if (W.showHit) txt(`FPS ${Loop.fps} · ${P.state} · ${P.x.toFixed(0)},${P.y.toFixed(0)} · 입력 ${Input.device} · ×${ps}`, 8, 46, 8.5, '#c8ffe8', 'left');
   }
-  if (scene === 'pause') { g.fillStyle = 'rgba(10,22,32,.6)'; g.fillRect(0, 0, view.vw, view.vh); txt('일시정지', view.vw / 2, view.vh * .4, 28); txt('START · 일시정지 버튼으로 계속', view.vw / 2, view.vh * .4 + 26, 11); txt('테스트 버튼: 능력 장착 · 보스전 바로 가기', view.vw / 2, view.vh * .4 + 42, 10, '#cfe'); drawControls(view.vh * .4 + 64); }
+  if (scene === 'pause') { g.fillStyle = 'rgba(10,22,32,.6)'; g.fillRect(0, 0, view.vw, view.vh); txt('일시정지', view.vw / 2, view.vh * .4, 28); txt('일시정지 버튼을 다시 누르면 계속해요', view.vw / 2, view.vh * .4 + 26, 11); txt('기술 목록', view.vw / 2, view.vh * .4 + 46, 11, '#ffe066'); drawControls(view.vh * .4 + 62, true); }
   if (scene === 'clear') {
     g.fillStyle = 'rgba(10,22,32,.55)'; g.fillRect(0, 0, view.vw, view.vh);
     const s = Save.stage(W.stage.id);
@@ -1968,22 +1987,25 @@ function render() {
 const CONTROLS = {
   keyboard: ['① 방향키 이동 · Z 점프 · X 펀치(꾹: 흡입) · C 가드 · V 능력 해제   ② WASD · J · K · L · I', '▲+펀치 어퍼컷 · 가드+펀치 또는 ↓↘→+펀치 에너지포 · →↓↘+펀치 회오리 어퍼', 'Shift 달리기 · 달리며 펀치 돌진 · 공중 ▼+펀치 내려찍기 · Enter 일시정지 · Tab 테스트 · M 소리 · F 전체화면'],
   pad: ['게임패드: 스틱/십자키 이동 · A 점프 · X 펀치(꾹: 흡입) · B·LB·RB 가드 · Y 능력 해제 · LT·RT 달리기', '▲+X 어퍼컷 · 가드+X 또는 ↓↘→+X 에너지포 · →↓↘+X 회오리 어퍼 · 공중 ▼+X 내려찍기'],
-  touch: ['B 펀치(꾹: 흡입) · ▲+B 어퍼 · G+B 에너지포 · 스틱 끝까지 밀면 달리기 · 달리며 B 돌진 · 공중 ▼+B 내려찍기', '↓↘→+B 에너지포 · →↓↘+B 회오리 어퍼 · A 점프·호버링 · G 가드 · X 능력 해제']
+  touch: ['스틱: 이동 (끝까지 밀면 달리기)  ·  A: 점프 (공중에서 또 누르면 둥실)', 'B: 펀치  ·  B 꾹: 빨아들이기 → ▼ 삼키면 능력 변신'],
+  touchMore: ['▲+B 어퍼컷 · G+B 에너지포 · 달리며 B 돌진 · 공중 ▼+B 내려찍기', 'G 가드 (G+◀▶ 구르기) · X 능력 버리기 · ↓↘→+B 에너지포 · →↓↘+B 회오리 어퍼']
 };
-function drawControls(y) { (CONTROLS[Input.device] || CONTROLS.touch).forEach((l, i) => txt(l, view.vw / 2, y + i * 13, 8.5, '#e8fbff')); }
+function drawControls(y, more) { const L = (CONTROLS[Input.device] || CONTROLS.touch).slice(0, Input.device === 'touch' || !CONTROLS[Input.device] ? 2 : 1);
+  if (more) L.push(...(Input.device === 'touch' || !CONTROLS[Input.device] ? CONTROLS.touchMore : CONTROLS[Input.device].slice(1)));
+  L.forEach((l, i) => txt(l, view.vw / 2, y + i * 13, 8.5, '#e8fbff')); }
 function drawTitle() {
   const t = Loop.frame, gx = TITLE_MAP.pw / 2, gy = 14 * T;
-  const fakeP = { view: 'front', x: gx - 6, y: gy - 14 - Math.abs(Math.sin(t * .06)) * 26, w: 12, h: 14, face: 1, sqx: 1, sqy: 1, anim: t * .1, on: false, state: 'normal', ability: null, mouth: [] };
+  const air = Math.abs(Math.sin(t * .05)) * 14, fakeP = { x: gx - 6, y: gy - 14 - air, w: 12, h: 14, face: 1, sqx: 1, sqy: 1, anim: t * .1, on: air < 1, vx: 0, vy: Math.cos(t * .05) * -2, state: 'normal', ability: null, mouth: [] };
   drawKarbai(fakeP, 2);
 }
 function drawTitleUI() {
   const { vw, vh } = view, t = Loop.frame;
   txt('썬글라스맨', vw / 2, vh * .2, 36, '#ffcc33');
   txt('디럭스 포시스', vw / 2, vh * .2 + 32, 22, '#ffffff');
-  if (t % 60 < 40) txt(Input.device === 'keyboard' ? 'Z 또는 Space로 시작' : 'A 또는 화면을 터치해서 시작', vw / 2, vh * .5, 14);
+  if (t % 60 < 40) txt(Input.device === 'keyboard' ? 'Space를 눌러 시작' : '화면을 터치해서 시작', vw / 2, vh * .78, 14);
   const s = Save.stage('1-1');
-  if (s.clear) txt(`1-1 클리어 · 최고 ${fmt(s.best)} · 크리스탈 ${s.crystals.length}/3`, vw / 2, vh * .5 + 18, 10, '#ffe066');
-  drawControls(vh * .5 + 34);
+  if (s.clear) txt(`1-1 클리어 · 최고 ${fmt(s.best)} · 크리스탈 ${s.crystals.length}/3`, vw / 2, vh * .2 + 52, 10, '#ffe066');
+  drawControls(vh * .86);
 }
 
 /* =========================================================
@@ -2048,6 +2070,7 @@ function toggleFs() {
 document.getElementById('bFs').addEventListener('click', toggleFs);
 const dbg = document.getElementById('dbg');
 function toggleDbg() { dbg.classList.toggle('show'); }
+if (!/[?&]test\b/.test(location.search)) document.getElementById('bTest').style.display = 'none';
 document.getElementById('bTest').addEventListener('click', e => { e.currentTarget.blur(); toggleDbg(); });
 const abRow = document.getElementById('dbgAb');
 abRow.innerHTML = ['none', ...Object.keys(ABILITY)].map(k => `<button type="button" data-ab="${k}">${k === 'none' ? '없음' : ABILITY[k].name}</button>`).join('');

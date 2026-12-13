@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="title">
 <style>
 #wrap{position:fixed;inset:0;height:100dvh;background:var(--bg)}
 #c,#gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
@@ -41,6 +41,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #kG{right:136px;bottom:84px;width:54px;height:54px;font-size:17px}
 #kX{right:62px;bottom:106px;width:54px;height:54px;font-size:17px}
 .notouch .pad{display:none}
+.title .pad{display:none}
 .bar{position:absolute;z-index:3;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:6px}
 .bar button,#dbg button{font:inherit;font-size:12px;color:#fff;background:rgba(8,20,30,.62);border:2px solid rgba(255,255,255,.4);border-radius:10px;padding:5px 9px;min-height:34px}
 .bar button:focus-visible,#dbg button:focus-visible{outline:3px solid var(--accent)}
@@ -66,15 +67,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 <canvas id="c"></canvas>
 <div class="bar"><button id="bTest" type="button">테스트</button><button id="bMute" type="button">소리 켜짐</button><button id="bFs" type="button">전체화면</button><button id="bPause" type="button">일시정지</button></div>
 <div id="toast"></div>
-<div id="help"><b>B</b> 펀치 3연타 · 꾹 누르면 흡입 · 머금고 B 섬광탄 · ▼ 삼켜서 능력 주먹 &nbsp; <b>▲+B</b> 어퍼컷 &nbsp; <b>G+B</b> 또는 <b>↓↘→+B</b> 에너지포 &nbsp; <b>→↓↘+B</b> 회오리 어퍼 &nbsp; 달리며 <b>B</b> 돌진 스트레이트 &nbsp; 공중 <b>▼+B</b> 내려찍기 &nbsp; <b>A</b> 점프·호버링 &nbsp; <b>G</b> 가드(+◀▶ 구르기) &nbsp; <b>X</b> 능력 해제</div>
+<div id="help"><b>스틱</b> 이동(끝까지 밀면 달리기) · <b>A</b> 점프(공중에서 또 누르면 둥실) · <b>B</b> 펀치 · <b>B 꾹</b> 빨아들이기 → <b>▼</b> 삼키면 능력 변신<br>기술: <b>▲+B</b> 어퍼컷 · <b>G+B</b> 에너지포 · 달리며 <b>B</b> 돌진 · 공중 <b>▼+B</b> 내려찍기 · <b>G</b> 가드 · <b>X</b> 능력 버리기</div>
 <div class="pad" id="lp">
   <div id="stB"><div id="stK"></div></div>
 </div>
 <div class="pad" id="rp">
   <div class="k r" id="kA" data-b="a">A<small>점프</small></div>
-  <div class="k r" id="kB" data-b="b">B<small>공격·꾹흡입</small></div>
+  <div class="k r" id="kB" data-b="b">B<small>펀치 · 꾹 흡입</small></div>
   <div class="k r" id="kG" data-b="g">G<small>가드</small></div>
-  <div class="k r" id="kX" data-b="x">X<small>해제</small></div>
+  <div class="k r" id="kX" data-b="x">X<small>능력 버리기</small></div>
 </div>
 <div id="dbg">
   <h3>능력 즉시 장착</h3>
