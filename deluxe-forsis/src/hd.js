@@ -486,6 +486,31 @@ export function drawEnemyHD(g, e, t, ab) {
       g.fillStyle = '#e8ecff'; g.beginPath(); g.roundRect ? g.roundRect(-1, -9.5 + bob, 7.4, 3.2, 1.4) : g.rect(-1, -9.5 + bob, 7.4, 3.2); g.fill();
       g.fillStyle = '#1a1a2a'; g.fillRect(1.2, -8.8 + bob, 1.4, 1.8); g.fillRect(4, -8.8 + bob, 1.4, 1.8);
       g.fillStyle = '#c83a4a'; g.beginPath(); g.moveTo(-5, -9 + bob); g.lineTo(-10, -10 + Math.sin(t * .3) * 1.5 + bob); g.lineTo(-9.5, -8 + bob); g.lineTo(-5, -7.6 + bob); g.fill(); break; }
+    case 'parasolShroom': {   // 우산버섯: 줄무늬 우산 갓 + 손잡이, 통통 튀는 몸
+      feet(g, 0, 0, 2.8, '#c8a070', step);
+      ell(g, 0, -4.8, 5.2, 4.6, '#f4e2c0', '#fffaf0');
+      eye(g, 1.4, -5.4, 1.3, 1); eye(g, 4, -5.4, 1.2, 1);
+      g.strokeStyle = '#7a4a2a'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -9); g.lineTo(0, -15); g.stroke();
+      const sw = Math.sin(t * .15) * .15;
+      g.save(); g.translate(0, -15); g.rotate(sw);
+      for (let i = 0; i < 6; i++) { const a0 = Math.PI + i * Math.PI / 6, a1 = a0 + Math.PI / 6; g.fillStyle = i % 2 ? '#ffffff' : '#e83a3a'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 2, 9, a0, a1); g.closePath(); g.fill(); }
+      g.strokeStyle = '#1a1a26'; g.lineWidth = .7; g.beginPath(); g.arc(0, 2, 9, Math.PI, TAU); g.closePath(); g.stroke();
+      g.fillStyle = '#7a4a2a'; g.beginPath(); g.arc(0, -7.2, 1, 0, TAU); g.fill(); g.restore(); break; }
+    case 'panChef': {   // 프라이팬요리사: 요리사 모자 + 프라이팬
+      feet(g, 0, 0, 3.2, '#3a3a44', step);
+      ell(g, 0, -6.5 + bob, 6.6, 6.2, '#ffd8a8', '#fff0dc');
+      eye(g, 2, -7.4 + bob, 1.5, 1); eye(g, 5, -7.4 + bob, 1.4, 1);
+      g.fillStyle = '#c84a3a'; g.beginPath(); g.ellipse(3.6, -4 + bob, 1.6, .9, 0, 0, Math.PI); g.fill();
+      g.fillStyle = '#ffffff'; g.strokeStyle = '#8a8a9a'; g.lineWidth = .6;
+      g.beginPath(); g.rect(-4, -14.5 + bob, 8, 3); g.fill(); g.stroke();
+      for (const [dx, r] of [[-3, 2.8], [0, 3.4], [3, 2.8]]) { g.beginPath(); g.arc(dx, -16.5 + bob, r, 0, TAU); g.fill(); g.stroke(); }
+      g.fillStyle = '#ffffff'; g.fillRect(-3.7, -15 + bob, 7.4, 1.4);
+      const sw = Math.sin(t * .2) * .3;
+      g.save(); g.translate(7, -6 + bob); g.rotate(-.3 + sw);
+      g.fillStyle = '#5a3a24'; g.fillRect(0, -.6, 4, 1.2);
+      g.fillStyle = '#2a2a30'; g.beginPath(); g.ellipse(7, 0, 3.6, 1.6, 0, 0, TAU); g.fill();
+      if (Math.floor(t / 8) % 2) { g.fillStyle = '#ff9a3a'; g.beginPath(); g.ellipse(7, -1.8, 1.6, 1.4, 0, 0, TAU); g.fill(); }
+      g.restore(); break; }
     default: ell(g, 0, -6, 6, 6, '#c0c0c0', '#ffffff');
   }
   g.restore();

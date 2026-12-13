@@ -347,7 +347,9 @@ const ABILITY = {
   fighter: { name: '파이터', cap: '#e84040', trim: '#ffffff', deco: 'band', breaks: [4] },
   tornado: { name: '토네이도', cap: '#bfe4ee', trim: '#ffffff', deco: 'swirl', breaks: [4] },
   ninja: { name: '닌자', cap: '#2e2e44', trim: '#c9d0ff', deco: 'mask', breaks: [4, 7] },
-  gravity: { name: '그래비티', cap: '#3a2066', trim: '#c9a0ff', deco: 'ring', breaks: [4, 6], hidden: true }
+  gravity: { name: '그래비티', cap: '#3a2066', trim: '#c9a0ff', deco: 'ring', breaks: [4, 6], hidden: true },
+  parasol: { name: '파라솔', cap: '#ff9a3a', trim: '#ffffff', deco: 'cap', breaks: [4] },
+  cook: { name: '쿡', cap: '#ffffff', trim: '#e0e0e0', deco: 'chef', breaks: [4, 5] }
 };
 const ENEMY = {
   walker: { name: '뽀글이', hp: 12, ab: null, w: 14, h: 12, ai: 'walk', sp: .45, col: '#f0a35e' },
@@ -364,7 +366,9 @@ const ENEMY = {
   hammerMole: { name: '망치두더지', hp: 22, ab: 'hammer', w: 14, h: 12, ai: 'walk', sp: .35, col: '#9a6a3a' },
   fistFrog: { name: '권법개구리', hp: 16, ab: 'fighter', w: 14, h: 12, ai: 'hop', col: '#5ac05a' },
   whirlTop: { name: '회오리팽이', hp: 12, ab: 'tornado', w: 12, h: 12, ai: 'float', col: '#bfe4ee' },
-  shadowNinja: { name: '그림자닌자', hp: 14, ab: 'ninja', w: 12, h: 12, ai: 'walk', sp: .8, col: '#2e2e44' }
+  shadowNinja: { name: '그림자닌자', hp: 14, ab: 'ninja', w: 12, h: 12, ai: 'walk', sp: .8, col: '#2e2e44' },
+  parasolShroom: { name: '우산버섯', hp: 12, ab: 'parasol', w: 14, h: 14, ai: 'hop', col: '#ff8a5a' },
+  panChef: { name: '프라이팬요리사', hp: 16, ab: 'cook', w: 14, h: 14, ai: 'walk', sp: .4, col: '#f4f4f4' }
 };
 // 스테이지 스키마: { id, name, areas: { 이름: { w, h, theme, bgm, spawn:[x,y], paint:[[op,...]], ents:[{t, ...}] } } }
 // paint op: ['rect',x0,y0,x1,y1,문자] / ['line',x,y,길이,문자] / ['row',x,y,'문자열']   좌표 단위 = 타일
@@ -514,9 +518,9 @@ const STAGES = {
         { t: 'enemy', k: 'swordCrab', x: 103, y: 13 }, { t: 'enemy', k: 'walker', x: 107, y: 13 },
         { t: 'sign', x: 113, y: 8.6, s: '뒷바람! 바람을 타고 멀리 날아요' },
         { t: 'wind', x: 115, x1: 140, dir: 1, always: true },
-        { t: 'enemy', k: 'wingBird', x: 124, y: 6 }, { t: 'crystal', id: 2, x: 131, y: 3 },
+        { t: 'enemy', k: 'wingBird', x: 124, y: 6 }, { t: 'crystal', id: 2, x: 131, y: 3 }, { t: 'enemy', k: 'parasolShroom', x: 112, y: 13 },
         { t: 'enemy', k: 'hammerMole', x: 147, y: 10 }, { t: 'enemy', k: 'fireBug', x: 153, y: 7 }, { t: 'food', x: 157, y: 10 },
-        { t: 'enemy', k: 'shadowNinja', x: 164, y: 13 }, { t: 'enemy', k: 'fistFrog', x: 169, y: 13 },
+        { t: 'enemy', k: 'shadowNinja', x: 164, y: 13 }, { t: 'enemy', k: 'panChef', x: 169, y: 13 },
         { t: 'sign', x: 172, y: 8.6, s: '바위 지붕: 스톤·해머로 깨요' },
         { t: 'wind', x: 174, x1: 192, dir: -1, ph: 120 },
         { t: 'tomato', x: 182, y: 13 }, { t: 'enemy', k: 'whirlTop', x: 189, y: 9 }, { t: 'enemy', k: 'walker', x: 191, y: 13 },
@@ -796,6 +800,7 @@ function updateEShots() {
       }
     } else if (s.k === 'needle') { s.ang = Math.atan2(s.vy, s.vx); if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T))) || s.y > W.map.ph) { s.life = 0; FX.burst(cx(s), cy(s), '#cfe8a0', 4, 1.2); } }
     else if (s.k === 'flame' || s.k === 'wave') { if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T)))) s.life = 0; }
+    if (s.life > 0 && W.shots.some(u => u.k === 'umbrella' && overlap(u, s))) { s.life = 0; FX.stars(cx(s), cy(s), 4, '#ffd27a'); sfx.guard(); }
     if (s.life > 0 && overlap(P, s)) { if (hurtPlayer(s.dmg, cx(s))) s.life = 0; }
   }
   W.eshots = W.eshots.filter(s => s.life > 0);
@@ -849,6 +854,7 @@ function updateShots() {
       if (s.fx !== undefined && fistOnHit(s, e)) continue;
       if (s.k === 'punch' || s.k === 'uppercut' || s.k === 'dpspin' || s.k === 'rushfist') { Loop.hitstop = Math.max(Loop.hitstop, s.combo === 3 || s.k !== 'punch' ? 5 : 3); FX.stars(cx(e), cy(e), 3, s.col || '#fff'); }
       damageEnemy(e, s.dmg, Math.sign(s.vx || P.face));
+      if (s.cook && e.dead && !e.cooked) { e.cooked = true; W.items.push(item('food', cx(e) - 5, e.y - 4, { vx: rnd(-1, 1), vy: -3 })); }
       if (s.k === 'star' && (s.lv || 1) >= 3) { FX.burst(cx(e), cy(e), STAR_LV[s.lv].col, 8 + s.lv * 2, 2.5); Cam.shake(1.5 + s.lv * .4, 6); }
       if (!s.pierce) { s.life = 0; break; }
     }
@@ -858,6 +864,7 @@ function updateShots() {
     if (W.boss && s.dmg > 0 && s.life > 0 && !s.hits.has('boss') && overlap(s, W.boss)) { if (hitBoss(s.dmg)) { s.hits.add('boss'); if (!s.pierce) s.life = 0; } }
     if (s.x < -50 || s.x > W.map.pw + 50) s.life = 0;
   }
+  for (const s of W.shots) if (s.k === 'star' && s.life <= 0 && !s.banged) { s.banged = true; FX.add({ k: 'bang', x: cx(s), y: cy(s), r: s.w, life: 22, max: 22 }); if (s.x > -40 && s.x < W.map.pw + 40) sfx.boom(); }
   W.shots = W.shots.filter(s => s.life > 0);
 }
 // 냉기에 맞은 적 → 얼음 블록. 걸어가서 밀면 미끄러지며 다른 적을 친다
@@ -952,7 +959,7 @@ function updatePlayer() {
         FX.add({ x: cx(p) + p.face * 10, y: p.y + 6, vx: p.face * 2.5, life: 14, max: 14, k: 'puff', r: 5, c: 'rgba(230,250,255,.9)' });
       }
       break;
-    case 'ability': ctrl = abilityHold(); airDrift(dir); break;
+    case 'ability': ctrl = abilityHold(); airDrift(dir); if (p.float && p.state === 'ability') { grav = .06; maxFall = .9; } break;
     case 'punch': {
       ctrl = false; p.abT++; if (p.on) p.vx *= .7; else { airDrift(dir); grav = .22; }
       if (inp.pressed('b')) p.pBuf = 8; else if (p.pBuf > 0) p.pBuf--;
@@ -1042,6 +1049,7 @@ function updatePlayer() {
     if (p.state === 'plunge' || p.state === 'dive') {
       for (const s of W.shots) if (s.k === 'plunge' || s.k === 'dive') s.life = 0;
       shot({ k: 'wave', x: cx(p) - 10, y: p.y + p.h - 8, w: 20, h: 8, life: 6, dmg: 14, breaks: p.ability === 'sword' ? [4, 7] : [4], pierce: true, wallStop: false });
+      if (p.state === 'dive' || !p.ability) p.hbT = 14;
       p.state = 'normal'; Cam.shake(2.5, 8); FX.dust(cx(p), p.y + p.h, 8); sfx.land();
     }
     if (p.state === 'stone' && fh > 24) { // 스톤 착지 충격파
@@ -1050,7 +1058,7 @@ function updatePlayer() {
     } else if (fh > 44) { FX.dust(cx(p), p.y + p.h, 6); sfx.land(); Cam.shake(Math.min(3, fh / 40), 8); }
   }
   if (p.on) p.topY = p.y;
-  p.sqx += (1 - p.sqx) * .2; p.sqy += (1 - p.sqy) * .2; if (p.landT > 0) p.landT--; if (p.abilityT !== undefined) p.abilityT++;
+  p.sqx += (1 - p.sqx) * .2; p.sqy += (1 - p.sqy) * .2; if (p.landT > 0) p.landT--; if (p.hbT > 0) p.hbT--; if (p.spitT > 0) p.spitT--; if (p.state !== 'ability') p.float = false; if (p.abilityT !== undefined) p.abilityT++;
   p.anim += p.on ? Math.abs(p.vx) * .18 : .1;
   if (p.on && p.ground === 1 && p.inv === 0 && ++p.safeT > 20) { p.safe = { x: p.x, y: p.y }; p.safeT = 0; }
 
@@ -1095,7 +1103,7 @@ const STAR_LV = [null,
   { size: 32, dmg: 110, sp: 5.8, pierce: true, breaks: [4, 5, 6, 7, 8, 10], col: '#ff6ad0', glow: '#ffffff', name: '디럭스 섬광탄 ×5!' }];
 function spit() {
   const p = P, lv = Math.min(5, p.mouth.length), L = STAR_LV[lv];
-  p.mouth = [];
+  p.mouth = []; p.spitT = 10;
   shot({ k: 'star', lv, x: cx(p) + p.face * (6 + L.size / 2) - L.size / 2, y: Math.min(p.y + 7 - L.size / 2, p.y + p.h - L.size - 1), w: L.size, h: L.size, vx: p.face * L.sp, life: 60 + lv * 10, dmg: L.dmg, breaks: L.breaks, pierce: L.pierce });
   sfx.spit(); for (let i = 1; i < lv; i++) setTimeout(() => sfx.capture(), i * 40);
   if (lv >= 3) sfx.boom();
@@ -1174,6 +1182,12 @@ function abilityPress() {
     for (const ang of Input.held.up ? [-.35, 0, .35] : [0]) shot({ k: 'shuriken', x: cx(p) + p.face * 6 - 4, y: p.y + 2, w: 8, h: 8, vx: p.face * 6 * Math.cos(ang), vy: 6 * Math.sin(ang), life: 40, dmg: 10, breaks: [4, 7] });
     sfx.cutter(); p.state = 'ability'; p.abT = 0;
   }
+  else if (a === 'parasol') {   // 땅: 우산 찌르기(꾹 누르면 우산 돌려 막기) / 공중: 우산 펴고 천천히 내려오기
+    p.state = 'ability'; p.abT = 0; p.sub = p.on ? 'thrust' : 'float'; if (p.on) { sfx.slash(); p.vx *= .4; } else sfx.flap();
+  }
+  else if (a === 'cook') {   // 팬 흔들기 → 불쇼 → 완성 폭발 (폭발로 쓰러진 적은 음식이 된다)
+    p.state = 'ability'; p.abT = 0; sfx.slash();
+  }
   else if (a === 'gravity') {
     const down = !p.on && Input.held.down;
     shot({ k: 'voidorb', x: cx(p) + p.face * 6 - 6, y: p.y + 1, w: 12, h: 12, vx: down ? 0 : p.face * 3, vy: down ? 4 : -1.2, g: down ? .1 : .08, life: 38, dmg: 8, breaks: [4], pierce: false });
@@ -1197,7 +1211,9 @@ function elem(ab) {
     fighter: { col: '#ff6a5a', breaks: [4], add: 5, fx: null, name: '파이터주먹' },
     tornado: { col: '#bfe4ee', breaks: [4], add: 2, fx: null, name: '바람주먹' },
     ninja: { col: '#c9d0ff', breaks: [4, 7], add: 3, fx: 'blade', reach: 3, name: '닌자주먹' },
-    gravity: { col: '#9a6aff', breaks: [4, 6], add: 4, fx: 'pull', name: '중력주먹' }
+    gravity: { col: '#9a6aff', breaks: [4, 6], add: 4, fx: 'pull', name: '중력주먹' },
+    parasol: { col: '#ff8a5a', breaks: [4], add: 2, fx: null, name: '파라솔주먹' },
+    cook: { col: '#ffb04a', breaks: [4, 5], add: 3, fx: 'burn', name: '요리주먹' }
   })[ab] || { col: '#ffffff', breaks: [4], add: 0, fx: null, name: '주먹' };
 }
 // 방향 기록에서 커맨드 찾기 (넘버패드 표기, 바라보는 방향 기준: 6 앞, 2 아래, 3 앞아래)
@@ -1277,6 +1293,30 @@ function explode(s) {
 }
 function abilityHold() {
   const p = P, a = p.ability; p.abT++;
+  if (a === 'parasol') {
+    if (p.sub === 'float') { p.float = true; if (p.on || !Input.held.b) { p.float = false; p.state = 'normal'; } return true; }
+    if (p.sub === 'thrust') {
+      if (p.abT === 3) shot({ k: 'parasol', follow: { ox: 14, oy: -1 }, w: 20, h: 12, life: 8, dmg: 16, breaks: [4], pierce: true, wallStop: false });
+      if (p.on) p.vx *= .7;
+      if (p.abT > 12) { if (Input.held.b) { p.sub = 'guard'; p.abT = 0; } else p.state = 'normal'; }
+      return false;
+    }
+    // 우산 돌려 막기: 앞에서 오는 탄을 막고, 닿은 적에게 피해
+    if (p.abT % 5 === 1) shot({ k: 'umbrella', follow: { ox: 10, oy: -4 }, w: 14, h: 22, life: 5, dmg: 5, breaks: [4], pierce: true, wallStop: false });
+    if (p.abT % 10 === 1) sfx.dash();
+    p.vx *= .6; if (!Input.held.b || p.abT > 150) p.state = 'normal';
+    return false;
+  }
+  if (a === 'cook') {
+    if (p.on) p.vx *= .7;
+    if (p.abT > 10 && p.abT < 22 && p.abT % 3 === 0) { shot({ k: 'flame', x: cx(p) + p.face * 12 - 5, y: p.y - 2 + rnd(-2, 2), w: 10, h: 9, vx: p.face * rnd(1.2, 2), vy: rnd(-1, -.2), life: 12, dmg: 4, breaks: [4, 5], pierce: true }); if (p.abT % 6 === 0) sfx.fire(); }
+    if (p.abT === 22) {
+      shot({ k: 'dish', cook: true, x: cx(p) + p.face * 10 - 28, y: p.y - 18, w: 56, h: 40, life: 8, dmg: 22, breaks: [4, 5], pierce: true, wallStop: false });
+      sfx.boom(); Cam.shake(2.5, 8); FX.burst(cx(p) + p.face * 14, p.y, '#ffb347', 16, 2.8); FX.burst(cx(p) + p.face * 14, p.y, '#fff1a8', 10, 2); FX.text(cx(p), p.y - 12, '완성!', '#ffd27a');
+    }
+    if (p.abT > 34) p.state = 'normal';
+    return false;
+  }
   if (a === 'fire') {
     if (p.abT % 3 === 0) { shot({ k: 'flame', x: cx(p) + p.face * 8 - 5, y: p.y + 3 + rnd(-2, 2), w: 10, h: 9, vx: p.face * rnd(2.8, 3.6), vy: rnd(-.3, .3), life: 16, dmg: 4, breaks: [4, 5], pierce: true }); }
     if (p.abT % 8 === 0) sfx.fire();
@@ -1667,7 +1707,21 @@ function heroFrame(p) {
   const st = p.state, t = Loop.frame, vy = p.vy || 0, walking = p.on && Math.abs(p.vx) > .3, run = walking && Math.abs(p.vx) > 2.2;
   const isFull = p.mouth && p.mouth.length > 0;
   if (typeof scene !== 'undefined' && scene === 'clear') return 'win';
-  const a = p.ability, AF = n => HERO.frames[n] ? n : null;
+  const a = p.ability, AF = n => HERO.frames[n] || (HDMODE && HERO_HD.frames[n]) ? n : null, HF = (n, alt) => HDMODE && HERO_HD.frames[n] ? n : alt;
+  // 기본형 공격 시트: 연속 펀치 · 스핀 · 박치기 · 슬라이딩 · 에너지기파 · 섬광탄 (HD)
+  if (HDMODE) {
+    if (st === 'ability' && a === 'parasol') return p.sub === 'float' ? 'parasol4' : p.sub === 'guard' ? 'parasol3' : p.abT < 4 ? 'parasol1' : 'parasol2';
+    if (st === 'ability' && a === 'cook') return p.abT < 10 ? 'cook1' : p.abT < 22 ? 'cook2' : 'cook3';
+    if (st === 'ability' && a === 'fighter') return p.abT % 6 < 3 ? 'rapid1' : 'rapid0';
+    if (st === 'punch' && p.combo === 3) return p.abT < 2 ? 'punch0' : p.abT < 8 ? 'rapid2' : 'rapid3';
+    if (st === 'cast' && a !== 'fighter') return p.abT > 6 ? 'beamfire' : 'recoil';
+    if (st === 'spin' && a !== 'tornado') return p.spinT > 26 ? 'spin0' : p.spinT > 3 ? 'spin1' : 'spin3';
+    if (st === 'roll') return 'spin1';
+    if (st === 'dive' || (st === 'plunge' && !a)) return 'hb1';
+    if (st === 'slide') return p.slideT > 18 ? 'slide0' : p.slideT > 4 ? 'slide1' : 'slide3';
+    if (st === 'normal' && p.hbT > 0) return p.hbT > 7 ? 'hb2' : 'hb3';
+    if (st === 'normal' && p.spitT > 0) return 'spit';
+  }
   if (st === 'stone') return p.stoneT < 6 ? 'stone1' : p.on ? 'stone3' : 'stone2';
   if (st === 'spin' && a === 'tornado') return p.spinT > 52 ? 'tornado1' : Math.floor(t / 3) % 2 ? 'tornado2' : 'tornado3';
   if (st === 'ability') {
@@ -2131,7 +2185,7 @@ function drawKarbai(p, scale = 1) {
   if (p.state === 'swallow') lite(fx, fy - 8, 0xffffff, 44, 1.2, 'point');
 }
 function drawEnemy(e) {
-  const s = ESPR[e.k]; if (!s) return;
+  const s = ESPR[e.k]; if (!s) { RR.fx.circle(cx(e), cy(e), e.w / 2, colN(e.d.col)[0], 1); return; }
   const bob = e.d.ai === 'walk' ? (Math.floor(e.t / 8) % 2) : 0;
   const x = Math.round(cx(e)), y = Math.round(e.y + e.h - s.height) - bob + (e.k === 'moth' || e.k === 'wingBird' ? 2 : 0);
   const glow = e.k === 'sparkBall' || e.k === 'fireBug' || e.k === 'beamEye';
@@ -2173,7 +2227,14 @@ function drawBoss(b) {
 }
 function drawShot(s) {
   const F = RR.fx, B = RR.batch, X = cx(s), Y = cy(s), f = P.face;
-  if (s.k === 'star') {
+  if (s.k === 'star' && HDMODE && himgOK) {
+    const lv = s.lv || 1, L = STAR_LV[lv], dir = Math.sign(s.vx) || 1, w = L.size * 2.8, c = colN(L.col)[0];
+    for (let i = 0; i < lv - 1; i++) F.ring(X, Y, L.size * .6 + 3 + i * 3 + (s.t % 6), 1, c, .6 - i * .1);
+    drawAtlas('fx_bang', X - dir * w * .3, Y, w, dir < 0, 1, Math.sin(s.t * .4) * .05);
+    if (s.t % 10 < 5) { G0.fillStyle = '#fffbe0'; sparkle(G0, X + dir * L.size * .2, Y - L.size * .5, 1.6); }
+    lite(X, Y, L.col, 30 + lv * 14, .8 + lv * .3, 'point');
+  }
+  else if (s.k === 'star') {
     const lv = s.lv || 1, L = STAR_LV[lv], R = L.size * .55, pulse = 1 + Math.sin(s.t * .5) * .08, c = colN(L.col)[0], gl = colN(L.glow)[0], dir = Math.sign(s.vx);
     FG(1.2);
     for (let i = 1; i <= 2 + lv; i++) star5(X - dir * i * (3 + lv), Y, R * (1 - i * .12), gl, .5 - i * .07, s.t * .3 - i);
@@ -2220,6 +2281,15 @@ function drawShot(s) {
   }
   else if (s.k === 'uppercut') { FG(1.5); arcF(X, Y + 6, 9, 9, Math.PI * 1.15, Math.PI * 1.85, 2, colN(s.col)[0], 1); }
   else if (s.k === 'dpspin') { const r = 10, c = colN(s.col)[0]; FG(1.5); arcF(X, Y, r, r * .55, s.t * .7, s.t * .7 + 4.2, 2, c, 1); arcF(X, Y + 6, r * .8, r * .4, -s.t * .7, -s.t * .7 + 3.5, 2, c, .5); lite(X, Y, s.col, 40, 1, 'point', .3); }
+  else if (s.k === 'cannon' && HDMODE && !s.el && P.state === 'cast') {
+    const d = Math.sign(s.vx) || 1, hx = cx(P) + d * 11, hy = P.y + 5, len = X - hx, R = s.w * .55 + Math.sin(s.t * .8) * .8;
+    const gr = G0.createLinearGradient(0, hy - R, 0, hy + R); gr.addColorStop(0, 'rgba(90,180,255,0)'); gr.addColorStop(.25, 'rgba(110,200,255,.85)'); gr.addColorStop(.5, '#ffffff'); gr.addColorStop(.75, 'rgba(110,200,255,.85)'); gr.addColorStop(1, 'rgba(90,180,255,0)');
+    G0.fillStyle = gr; G0.fillRect(Math.min(hx, X), hy - R, Math.abs(len), R * 2);
+    G0.strokeStyle = 'rgba(220,245,255,.8)'; G0.lineWidth = .8; G0.beginPath();
+    for (let i = 0; i <= 24; i++) { const xx = hx + len * i / 24; G0.lineTo(xx, hy + Math.sin(i * .9 - s.t * .6) * R * .8); } G0.stroke();
+    G0.fillStyle = '#ffffff'; G0.beginPath(); G0.ellipse(X, hy, R * 1.1, R * 1.3, 0, 0, TAU); G0.fill();
+    lite(X, hy, 0x8fd8ff, 70, 1.8, 'point'); lite(hx, hy, 0x8fd8ff, 40, 1.2, 'point');
+  }
   else if (s.k === 'cannon') {
     const PX = Math.round(X), PY = Math.round(Y), R = s.w / 2, d = Math.sign(s.vx), c = colN(s.col)[0];
     FG(1.3); for (let i = 3; i >= 1; i--) F.circle(PX - d * i * 5, PY, R * (1 - i * .15), c, .25);
@@ -2258,7 +2328,8 @@ function drawFX() {
   const F = RR.fx; FA();
   for (const q of FX.list) {
     const k = q.life / q.max, v = colN(q.c), a = Math.min(1, k * 1.4) * v[1];
-    if (q.k === 'star') star5(q.x, q.y, q.r + 1, v[0], a, q.life * .2);
+    if (q.k === 'bang') { if (HDMODE) { drawBangHD(q); FA(); } else F.circle(q.x, q.y, q.r * (1 + (1 - k) * 2), 0xfff6c8, k); }
+    else if (q.k === 'star') star5(q.x, q.y, q.r + 1, v[0], a, q.life * .2);
     else if (q.k === 'line') F.line(q.x, q.y, q.x - q.vx * 3, q.y, 1, v[0], a);
     else if (q.k === 'text') { g.globalAlpha = Math.min(1, k * 1.4); txt(q.s, q.x, q.y, 7, q.c); g.globalAlpha = 1; }
     else F.circle(q.x, q.y, q.r * (q.k === 'puff' ? .6 + k * .6 : 1), v[0], a);
@@ -2388,6 +2459,10 @@ const shadeN = (c, k) => { const n = colN(c)[0]; return ((Math.round((n >> 16) *
 // ---- 주인공: 시트에서 뽑은 고해상도 그림 (아틀라스) ----
 const HIMG = new Image(); let himgOK = false; HIMG.onload = () => { himgOK = true; }; HIMG.src = heroURL;
 const AB_FRAMES = new Set(Object.keys(HERO_AB.frames));
+// 머리장식(불꽃 머리·얼음 왕관·번개 왕관·머리띠·두건·모자·요리사 모자)을 이미 그린 능력 그림
+const OWN_HAT = new Set(['fire1', 'fire2', 'fire4', 'ice1', 'ice2', 'ice4', 'spark1', 'spark2', 'spark3', 'fighter1', 'fighter2', 'fighter4', 'hammer1', 'hammer4', 'bomb1',
+  'parasol1', 'parasol2', 'parasol3', 'parasol4', 'cook1', 'cook2', 'cook3', 'cook4']);
+const HD_TINT = new Set(['stone', 'tornado', 'gravity']);   // HD 에서 몸 색을 바꾸는 능력 (나머지는 시트처럼 민트 몸 + 머리장식)
 const HTINT = new Map();
 // 능력 색 바꾸기: 민트색 몸(초록~청록 색상, 채도 있는 칸)을 능력 색 띠로 다시 칠한다
 function heroTinted(n, ab) {
@@ -2406,6 +2481,21 @@ function heroTinted(n, ab) {
   }
   q.putImageData(im, 0, 0); HTINT.set(k, c); return c;
 }
+function drawAtlas(n, x, y, w, flip, alpha = 1, rot = 0) {
+  const F = HERO_HD.frames[n]; if (!F || !himgOK) return false; const h = w * F.h / F.w;
+  G0.save(); G0.globalAlpha = alpha; G0.translate(x, y); if (rot) G0.rotate(rot); if (flip) G0.scale(-1, 1); G0.drawImage(HIMG, F.x, F.y, F.w, F.h, -w / 2, -h / 2, w, h); G0.restore(); return true;
+}
+// 섬광탄 대폭발: 폭발 직전 그림 → 하얀 섬광
+function drawBangHD(q) {
+  const k = 1 - q.life / q.max, r = Math.max(8, q.r);
+  if (k < .45) drawAtlas('fx_det', q.x, q.y, r * (2.6 + k * 2), false, 1, k * .6);
+  const R = r * (1.2 + k * 3.2), a = k < .3 ? k / .3 : 1 - (k - .3) / .7;
+  const gr = G0.createRadialGradient(q.x, q.y, 0, q.x, q.y, R); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(.35, `rgba(255,246,200,${a * .8})`); gr.addColorStop(1, 'rgba(255,230,150,0)');
+  G0.fillStyle = gr; G0.beginPath(); G0.arc(q.x, q.y, R, 0, TAU); G0.fill();
+  G0.fillStyle = `rgba(255,252,230,${a * .9})`; G0.beginPath();
+  for (let i = 0; i < 16; i++) { const an = i * TAU / 16 + k, rr = i % 2 ? R * .28 : R * (1.05 + (i % 4 ? 0 : .25)); G0.lineTo(q.x + Math.cos(an) * rr, q.y + Math.sin(an) * rr); }
+  G0.fill();
+}
 function drawHeroHD(p, scale = 1) {
   if (!himgOK) return;
   let n = heroFrame(p); if (!HERO_HD.frames[n]) n = 'idle';
@@ -2415,9 +2505,9 @@ function drawHeroHD(p, scale = 1) {
   let sx = p.sqx || 1, sy = p.sqy || 1;
   if (p.mouth && p.mouth.length > 1) { const k = Math.min(5, p.mouth.length) - 1; sx *= 1 + k * .07; sy *= 1 + k * .04; }
   if (p.state === 'swallow') { const k = Math.sin(p.swT * .6) * .12; sx *= 1 + k; sy *= 1 - k; }
-  const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' && n === 'spin' ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : 0;
+  const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' && (n === 'spin' || n === 'spin1') ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : 0;
   const fx = p.x + p.w / 2, fy = p.y + p.h + 1 + bob, wU = F.w / U, hU = F.h / U;
-  const tint = p.ability && AB_TINT[p.ability] && !AB_FRAMES.has(n);
+  const tint = p.ability && HD_TINT.has(p.ability) && AB_TINT[p.ability] && !AB_FRAMES.has(n);
   G0.save(); G0.translate(fx, fy);
   if (rot) { G0.translate(0, -hU * .45); G0.rotate(rot); G0.translate(0, hU * .45); }
   G0.scale((p.face < 0 ? -1 : 1) * sx * scale, sy * scale);
@@ -2427,6 +2517,11 @@ function drawHeroHD(p, scale = 1) {
   if (tint) G0.drawImage(heroTinted(n, p.ability), ox, oy, wU, hU);
   else G0.drawImage(HIMG, F.x, F.y, F.w, F.h, ox, oy, wU, hU);
   if (deco) decoHD(deco, F, ox, oy, t, p);
+  const HT = p.ability && HERO_HD.frames['hat_' + p.ability];
+  if (HT && F.gl && !OWN_HAT.has(n)) {
+    const sg = HERO_HD.frames[HT.src].gl, k = clamp(F.gl[2] / sg[2], .85, 1.15);
+    G0.drawImage(HIMG, HT.x, HT.y, HT.w, HT.h, ox + (F.gl[0] + HT.off[0] * k) / U, oy + (F.gl[1] + HT.off[1] * k) / U, HT.w * k / U, HT.h * k / U);
+  }
   const E = elem(p.ability);
   if (E.fx) { const X = ox + F.fo[0] / U, Y = oy + F.fo[1] / U;
     if (E.fx === 'burn' && (t >> 2) % 2) { G0.fillStyle = '#ffd04a'; G0.beginPath(); G0.arc(X, Y - 2, 1.6, 0, TAU); G0.fill(); G0.fillStyle = '#ff5a2a'; G0.beginPath(); G0.arc(X - .8, Y - 3.4, 1, 0, TAU); G0.fill(); }
