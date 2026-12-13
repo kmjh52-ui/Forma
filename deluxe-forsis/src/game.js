@@ -1,10 +1,17 @@
 import { createGfx, Z, makeStyle, hexToLinear, materialId } from './px.js';
+import { createHD, drawSignHD, drawDoorHD, drawEnemyHD, drawItemHD, drawPedestalHD, star5Path, sparkle } from './hd.js';
+import HERO_HD from './hd/hero.json';
+import heroURL from './hd/hero.webp';
+// 그래픽 모드: 기본은 HD(1080p 기준 벡터·고해상도 그림), 주소에 ?gfx=pixel 을 붙이면 예전 도트 그래픽
+const HDMODE = !/[?&]gfx=pixel\b/.test(location.search);
+const HDR = createHD();
 /* =========================================================
    0. 공통 설정 & 유틸
    ========================================================= */
 const T = 16, VH = 168;   // 논리 화면 높이(작을수록 캐릭터가 크게 보임)
 const cv = document.getElementById('c'), G0 = cv.getContext('2d');   // 글자·HUD용 겹침 캔버스
-const GFX = createGfx(document.getElementById('gl'));               // 게임 화면: pixelcore 렌더러
+const GFX = HDMODE ? { resize() { }, setArea(A) { HDR.setArea(A); }, clearTile() { }, begin() { }, end() { } }
+  : createGfx(document.getElementById('gl'));               // 게임 화면: pixelcore 렌더러
 const LR = document.createElement('canvas'), GL = LR.getContext('2d');   // 저해상도 게임 화면 버퍼
 let g = GL;
 const view = { scale: 1, vw: 480, vh: VH, ox: 0, oy: 0 };
@@ -13,8 +20,16 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const cx = o => o.x + o.w / 2, cy = o => o.y + o.h / 2;
 function resize() {
-  const d = Math.min(devicePixelRatio || 1, 3);
+  let d = Math.min(devicePixelRatio || 1, 3);
   const w = cv.clientWidth, h = cv.clientHeight;
+  if (HDMODE) {
+    // HD: 화면 높이를 최대 1080px(FHD)로 그리고, 게임 좌표 1단위 = 화면 높이 / VH
+    if (h * d > 1080) d = 1080 / h;
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    if (cv.width < 8 || cv.height < 8) return;
+    const S = cv.height / VH; view.scale = S; view.vw = cv.width / S; view.vh = VH; view.ox = view.oy = 0;
+    HDR.resize(S, cv.height); return;
+  }
   cv.width = Math.round(w * d); cv.height = Math.round(h * d);
   // 픽셀이 고르게 보이도록 정수 배율로 키운다
   const ps = Math.max(1, Math.round(cv.height / VH));
@@ -1852,6 +1867,7 @@ function colN(s) {
 const LINC = new Map();
 /** 이번 프레임의 광원 하나 (색은 0xRRGGBB 또는 CSS 문자열) */
 function lite(x, y, c, radius, intensity = 1, kind = 'point', gi = 1) {
+  if (HDMODE) return glowHD(x, y, c, radius, intensity);
   const n = colN(c)[0]; let l = LINC.get(n); if (!l) { l = hexToLinear(n); LINC.set(n, l); }
   RR.addLight({ x, y, color: l, intensity, radius, kind, gi });
 }
@@ -1891,6 +1907,7 @@ const S_ACT = mk(Z.ACTOR), S_HERO = mk(Z.HERO), S_HEROGLOW = mk(Z.HERO, 70), S_F
 const FA = () => RR.fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0 }), FG = (gain = 1.5) => RR.fx.style({ blend: 'add', lit: false, gain, z: 0 });
 const STARP = new Float32Array(20);
 function star5(x, y, r, c, a = 1, rot = 0) {
+  if (HDMODE) { G0.globalAlpha = a; G0.fillStyle = cssOf(c); star5Path(G0, x, y, r, rot); G0.fill(); G0.globalAlpha = 1; return; }
   const F = RR.fx;
   for (let i = 0; i < 10; i++) { const an = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; STARP[i * 2] = x + Math.cos(an) * rr; STARP[i * 2 + 1] = y + Math.sin(an) * rr; }
   for (let i = 0; i < 10; i++) { const j = (i + 1) % 10; F.tri(x, y, STARP[i * 2], STARP[i * 2 + 1], STARP[j * 2], STARP[j * 2 + 1], c, a); }
@@ -1928,6 +1945,7 @@ function drawDoor(d) {
   if (overlap(P, d)) txt('▲ 들어가기', x + 9, y - 10, 7, '#ffe066');
 }
 function drawKarbai(p, scale = 1) {
+  if (HDMODE) return drawHeroHD(p, scale);
   composeKarbai(p);
   let sx = p.sqx, sy = p.sqy;
   if (p.mouth && p.mouth.length > 1) { const k = Math.min(5, p.mouth.length) - 1; sx *= 1 + k * .07; sy *= 1 + k * .04; }
@@ -2065,20 +2083,21 @@ function drawFX() {
     const k = q.life / q.max, v = colN(q.c), a = Math.min(1, k * 1.4) * v[1];
     if (q.k === 'star') star5(q.x, q.y, q.r + 1, v[0], a, q.life * .2);
     else if (q.k === 'line') F.line(q.x, q.y, q.x - q.vx * 3, q.y, 1, v[0], a);
-    else if (q.k === 'text') { GL.globalAlpha = Math.min(1, k * 1.4); txt(q.s, q.x, q.y, 7, q.c); GL.globalAlpha = 1; }
+    else if (q.k === 'text') { g.globalAlpha = Math.min(1, k * 1.4); txt(q.s, q.x, q.y, 7, q.c); g.globalAlpha = 1; }
     else F.circle(q.x, q.y, q.r * (q.k === 'puff' ? .6 + k * .6 : 1), v[0], a);
   }
 }
 // 공기 중의 것: 낮엔 꽃가루, 저녁엔 반딧불이(진짜 작은 등불)
+const dot = (x, y, s, c, a) => HDMODE ? RR.fx.circle(x + s / 2, y + s / 2, s * .5, c, a) : RR.fx.rect(x, y, s, s, c, a);
 const AMB = [...Array(26)].map((_, i) => ({ x: hash(i, 21), y: hash(i, 22), s: .3 + hash(i, 23) * .7 }));
 function drawAmbient(th, camX, camY) {
   const { vw, vh } = view, t = Loop.frame, F = RR.fx;
   for (const a of AMB) {
     const x = ((a.x * vw - camX * .6 * a.s + Math.sin(t * .01 + a.y * 9) * 20) % vw + vw) % vw, y = ((a.y * vh + t * .15 * a.s - camY * .3) % vh + vh) % vh;
     const X = camX + Math.round(x), Y = camY + Math.round(y);
-    if (th.amb === 'firefly') { const k = Math.abs(Math.sin(t * .04 + a.x * 30)); if (k > .3) { FA(); F.rect(X, Y, 2, 2, 0xfff2b0, k); if (a.s > .62) lite(X + 1, Y + 1, 0xffe68c, 22, .5 * k, 'glow', .3); } }
-    else if (th.amb === 'snow') { const Ys = camY + Math.round(((a.y * vh + t * .55 * a.s - camY * .3) % vh + vh) % vh), Xs = X + Math.round(Math.sin(t * .03 + a.x * 20) * 6); FA(); F.rect(Xs, Ys, a.s > .55 ? 2 : 1, a.s > .55 ? 2 : 1, 0xffffff, a.s > .55 ? .85 : .6); }
-    else { FA(); F.rect(X, Y, a.s > .6 ? 2 : 1, 1, 0xfffbe8, a.s > .6 ? .5 : .3); }
+    if (th.amb === 'firefly') { const k = Math.abs(Math.sin(t * .04 + a.x * 30)); if (k > .3) { FA(); dot(X, Y, 2, 0xfff2b0, k); if (a.s > .62) lite(X + 1, Y + 1, 0xffe68c, 22, .5 * k, 'glow', .3); } }
+    else if (th.amb === 'snow') { const Ys = camY + Math.round(((a.y * vh + t * .55 * a.s - camY * .3) % vh + vh) % vh), Xs = X + Math.round(Math.sin(t * .03 + a.x * 20) * 6); FA(); dot(Xs, Ys, a.s > .55 ? 2 : 1.2, 0xffffff, a.s > .55 ? .85 : .6); }
+    else { FA(); dot(X, Y, a.s > .6 ? 2 : 1, 0xfffbe8, a.s > .6 ? .5 : .3); }
   }
 }
 
@@ -2086,6 +2105,7 @@ const signW = str => { GL.font = '6.5px Jua, sans-serif'; return Math.ceil(GL.me
 const TITLE_MAP = buildMap({ w: 48, h: 17, paint: [['rect', 0, 14, 48, 17, '#'], ['line', 6, 10, 3, '='], ['line', 38, 9, 3, '=']] });
 let RR = null;   // 이번 프레임의 pixelcore 렌더러 (batch · fx · addLight)
 function render() {
+  if (HDMODE) return renderHD();
   const { vw, vh, scale: ps } = view;
   // 1) 게임 화면: pixelcore가 구운 레이어에 빛을 계산해 그린다. 캐릭터와 이펙트는 그 위에 매 프레임 찍는다
   g = GL; GL.setTransform(1, 0, 0, 1, 0, 0); GL.clearRect(0, 0, LR.width, LR.height); GL.imageSmoothingEnabled = false; TQ.length = 0;
@@ -2123,8 +2143,11 @@ function render() {
   // 3) HUD와 글자는 고해상도로 선명하게
   g = G0; G0.setTransform(ps, 0, 0, ps, view.ox, view.oy); G0.imageSmoothingEnabled = true;
   for (const o of TQ) drawText(o);
+  drawUI();
+}
+function drawUI() {
   // HUD·메뉴는 화면 높이 236 기준의 별도 배율로 (도트 배율과 무관하게 크기 유지)
-  const hs = cv.height / 236, keep = { vw: view.vw, vh: view.vh };
+  const hs = cv.height / (HDMODE ? 262 : 236), keep = { vw: view.vw, vh: view.vh }, ps = view.scale;
   view.vw = cv.width / hs; view.vh = cv.height / hs; G0.setTransform(hs, 0, 0, hs, 0, 0);
   if (scene === 'title') drawTitleUI();
   if (scene !== 'title') {
@@ -2146,6 +2169,195 @@ function render() {
   view.vw = keep.vw; view.vh = keep.vh;
   g = GL;
 }
+/* =========================================================
+   HD 그리기 (Canvas2D, 1080p 기준)
+   ========================================================= */
+const TAU = Math.PI * 2;
+const cssOf = (c, a = 1) => { const v = colN(c), n = v[0]; return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a * v[1]})`; };
+// 빛: 색별로 한 번 만든 부드러운 원을 더하기 합성으로 찍는다
+const GLOWC = new Map();
+function glowHD(x, y, c, radius, intensity) {
+  const n = colN(c)[0]; let cvs = GLOWC.get(n);
+  if (!cvs) { cvs = document.createElement('canvas'); cvs.width = cvs.height = 64; const q = cvs.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, cssOf(n, 1)); gr.addColorStop(.35, cssOf(n, .45)); gr.addColorStop(1, cssOf(n, 0)); q.fillStyle = gr; q.fillRect(0, 0, 64, 64); GLOWC.set(n, cvs); }
+  const r = radius * .55, op = G0.globalCompositeOperation;
+  G0.globalCompositeOperation = 'lighter'; G0.globalAlpha = Math.min(.9, intensity * .32);
+  G0.drawImage(cvs, x - r, y - r, r * 2, r * 2);
+  G0.globalAlpha = 1; G0.globalCompositeOperation = op;
+}
+// pixelcore의 fx·batch와 같은 모양의 Canvas2D 판 (이펙트 그리기 코드를 그대로 쓴다)
+const HDRR = {
+  fx: {
+    // 더하기 합성은 밝은 하늘에서 하얗게 타 버리므로 HD에선 보통 합성 + 빛 번짐(glowHD)으로 나눈다
+    style(o) { G0.globalCompositeOperation = o && o.blend === 'add' && W.area && W.area.theme === 'dusk' ? 'lighter' : 'source-over'; },
+    circle(x, y, r, c, a = 1) { G0.fillStyle = cssOf(c, a); G0.beginPath(); G0.arc(x, y, Math.max(0, r), 0, TAU); G0.fill(); },
+    ring(x, y, r, w, c, a = 1) { G0.strokeStyle = cssOf(c, a); G0.lineWidth = w; G0.beginPath(); G0.arc(x, y, Math.max(0, r), 0, TAU); G0.stroke(); },
+    line(x1, y1, x2, y2, w, c, a = 1) { G0.strokeStyle = cssOf(c, a); G0.lineWidth = w; G0.lineCap = 'round'; G0.beginPath(); G0.moveTo(x1, y1); G0.lineTo(x2, y2); G0.stroke(); },
+    rect(x, y, w, h, c, a = 1) { G0.fillStyle = cssOf(c, a); G0.fillRect(x, y, w, h); },
+    tri(x1, y1, x2, y2, x3, y3, c, a = 1) { G0.fillStyle = cssOf(c, a); G0.beginPath(); G0.moveTo(x1, y1); G0.lineTo(x2, y2); G0.lineTo(x3, y3); G0.fill(); },
+    star(x, y, r, c, a = 1) { G0.fillStyle = cssOf(c, a); sparkle(G0, x, y, r * .6); },
+    ellipse(x, y, rx, ry, c, a = 1) { G0.fillStyle = cssOf(c, a); G0.beginPath(); G0.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, TAU); G0.fill(); },
+    pixel(x, y, c, a = 1) { G0.fillStyle = cssOf(c, a); G0.beginPath(); G0.arc(x, y, .7, 0, TAU); G0.fill(); }
+  },
+  batch: {
+    style() { G0.globalCompositeOperation = 'source-over'; },
+    rect(x, y, w, h, c) { G0.fillStyle = cssOf(c); G0.fillRect(x, y, w, h); },
+    circle(x, y, r, c) { const gr = G0.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.25, cssOf(c)); gr.addColorStop(1, cssOf(shadeN(c, .6))); G0.fillStyle = gr; G0.beginPath(); G0.arc(x, y, r, 0, TAU); G0.fill(); G0.strokeStyle = 'rgba(20,20,30,.8)'; G0.lineWidth = .6; G0.stroke(); }
+  },
+  addLight() { }
+};
+const shadeN = (c, k) => { const n = colN(c)[0]; return ((Math.round((n >> 16) * k)) << 16) | ((Math.round(((n >> 8) & 255) * k)) << 8) | Math.round((n & 255) * k); };
+
+// ---- 주인공: 시트에서 뽑은 고해상도 그림 (아틀라스) ----
+const HIMG = new Image(); let himgOK = false; HIMG.onload = () => { himgOK = true; }; HIMG.src = heroURL;
+const AB_FRAMES = new Set(Object.keys(HERO_AB.frames));
+const HTINT = new Map();
+// 능력 색 바꾸기: 민트색 몸(초록~청록 색상, 채도 있는 칸)을 능력 색 띠로 다시 칠한다
+function heroTinted(n, ab) {
+  const k = n + ':' + ab; let c = HTINT.get(k); if (c) return c;
+  const F = HERO_HD.frames[n], ramp = AB_TINT[ab].map(h => hexRGB(h));
+  c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d', { willReadFrequently: true });
+  q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
+  const im = q.getImageData(0, 0, F.w, F.h), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue;
+    const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+    if (mx - mn < 40 || gg < r + 20 || gg < b - 30) continue;   // 민트(초록 쪽) 칸만
+    const l = (r * .3 + gg * .59 + b * .11) / 255, t = Math.min(2.999, Math.max(0, (l - .25) / .65 * 3)), j = Math.floor(t), f = t - j;
+    const A = ramp[j], B = ramp[Math.min(3, j + 1)];
+    d[i] = A[0] + (B[0] - A[0]) * f; d[i + 1] = A[1] + (B[1] - A[1]) * f; d[i + 2] = A[2] + (B[2] - A[2]) * f;
+  }
+  q.putImageData(im, 0, 0); HTINT.set(k, c); return c;
+}
+function drawHeroHD(p, scale = 1) {
+  if (!himgOK) return;
+  let n = heroFrame(p); if (!HERO_HD.frames[n]) n = 'idle';
+  const F = HERO_HD.frames[n], U = HERO_HD.pxu, t = Loop.frame;
+  const idle = n === 'idle' || n === 'full' || /^[a-z]+4$/.test(n);
+  const bob = idle && Math.floor(t / 26) % 2 ? -.8 : 0;
+  let sx = p.sqx || 1, sy = p.sqy || 1;
+  if (p.mouth && p.mouth.length > 1) { const k = Math.min(5, p.mouth.length) - 1; sx *= 1 + k * .07; sy *= 1 + k * .04; }
+  if (p.state === 'swallow') { const k = Math.sin(p.swT * .6) * .12; sx *= 1 + k; sy *= 1 - k; }
+  const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' && n === 'spin' ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : 0;
+  const fx = p.x + p.w / 2, fy = p.y + p.h + 1 + bob, wU = F.w / U, hU = F.h / U;
+  const tint = p.ability && AB_TINT[p.ability] && !AB_FRAMES.has(n);
+  G0.save(); G0.translate(fx, fy);
+  if (rot) { G0.translate(0, -hU * .45); G0.rotate(rot); G0.translate(0, hU * .45); }
+  G0.scale((p.face < 0 ? -1 : 1) * sx * scale, sy * scale);
+  const ox = -F.cx / U, oy = -hU;
+  const A = p.ability ? ABILITY[p.ability] : null, deco = A && !HERO_HD.frames[p.ability + '4'] ? A.deco : null;
+  if (deco === 'wings') decoHD('wingsBack', F, ox, oy, t, p);
+  if (tint) G0.drawImage(heroTinted(n, p.ability), ox, oy, wU, hU);
+  else G0.drawImage(HIMG, F.x, F.y, F.w, F.h, ox, oy, wU, hU);
+  if (deco) decoHD(deco, F, ox, oy, t, p);
+  const E = elem(p.ability);
+  if (E.fx) { const X = ox + F.fo[0] / U, Y = oy + F.fo[1] / U;
+    if (E.fx === 'burn' && (t >> 2) % 2) { G0.fillStyle = '#ffd04a'; G0.beginPath(); G0.arc(X, Y - 2, 1.6, 0, TAU); G0.fill(); G0.fillStyle = '#ff5a2a'; G0.beginPath(); G0.arc(X - .8, Y - 3.4, 1, 0, TAU); G0.fill(); }
+    if (E.fx === 'chain' && t % 6 < 3) { G0.fillStyle = '#fff6a0'; sparkle(G0, X - 2, Y + 1, 1.6); sparkle(G0, X + 2.5, Y + 2.5, 1.4); }
+    if (E.fx === 'freeze' && t % 20 < 4) { G0.fillStyle = '#ffffff'; sparkle(G0, X, Y, 1.8); }
+    if (E.fx === 'pull' && t % 8 < 4) { G0.fillStyle = '#c9a0ff'; G0.beginPath(); G0.arc(X - 1.5, Y - 1.5, .8, 0, TAU); G0.arc(X + 2.5, Y + 2.5, .8, 0, TAU); G0.fill(); }
+  }
+  G0.restore();
+  if (p.state === 'guard' || p.state === 'roll') { HDRR.fx.style({ blend: 'add' }); HDRR.fx.ring(fx, fy - 10, 13, 1, 0xa0e6ff, .8); HDRR.fx.style({}); lite(fx, fy - 10, 0xa0e6ff, 30, .6, 'glow', .3); }
+  if (p.candy > 0) lite(fx, fy - 10, hslN(p.t * 12 % 360, .9, .7), 46, 1, 'point');
+  if (p.state === 'swallow') lite(fx, fy - 10, 0xffffff, 50, 1.2, 'point');
+}
+// 그림에 모자 장식이 없는 능력의 표시 (머리 위 hat 점 기준, 게임 단위)
+function decoHD(k, F, ox, oy, t, p) {
+  const U = HERO_HD.pxu, hx = ox + F.hat[0] / U, hy = oy + F.hat[1] / U + 2, g = G0;
+  const ol = (c, w = .6) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+  if (k === 'blade') {   // 커터: 정수리에 꽂힌 초승달 칼날
+    g.fillStyle = '#f2fff6'; g.beginPath(); g.moveTo(hx - 4, hy + 1); g.quadraticCurveTo(hx + 1, hy - 12, hx + 8, hy - 10); g.quadraticCurveTo(hx + 2, hy - 7, hx + 1, hy + 1); g.closePath(); g.fill(); ol('#2a6a44', .8);
+    g.fillStyle = '#7fd09a'; g.beginPath(); g.moveTo(hx - 1.5, hy); g.quadraticCurveTo(hx + 1.5, hy - 7.5, hx + 6, hy - 9.2); g.quadraticCurveTo(hx + 1.5, hy - 6, hx + .5, hy); g.closePath(); g.fill();
+  } else if (k === 'wand') {   // 빔: 머리 위 별 더듬이
+    g.strokeStyle = '#8a6a30'; g.lineWidth = .9; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx + 2, hy - 5, hx + 1, hy - 8); g.stroke();
+    g.fillStyle = '#ffe066'; star5Path(g, hx + 1, hy - 9.5, 3, Math.sin(t * .1) * .3); g.fill(); ol('#b8860a', .5);
+    if (t % 20 < 6) { g.fillStyle = '#ffffff'; sparkle(g, hx + 4, hy - 12, 1.4); }
+  } else if (k === 'plume') {   // 스워드: 기사 깃털 장식
+    g.fillStyle = '#c0c8d8'; g.beginPath(); g.ellipse(hx, hy - 1, 2.2, 1.4, 0, 0, TAU); g.fill(); ol('#3a4050', .5);
+    g.fillStyle = '#ff5a6e'; g.beginPath(); g.moveTo(hx, hy - 1.5); g.quadraticCurveTo(hx - 7, hy - 6, hx - 6, hy - 11); g.quadraticCurveTo(hx - 2, hy - 7, hx, hy - 1.5); g.fill(); ol('#8a1a2a', .5);
+    g.fillStyle = '#ffb0bc'; g.beginPath(); g.moveTo(hx - .5, hy - 2.5); g.quadraticCurveTo(hx - 5, hy - 6, hx - 5.2, hy - 9.5); g.quadraticCurveTo(hx - 2.5, hy - 6, hx - .5, hy - 2.5); g.fill();
+  } else if (k === 'wings' || k === 'wingsBack') {   // 윙: 등의 작은 흰 날개
+    const flap = p.state === 'hover' ? Math.sin(t * .5) * .5 : Math.sin(t * .1) * .12, bx = hx - 5, by = hy + 6;
+    g.save(); g.translate(bx, by); g.rotate(-.5 - flap); if (k === 'wingsBack') { g.scale(.85, .85); g.translate(2, -1); }
+    g.fillStyle = k === 'wingsBack' ? '#d8e0ec' : '#ffffff'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-6, -7, -11, -5); g.quadraticCurveTo(-8, -3, -10, -1); g.quadraticCurveTo(-6, 0, -8, 2); g.quadraticCurveTo(-3, 3, 0, 0); g.fill(); ol('#8a94a8', .5); g.restore();
+  } else if (k === 'mask') {   // 닌자: 이마를 감는 남색 천과 휘날리는 끈 (무늬 없음)
+    const by = hy + 1;
+    g.fillStyle = '#2e2e48'; g.beginPath(); g.ellipse(hx, by, 6.2, 1.3, -.08, 0, TAU); g.fill();
+    const w = Math.sin(t * .3);
+    g.beginPath(); g.moveTo(hx - 5.5, by - .5); g.quadraticCurveTo(hx - 10, by - 1.5 + w, hx - 13, by + .5 + w * 1.5); g.lineTo(hx - 12, by + 2 + w); g.quadraticCurveTo(hx - 9, by + 1, hx - 5.5, by + 1); g.fill();
+  } else if (k === 'ring') {   // 그래비티: 머리 위 보랏빛 고리
+    g.strokeStyle = '#c9a0ff'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(hx, hy - 4, 5, 1.6, 0, 0, TAU); g.stroke();
+  } else if (k === 'flame' || k === 'flake' || k === 'orb' || k === 'pebble' || k === 'fuse' || k === 'mallet' || k === 'band' || k === 'swirl') {
+    g.fillStyle = ABILITY[p.ability].cap; star5Path(g, hx, hy - 3, 2.6, 0); g.fill();
+  }
+}
+
+function drawEnemyHDw(e) {
+  const fl = e.flash > 0 && e.flash % 2;
+  if (fl) G0.globalAlpha = .45;
+  drawEnemyHD(G0, e, e.t, e.d.ab ? ABILITY[e.d.ab].cap : null);
+  G0.globalAlpha = 1;
+  const x = cx(e), y = e.y + 4;
+  if (e.k === 'sparkBall') lite(x, y, 0xffe14d, 34, .8 + Math.sin(e.t * .3) * .2, 'point', .5);
+  else if (e.k === 'fireBug') lite(x, y, 0xff8a3a, 28, .8, 'point', .5);
+  else if (e.k === 'beamEye') lite(x, y, 0xc9a0ff, 26, .6, 'glow', .4);
+}
+function drawItemHDw(it) {
+  if (it.life > 0 && it.life < 90 && it.t % 6 < 3) return;
+  const bob = it.phys ? 0 : Math.sin(it.t * .1) * 1.5, x = it.x, y = it.y + bob;
+  if (it.kind === 'abStar' && it.pedestal) drawPedestalHD(G0, x, it.y + 14);
+  drawItemHD(G0, it.kind, x, y, it.t, it.kind === 'abStar' ? ABILITY[it.content].cap : null);
+  if (it.kind === 'crystal') lite(x + 6, y + 6, 0x8ff0ff, 30, .7, 'point', .5);
+}
+function drawBossHD(b) {
+  if (b.dead && b.deadT > 100) return;
+  const g0 = g; g = G0; G0.save(); if (b.flash % 2) G0.globalAlpha = .5;
+  const fl = b.flash; b.flash = 0; drawBossVec(b); b.flash = fl; G0.restore(); g = g0;
+  if (b.tele > 0) lite(cx(b) + b.face * 12, b.y + 24, b.tele % 6 < 3 ? 0xff5a3c : 0xffcc33, 56, 1.4, 'point');
+  if (b.dead && b.deadT % 8 < 4) lite(cx(b), cy(b), 0xffb347, 90, 2, 'point');
+}
+function renderHD() {
+  const { vw, vh, scale: S } = view;
+  const title = scene === 'title', map = title ? TITLE_MAP : W.map;
+  const camX0 = title ? TITLE_MAP.pw / 2 - vw / 2 : Cam.x + Cam.sx, camY0 = title ? TITLE_MAP.ph - vh : Cam.y + Cam.sy;
+  const camX = Math.round(camX0 * S) / S, camY = Math.round(camY0 * S) / S;
+  g = G0; RR = HDRR; TQ.length = 0;
+  G0.setTransform(1, 0, 0, 1, 0, 0); G0.globalAlpha = 1; G0.globalCompositeOperation = 'source-over'; G0.imageSmoothingEnabled = true; G0.imageSmoothingQuality = 'high';
+  HDR.drawBackground(G0, camX, camY, Math.max(0, map.ph - vh), Loop.frame / 60);
+  G0.setTransform(S, 0, 0, S, -camX * S, -camY * S);
+  if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s)));   // 팻말 판자는 지형 뒤
+  HDR.drawTiles(G0, camX, camY, vw, vh);
+  if (title) { drawTitle(); drawAmbient(THEMES.meadow, camX, camY); }
+  else {
+    const th = THEMES[W.area.theme];
+    for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSign(sg);
+    for (const d of W.doors) { drawDoorHD(G0, d, Loop.frame); drawDoor(d); G0.globalCompositeOperation = 'source-over'; }
+    const vis = o => Math.abs(cx(o) - Cam.x - vw / 2) < vw * .7;
+    const SO = () => { G0.globalCompositeOperation = 'source-over'; };
+    for (const it of W.items) if (vis(it)) { SO(); drawItemHDw(it); }
+    for (const e of W.enemies) if (vis(e)) { SO(); drawEnemyHDw(e); }
+    SO(); if (W.boss) drawBossHD(W.boss);
+    for (const s of W.eshots) { SO(); drawEShot(s); }
+    G0.globalCompositeOperation = 'source-over';
+    if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) drawKarbai(P);
+    drawHint();
+    for (const s of W.shots) { SO(); drawShot(s); }
+    SO();
+    drawFX();
+    drawAmbient(th, camX, camY);
+    G0.globalCompositeOperation = 'source-over';
+    if (W.showHit) {
+      g.lineWidth = .5; g.strokeStyle = '#00ff9c'; g.strokeRect(P.x, P.y, P.w, P.h);
+      g.strokeStyle = '#ff5a5a'; for (const e of W.enemies) g.strokeRect(e.x, e.y, e.w, e.h); if (W.boss) g.strokeRect(W.boss.x, W.boss.y, W.boss.w, W.boss.h);
+      g.strokeStyle = '#ffe066'; for (const s of W.shots) g.strokeRect(s.x, s.y, s.w, s.h);
+    }
+  }
+  G0.setTransform(1, 0, 0, 1, 0, 0); G0.globalCompositeOperation = 'source-over'; G0.globalAlpha = 1;
+  if (!title) HDR.drawTint(G0);
+  if (Loop.flash > 0 && !title) { G0.fillStyle = `rgba(255,250,230,${Math.min(.8, Loop.flash)})`; G0.fillRect(0, 0, cv.width, cv.height); }
+  drawUI();
+}
+
 const CONTROLS = {
   keyboard: ['① 방향키 이동 · Z 점프 · X 펀치(꾹: 흡입) · C 가드 · V 능력 해제   ② WASD · J · K · L · I', '▲+펀치 어퍼컷 · 가드+펀치 또는 ↓↘→+펀치 에너지포 · →↓↘+펀치 회오리 어퍼', 'Shift 달리기 · 달리며 펀치 돌진 · 공중 ▼+펀치 내려찍기 · Enter 일시정지 · Tab 테스트 · M 소리 · F 전체화면'],
   pad: ['게임패드: 스틱/십자키 이동 · A 점프 · X 펀치(꾹: 흡입) · B·LB·RB 가드 · Y 능력 해제 · LT·RT 달리기', '▲+X 어퍼컷 · 가드+X 또는 ↓↘→+X 에너지포 · →↓↘+X 회오리 어퍼 · 공중 ▼+X 내려찍기'],
@@ -2156,9 +2368,9 @@ function drawControls(y, more) { const L = (CONTROLS[Input.device] || CONTROLS.t
   if (more) L.push(...(Input.device === 'touch' || !CONTROLS[Input.device] ? CONTROLS.touchMore : CONTROLS[Input.device].slice(1)));
   L.forEach((l, i) => txt(l, view.vw / 2, y + i * 13, 8.5, '#e8fbff')); }
 function drawTitle() {
-  const t = Loop.frame, gx = TITLE_MAP.pw / 2, gy = 14 * T;
+  const t = Loop.frame, gx = TITLE_MAP.pw / 2 + (HDMODE ? view.vw * .3 : 0), gy = 14 * T;
   const air = Math.abs(Math.sin(t * .05)) * 14, fakeP = { x: gx - 6, y: gy - 14 - air, w: 12, h: 14, face: 1, sqx: 1, sqy: 1, anim: t * .1, on: air < 1, vx: 0, vy: Math.cos(t * .05) * -2, state: 'normal', ability: null, mouth: [] };
-  drawKarbai(fakeP, 2);
+  drawKarbai(fakeP, HDMODE ? 1.6 : 2);
 }
 function drawTitleUI() {
   const { vw, vh } = view, t = Loop.frame;
@@ -2198,7 +2410,7 @@ function update() {
   Loop.frame++; W.time++; if (Loop.flash > 0) Loop.flash = Math.max(0, Loop.flash - .05);
   updatePlayer(); updateEnemies(); updateBoss(); updateShots(); updateEShots(); updateItems(); FX.update();
   // 보스방에서는 썬글라스맨과 보스를 함께 화면에 담는다
-  if (W.area.arena && W.boss) Cam.follow({ x: (cx(P) + cx(W.boss)) / 2 + view.vw * .05 - P.w / 2, y: P.y, w: P.w, h: P.h, face: 0 }, W.map);
+  if (W.area.arena && W.boss) { Cam.follow({ x: (cx(P) + cx(W.boss)) / 2 + view.vw * .05 - P.w / 2, y: P.y, w: P.w, h: P.h, face: 0 }, W.map); Cam.x = clamp(Cam.x, cx(P) - view.vw + 34, cx(P) - 34); Cam.clamp(W.map); }
   else Cam.follow(P, W.map);
 }
 let titleTap = false;

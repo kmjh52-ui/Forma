@@ -13,7 +13,11 @@
 - 또는 WASD + J 점프 · K 공격/흡입 · L 가드 · I 능력 해제
 - Shift 달리기 · Enter 일시정지 · Tab 테스트 패널 · M 소리 · F 전체화면
 
-### 그래픽 (pixelcore)
+### 그래픽 (HD)
+기본 화면은 1080p(FHD) 기준 HD 그래픽입니다. 주인공은 캐릭터 시트 그림을 고해상도로 잘라 쓰고(`src/hd/hero.webp`, 추출 스크립트 `tools/extract_hd.py`), 배경·지형·적·아이템은 벡터로 그립니다(`src/hd.js`).
+주소 끝에 `?gfx=pixel`을 붙이면 예전 도트 그래픽으로 볼 수 있습니다.
+
+### 도트 그래픽 (pixelcore, `?gfx=pixel`)
 화면은 [pixelcore](https://github.com/xikhar/pixelcore) 엔진(MIT 라이선스, © 2026 Shikhar)으로 그립니다. 배경과 땅은 층층이 구운 도트 그림이고, 빛과 그림자는 실시간으로 계산합니다. 느린 기기에서는 빛 품질이 자동으로 낮아집니다.
 
 - `deluxe-forsis/index.html` — 완성본 (이 파일 하나만 열면 됩니다)
