@@ -30,6 +30,13 @@ export const HD_THEME = {
     near: '#dce8f4', nearLit: '#ffffff', cloud: '#ffffff', cloudShade: '#d0dcec',
     dirt: '#7584a2', dirtDk: '#343c58', pebble: '#5c6a8a', pebbleLit: '#a6b4cc', grass: '#eef6ff', grassLit: '#ffffff', grassDk: '#b4c8e2',
     flowers: null, tint: 'rgba(180,210,255,.06)', kind: 'pine', icicles: true
+  },
+  desert: {
+    sky: ['#2f7ccc', '#7cbbe6', '#f6e2b4'], sun: { x: .78, y: .16, r: .06, c: '#fffbe8', glow: '#ffe9a8' },
+    far: '#c07a4e', farLit: '#e8a46c', farSnow: null, mesa: true, mid: '#e0b070', midLit: '#f4d098', tree: '#3e9a4a', treeLit: '#7ac46a', trunk: '#2e7a3c',
+    near: '#e8bc78', nearLit: '#f8dca0', cloud: '#fffaf0', cloudShade: '#ecd8c0',
+    dirt: '#c98a52', dirtDk: '#7a4426', pebble: '#a86a3e', pebbleLit: '#ecb47c', grass: '#f2cf84', grassLit: '#fff0c0', grassDk: '#c89a56',
+    flowers: null, tint: 'rgba(255,190,110,.05)', kind: 'cactus', sand: true
   }
 };
 
@@ -62,6 +69,14 @@ function bakeBackground(th, H, seed) {
     for (const pk of peaks) for (const off of [-W, 0, W]) {
       const x = pk.x + off, top = base - pk.h, L = x - pk.w, R = x + pk.w, mx = x + pk.w * .12;
       if (R < 0 || L > W) continue;
+      if (th.mesa) {
+        const tw = pk.w * .45, sl = pk.w * .2;
+        g.fillStyle = th.far; g.beginPath(); g.moveTo(L + sl, base); g.lineTo(x - tw, top); g.lineTo(x + tw, top); g.lineTo(R - sl, base); g.fill();
+        g.fillStyle = th.farLit; g.beginPath(); g.moveTo(L + sl, base); g.lineTo(x - tw, top); g.lineTo(x - tw * .55, top); g.lineTo(x - tw * .2, base); g.fill();
+        g.fillStyle = rgba(th.farLit, .55); g.fillRect(x - tw, top, tw * 2, pk.h * .05);
+        g.fillStyle = rgba('#7a3e24', .22); for (let k = 1; k < 4; k++) { const yy = top + pk.h * k * .22, ex = sl * (yy - top) / pk.h; g.fillRect(x - tw - ex, yy, (tw + ex) * 2, pk.h * .035); }
+        continue;
+      }
       g.fillStyle = th.farLit; g.beginPath(); g.moveTo(L, base); g.lineTo(x, top); g.lineTo(mx, base); g.fill();
       g.fillStyle = th.far; g.beginPath(); g.moveTo(x, top); g.lineTo(R, base); g.lineTo(mx, base); g.fill();
       if (th.farSnow && pk.h > H * .2) {
@@ -124,6 +139,15 @@ function trees(g, W, top, R, th, seed, density) {
   }
 }
 function tree(g, x, gy, r, th, sd) {
+  if (th.kind === 'cactus') {
+    if (hashI(sd, 5) < .35) { g.fillStyle = th.trunk; g.beginPath(); g.ellipse(x, gy - r * .2, r * .55, r * .35, 0, Math.PI, TAU); g.fill(); return; }   // 덤불
+    const w = r * .34, h = r * 2.1, arm = (s, ay, ah) => {
+      g.beginPath(); g.moveTo(x + s * w * .4, gy - ay); g.lineTo(x + s * r * .8, gy - ay); g.lineTo(x + s * r * .8, gy - ay - ah); g.lineWidth = w * .9; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
+    g.strokeStyle = th.trunk; arm(-1, h * .45, h * .3); arm(1, h * .62, h * .24);
+    g.fillStyle = th.trunk; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, gy - h, w, h, w / 2) : g.rect(x - w / 2, gy - h, w, h); g.fill();
+    g.fillStyle = th.treeLit; g.fillRect(x - w * .3, gy - h + w * .4, w * .2, h - w * .6);
+    return;
+  }
   if (th.kind === 'pine') {
     g.fillStyle = th.trunk; g.fillRect(x - r * .1, gy - r * .5, r * .2, r * .6);
     for (let k = 0; k < 3; k++) {
@@ -191,7 +215,7 @@ function groundTile(g, th, m, depth, v, tx, ty) {
     // 풀잎 / 눈 덩이
     for (let i = 0; i < 6; i++) {
       const bx = 1 + i * 2.6 + hashI(tx * 9 + i, ty) * 1.4, bh = 1.2 + hashI(tx + i * 3, ty + 4) * 2.4;
-      if (th.icicles) { if (hashI(tx + i, ty + 7) < .5) { g.fillStyle = th.grassLit; g.beginPath(); g.ellipse(bx, -.3, 1.6, 1, 0, Math.PI, TAU); g.fill(); } continue; }
+      if (th.icicles || th.sand) { if (hashI(tx + i, ty + 7) < .5) { g.fillStyle = th.grassLit; g.beginPath(); g.ellipse(bx, -.3, 1.6, 1, 0, Math.PI, TAU); g.fill(); } continue; }
       g.fillStyle = i % 2 ? th.grass : th.grassLit; g.beginPath(); g.moveTo(bx - .7, .4); g.quadraticCurveTo(bx + .2, -bh * .5, bx + .6 * (hashI(i, tx) - .5) * 2, -bh); g.lineTo(bx + .7, .4); g.fill();
     }
     if (th.flowers && hashI(tx, ty * 5 + 1) < .22) {

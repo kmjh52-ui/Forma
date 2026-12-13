@@ -36,6 +36,10 @@ const R = {
   frost: rampFrom([0x161a2e, 0x3a4262, 0x6a7896, 0xa6b6cc, 0xe0eaf4], 10),
   pine: rampFrom([0x0a1e22, 0x1a4a4a, 0x2e7a6a, 0x7ab8a8, 0xe4f6f2], 9),
   skyWinter: rampFrom([0x4a78b8, 0x7aa6d8, 0xaed0ee, 0xdcecfa, 0xf6fbff], 10),
+  sand: rampFrom([0x5a3414, 0xb07434, 0xe8b45e, 0xf8d890, 0xfff4d0], 7),
+  sandstone: rampFrom([0x2e1610, 0x7a3e24, 0xb86a3e, 0xe0a070, 0xf8dcb8], 7),
+  cactus: rampFrom([0x0c2414, 0x1e5a30, 0x3e9a4a, 0x8ad07a, 0xe0f8c8], 6),
+  skyDesert: rampFrom([0x2a7ac8, 0x5aa8e0, 0x9ad0ee, 0xf0dcb0, 0xffe8c0], 7),
 };
 registerPalette('sgm', buildPalette({ ramps: Object.values(R), colors: [0x000000, 0x0a0c11, 0x173a35, 0xffcc33, 0xff4a2a, 0x3d8a78, 0x2a1408] }));
 
@@ -82,6 +86,20 @@ THEME.snow = {
     rim: { plane: true, width: 1, color: [0.9, 0.96, 1.0], gain: 0.8 },
     bloom: { threshold: 0.95, intensity: 1.0, radius: 5, halo: 0, quant: 0.05 },
     litClamp: 1.0, toe: [0.03, 0.04, 0.07, 5], actorLight: [0.22, 0.24, 0.3], emissiveGain: 0.6,
+  },
+};
+THEME.desert = {
+  sky: R.skyDesert, grass: R.sand, dirt: R.sandstone, far: R.sandstone, hill: R.sand, tree: R.cactus, cloud: R.cloud, snow: false,
+  haze: { preset: 'day', color: 0xf4d8a8 },
+  key: { azimuth: 60, elevation: 58 },
+  env: {
+    sky: { top: [0.06, 0.3, 0.7], bottom: [0.96, 0.86, 0.66] },
+    ambient: { near: [0.32, 0.28, 0.24], far: [0.55, 0.48, 0.4] },
+    sun: { color: [1.0, 0.92, 0.76], intensity: 1.4 },
+    gi: { sky: [0.2, 0.18, 0.14], skyBelow: 0.25, emissiveGain: 2.2 },
+    rim: { plane: true, width: 1, color: [1.0, 0.9, 0.7], gain: 0.9 },
+    bloom: { threshold: 0.95, intensity: 1.1, radius: 5, halo: 0, quant: 0.05 },
+    litClamp: 1.05, toe: [0.03, 0.025, 0.02, 5], actorLight: [0.24, 0.22, 0.2], emissiveGain: 0.6,
   },
 };
 const PLANES = [{ name: 'near', z: 0.68 }, { name: 'mid', z: 0.8 }, { name: 'far', z: 0.92 }];

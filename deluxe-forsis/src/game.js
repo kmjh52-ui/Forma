@@ -19,6 +19,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const cx = o => o.x + o.w / 2, cy = o => o.y + o.h / 2;
+// HD: 화면에 최소 이만큼(게임 좌표)의 폭은 보이게 한다. 보스방은 방 전체가 보이게.
+let viewNeedW = 256;
 function resize() {
   let d = Math.min(devicePixelRatio || 1, 3);
   const w = cv.clientWidth, h = cv.clientHeight;
@@ -27,7 +29,7 @@ function resize() {
     if (h * d > 1080) d = 1080 / h;
     cv.width = Math.round(w * d); cv.height = Math.round(h * d);
     if (cv.width < 8 || cv.height < 8) return;
-    const S = cv.height / VH; view.scale = S; view.vw = cv.width / S; view.vh = VH; view.ox = view.oy = 0;
+    const S = Math.min(cv.height / VH, cv.width / viewNeedW); view.scale = S; view.vw = cv.width / S; view.vh = cv.height / S; view.ox = view.oy = 0;
     HDR.resize(S, cv.height); return;
   }
   cv.width = Math.round(w * d); cv.height = Math.round(h * d);
@@ -128,6 +130,9 @@ const Sound = (() => {
     snow: { bpm: 128,
       mel: [77,0,81,84,81,0,79,77, 76,0,79,0,74,0,72,0, 74,0,77,81,79,0,77,76, 74,72,74,76,77,0,0,0],
       bass: [53,0,60,0,57,0,60,0, 48,0,55,0,52,0,55,0, 50,0,57,0,53,0,57,0, 48,0,55,0,53,0,0,0] },
+    desert: { bpm: 132,
+      mel: [74,0,75,78,79,0,78,75, 74,0,72,0,74,0,0,0, 74,0,75,78,81,0,79,78, 79,78,75,74,75,0,0,0],
+      bass: [50,0,57,0,50,0,57,0, 48,0,55,0,50,0,57,0, 50,0,57,0,53,0,57,0, 51,0,55,0,50,0,57,0] },
     title: { bpm: 110,
       mel: [79,0,84,0,83,81,79,0, 76,0,79,0,77,76,74,0, 72,74,76,79,81,79,76,74, 72,0,0,0,0,0,0,0],
       bass: [48,0,0,0,55,0,0,0, 53,0,0,0,50,0,0,0, 48,0,0,0,57,0,0,0, 55,0,0,0,48,0,0,0] }
@@ -317,7 +322,9 @@ const Cam = { x: 0, y: 0, sx: 0, sy: 0, t: 0, d: 1, a: 0,
     this.y += (cy(p) - view.vh * .55 - this.y) * .08; this.clamp(map);
     if (this.t > 0) { this.t--; const k = this.a * this.t / this.d; this.sx = rnd(-k, k); this.sy = rnd(-k, k); } else this.sx = this.sy = 0;
   },
-  clamp(map) { this.x = clamp(this.x, 0, Math.max(0, map.pw - view.vw)); this.y = clamp(this.y, 0, Math.max(0, map.ph - view.vh)); },
+  clamp(map) { // 맵이 화면보다 작으면: 가로는 가운데, 세로는 바닥에 맞춘다
+    this.x = map.pw > view.vw ? clamp(this.x, 0, map.pw - view.vw) : (map.pw - view.vw) / 2;
+    this.y = map.ph > view.vh ? clamp(this.y, 0, map.ph - view.vh) : map.ph - view.vh; },
   shake(a, f) { if (a >= this.a * this.t / this.d) { this.a = a; this.t = this.d = f; } }
 };
 const Loop = { hitstop: 0, timeScale: 1, slowT: 0, fps: 60, frame: 0, flash: 0, speed: .8 };   // speed: 전체 게임 속도(설정에 저장)
@@ -468,6 +475,59 @@ const STAGES = {
     boss: { w: 26, h: 17, theme: 'snow', bgm: 'boss', spawn: [3, 12], arena: true,
       paint: [['rect', 0, 14, 26, 17, '#'], ['rect', 0, 0, 1, 14, '#'], ['rect', 25, 0, 26, 14, '#'], ['line', 4, 10, 3, '='], ['line', 19, 10, 3, '=']],
       ents: [{ t: 'boss', k: 'snow', x: 19, y: 14 }, { t: 'food', x: 2, y: 13 }] }
+  } },
+  '1-3': { id: '1-3', name: '모래바람 사막', crystals: 3, areas: {
+    main: { w: 240, h: 17, theme: 'desert', bgm: 'desert', spawn: [6, 12],
+      paint: [
+        ['rect', 0, 14, 240, 17, '#'],
+        // 모래 언덕
+        ['rect', 22, 12, 34, 14, '#'], ['rect', 25, 10, 31, 12, '#'],
+        ['rect', 36, 14, 42, 17, '.'], ['line', 38, 11, 2, '='],
+        // 금 간 철 우리 속 크리스탈 (폭탄으로)
+        ['rect', 48, 10, 53, 11, 'X'], ['rect', 48, 11, 49, 14, 'X'], ['rect', 52, 11, 53, 14, 'X'],
+        // 맞바람 구덩이
+        ['rect', 62, 14, 77, 17, '.'], ['line', 64, 11, 2, '='], ['line', 68, 10, 2, '='], ['line', 72, 11, 2, '='],
+        // 유적: 전기 블록 상자 속 크리스탈
+        ['rect', 84, 9, 86, 14, '#'], ['line', 87, 10, 3, '='],
+        ['rect', 91, 7, 96, 8, '#'], ['rect', 91, 4, 96, 5, 'Z'], ['rect', 91, 5, 92, 7, 'Z'], ['rect', 95, 5, 96, 7, 'Z'],
+        ['line', 110, 13, 3, '^'], ['line', 110, 10, 3, '='],
+        // 뒷바람 큰 구덩이 + 높은 구름 위 크리스탈
+        ['rect', 118, 14, 138, 17, '.'], ['line', 127, 11, 2, '='], ['line', 130, 5, 3, '='],
+        // 바위산(메사) 계단
+        ['rect', 144, 11, 150, 14, '#'], ['rect', 150, 8, 156, 14, '#'], ['rect', 156, 11, 160, 14, '#'],
+        // 맞바람 평지 + 바위 지붕 속 토마토
+        ['rect', 180, 11, 186, 12, 'R'], ['rect', 180, 12, 181, 14, '#'], ['rect', 185, 12, 186, 14, '#'],
+        ['line', 192, 10, 3, '=']
+      ],
+      ents: [
+        { t: 'sign', x: 2, y: 8.6, s: '모래바람 사막 — 바람이 불면 G(가드)로 버텨요' },
+        { t: 'enemy', k: 'walker', x: 14, y: 13 }, { t: 'enemy', k: 'cutterLeaf', x: 18, y: 13 },
+        { t: 'enemy', k: 'bombBug', x: 28, y: 9 }, { t: 'food', x: 26, y: 9 },
+        { t: 'enemy', k: 'moth', x: 39, y: 8 },
+        { t: 'sign', x: 42, y: 8.6, s: '금 간 철은 폭탄으로' }, { t: 'crystal', id: 0, x: 50, y: 12 },
+        { t: 'enemy', k: 'stoneTurtle', x: 56, y: 13 },
+        { t: 'sign', x: 56, y: 6.6, s: '맞바람! 바람이 멎을 때 건너요' },
+        { t: 'wind', x: 59, x1: 80, dir: -1 },
+        { t: 'enemy', k: 'moth', x: 70, y: 7 }, { t: 'enemy', k: 'walker', x: 79, y: 13 },
+        { t: 'sign', x: 80, y: 8.6, s: '전기 블록: 스파크나 빔으로' },
+        { t: 'enemy', k: 'sparkBall', x: 89, y: 6 }, { t: 'crystal', id: 1, x: 93, y: 5.3 }, { t: 'enemy', k: 'beamEye', x: 99, y: 8 },
+        { t: 'enemy', k: 'swordCrab', x: 103, y: 13 }, { t: 'enemy', k: 'walker', x: 107, y: 13 },
+        { t: 'sign', x: 113, y: 8.6, s: '뒷바람! 바람을 타고 멀리 날아요' },
+        { t: 'wind', x: 115, x1: 140, dir: 1, always: true },
+        { t: 'enemy', k: 'wingBird', x: 124, y: 6 }, { t: 'crystal', id: 2, x: 131, y: 3 },
+        { t: 'enemy', k: 'hammerMole', x: 147, y: 10 }, { t: 'enemy', k: 'fireBug', x: 153, y: 7 }, { t: 'food', x: 157, y: 10 },
+        { t: 'enemy', k: 'shadowNinja', x: 164, y: 13 }, { t: 'enemy', k: 'fistFrog', x: 169, y: 13 },
+        { t: 'sign', x: 172, y: 8.6, s: '바위 지붕: 스톤·해머로 깨요' },
+        { t: 'wind', x: 174, x1: 192, dir: -1, ph: 120 },
+        { t: 'tomato', x: 182, y: 13 }, { t: 'enemy', k: 'whirlTop', x: 189, y: 9 }, { t: 'enemy', k: 'walker', x: 191, y: 13 },
+        { t: 'sign', x: 198, y: 8.6, s: '보스 전에 능력을 골라요' },
+        { t: 'abStar', ab: 'fire', x: 204, y: 12 }, { t: 'abStar', ab: 'sword', x: 206, y: 10.6 }, { t: 'abStar', ab: 'bomb', x: 208, y: 12 },
+        { t: 'food', x: 214, y: 13 },
+        { t: 'door', x: 232, y: 12, to: 'boss', label: '보스' }
+      ] },
+    boss: { w: 26, h: 17, theme: 'desert', bgm: 'boss', spawn: [3, 12], arena: true,
+      paint: [['rect', 0, 14, 26, 17, '#'], ['rect', 0, 0, 1, 14, '#'], ['rect', 25, 0, 26, 14, '#'], ['line', 4, 10, 3, '='], ['line', 19, 10, 3, '=']],
+      ents: [{ t: 'boss', k: 'cactus', x: 19, y: 14 }, { t: 'food', x: 2, y: 13 }] }
   } }
 };
 const STAGE_ORDER = Object.keys(STAGES);
@@ -485,7 +545,7 @@ let fade = 0, fadeTo = null;
 function loadArea(stageId, areaName, keepPlayer) {
   const st = STAGES[stageId], a = st.areas[areaName];
   W.stage = st; W.areaName = areaName; W.area = a; W.map = buildMap(a);
-  W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null;
+  W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null; W.winds = []; W.windT = 0;
   const saved = Save.stage(stageId);
   for (const e of a.ents) {
     const x = e.x * T, y = e.y * T;
@@ -494,9 +554,11 @@ function loadArea(stageId, areaName, keepPlayer) {
     else if (e.t === 'sign') W.signs.push({ x, y: Math.min(y + 2.2 * T, 12.2 * T), s: e.s });
     else if (e.t === 'abStar') W.items.push(item('abStar', x, y, { content: e.ab, life: -1, phys: false, bounce: false, pedestal: true }));
     else if (e.t === 'boss') W.boss = makeBoss(e.k, x, y);
+    else if (e.t === 'wind') W.winds.push({ x0: x, x1: e.x1 * T, dir: e.dir, always: !!e.always, ph: e.ph || 0 });
     else if (e.t === 'crystal') { if (!W.crystals.has(e.id) && !saved.crystals.includes(e.id)) W.items.push(item('crystal', x + 2, y + 2, { id: e.id })); }
     else W.items.push(item(e.t, x + 2, y + 4));
   }
+  if (HDMODE) { const nw = a.arena ? W.map.pw + 8 : 256; if (nw !== viewNeedW) { viewNeedW = nw; resize(); } }
   const [sx, sy] = a.spawn;
   if (!keepPlayer || !P) P = makePlayer(sx * T + 2, sy * T + 2, P);
   else { Object.assign(P, { x: sx * T + 2, y: sy * T + 2, vx: 0, vy: 0, state: 'normal' }); P.spawn = { x: P.x, y: P.y }; P.safe = { ...P.spawn }; }
@@ -583,7 +645,7 @@ function damageEnemy(e, dmg, dir) {
 /* =========================================================
    10. 보스 (Step 1: 포대 허수아비 — 다다다 포격 패턴의 시험판)
    ========================================================= */
-const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 } };
+const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy; return { k, name: K.name, x, y: yBottom - 44, w: 34, h: 44, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // 눈덩이 대장: ① 눈덩이 던지기(떨어진 자리에 흡입용 별 파편) ② 바닥을 굴러오는 큰 눈덩이(점프로 넘기)
 // ③ 화나면 고드름 비 — 떨어질 자리에 그림자가 먼저 보인다
@@ -610,6 +672,62 @@ function updateSnowBoss(b) {
   if (b.phase === 2 && b.t % 360 === 300 && b.on) { b.vy = -7.5; b.vx = (Math.sign(cx(P) - cx(b)) || 1) * 1.8; }
   if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(16, cx(b)); }
 }
+// 모래바람: 구역 안에 있으면 바람 쪽으로 밀린다. 가드(G)하면 거의 안 밀린다
+// 바람 주기(240프레임): 분다(0~140) → 잦아든다(~170) → 멎는다(~215) → 곧 분다(모래 줄기가 조금 보임)
+function windK(w) { if (w.always) return [1, 1]; const m = (W.windT + w.ph) % 240; return m < 140 ? [1, 1] : m < 170 ? [.4, .5] : m < 215 ? [0, 0] : [0, .2]; }
+function updateWind() {
+  if (!W.winds || !W.winds.length) return; W.windT++;
+  for (const w of W.winds) {
+    const [push, vis] = windK(w);
+    if (push > 0 && cx(P) > w.x0 && cx(P) < w.x1) {
+      const f = push * (P.state === 'guard' ? .1 : w.always ? (P.on ? .5 : 1.1) : (P.on ? .75 : .95)), v = P.vx;
+      P.vx = w.dir * f; moveX(W.map, P); P.vx = v;
+    }
+    if (vis > 0 && w.x1 > Cam.x && w.x0 < Cam.x + view.vw && W.windT % (vis > .6 ? 2 : 7) === 0) {
+      const x = clamp(Cam.x + rnd(0, view.vw), w.x0, w.x1);
+      FX.add({ x, y: Cam.y + rnd(12, view.vh - 12), vx: w.dir * 5.5, vy: 0, life: 14, max: 14, k: 'line', c: 'rgba(250,226,170,.85)' });
+    }
+  }
+}
+// 선인장 장군: ① 가시 부채(방향을 보고 피하기) ② 모래 속으로 숨어 다가와 솟구치기(발밑 모래 먼지가 신호)
+// ③ 화나면 굴러다니는 회전초까지. 가시·솟구침 뒤에 흡입용 별 파편이 떨어진다
+function updateCactusBoss(b) {
+  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('선인장 장군이 화났어요! 회전초 조심'); }
+  if (b.under > 0) {
+    b.under--; b.sink = Math.min(1, b.sink + .06);
+    if (b.under > 34) { b.vx = clamp((cx(P) - cx(b)) * .05, -1.7, 1.7); moveX(W.map, b); if (b.t % 4 === 0) FX.dust(cx(b), b.y + b.h, 1, -b.vx * .3); }
+    else { b.vx = 0; if (b.under % 3 === 0) FX.add({ x: cx(b) + rnd(-14, 14), y: b.y + b.h - 2, vx: rnd(-.6, .6), vy: -rnd(1, 2.6), g: .12, life: 22, max: 22, r: rnd(1.5, 3), c: '#e8c48a' }); if (b.under % 8 === 0) Cam.shake(1, 4); }
+    if (b.under === 0) {
+      b.vy = -8.2; b.on = false; b.sink = 0; b.erupt = 30; sfx.boom(); Cam.shake(4, 12);
+      FX.burst(cx(b), b.y + b.h, '#e8c48a', 18, 3);
+      for (const v of [-1.5, 1.5]) if (bitCount() < 6) W.items.push(item('bit', cx(b) - 5, b.y + 10, { vx: v, vy: -3.5 }));
+    }
+    return;
+  }
+  if (b.erupt > 0) b.erupt--;
+  if (b.dropT > 0) b.dropT--;
+  b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b, b.dropT > 0);
+  if (b.on && !wasOn) { Cam.shake(3, 10); sfx.stone(); b.vx = 0; for (const s of [-1, 1]) W.eshots.push({ k: 'wave', sand: true, x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.4, vy: 0, life: 60, dmg: 12 }); }
+  if (b.on) b.vx *= .85;
+  const cyc = b.phase === 1 ? 200 : 160, m = b.t % cyc;
+  if (m === 30) b.tele = 28;
+  if (b.tele > 0 && --b.tele === 0) {
+    const n = b.phase === 1 ? 5 : 7, aim = Math.atan2(cy(P) - (b.y + 12), cx(P) - cx(b)), spread = b.phase === 1 ? .32 : .26;
+    for (let i = 0; i < n; i++) { const a = aim + (i - (n - 1) / 2) * spread, sp = 2.6; W.eshots.push({ k: 'needle', x: cx(b) - 3, y: b.y + 12, w: 6, h: 6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .015, life: 160, dmg: 10, ang: a }); }
+    if (bitCount() < 4) W.items.push(item('bit', cx(b) - 5 + b.face * 20, b.y + 4, { vx: b.face * 1.4, vy: -3 }));
+    sfx.cannon(); b.vx = -b.face * .8;
+  }
+  if (b.phase === 2 && m === 75) {
+    W.eshots.push({ k: 'roller', tumble: true, x: cx(b) + b.face * 18 - 8, y: b.y + b.h - 22, w: 16, h: 16, vx: b.face * 2.2, vy: -2, g: .25, life: 360, dmg: 12, rot: 0 });
+    sfx.slide();
+  }
+  if (m === (b.phase === 1 ? 120 : 105) && b.on) {
+    // 모래 속으로는 바닥(맨 아래 땅)에서만 숨는다. 구름 발판 위면 먼저 뛰어내린다
+    if (b.y + b.h >= W.map.ph - 3 * T - 1) { b.under = 96; b.sink = 0; sfx.slide(); }
+    else { b.vy = -2.5; b.vx = (Math.sign(cx(P) - cx(b)) || 1) * 1; b.on = false; b.dropT = 24; }
+  }
+  if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(b.erupt > 0 ? 20 : 16, cx(b)); }
+}
 const bitCount = () => W.items.reduce((n, i) => n + (i.kind === 'bit'), 0);
 function icicles(n) {
   for (let i = 0; i < n; i++) {
@@ -629,6 +747,7 @@ function updateBoss() {
   b.t++; if (b.flash > 0) b.flash--;
   b.face = Math.sign(cx(P) - cx(b)) || -1;
   if (b.k === 'snow') return updateSnowBoss(b);
+  if (b.k === 'cactus') return updateCactusBoss(b);
   if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('포대 허수아비가 화났어요! 연속 포격'); }
   b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b);
   if (b.on && !wasOn) { Cam.shake(4, 14); sfx.stone(); for (const s of [-1, 1]) W.eshots.push({ k: 'wave', x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.6, vy: 0, life: 70, dmg: 12 }); b.vx = 0; }
@@ -647,7 +766,7 @@ function updateBoss() {
   if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(16, cx(b)); }
 }
 function hitBoss(dmg) {
-  const b = W.boss; if (!b || b.dead || b.intro > 0 || b.flash > 0) return false;
+  const b = W.boss; if (!b || b.dead || b.intro > 0 || b.flash > 0 || b.under > 0) return false;
   b.hp -= dmg; b.flash = 10; sfx.hit(); Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(b), b.y - 6, String(dmg), '#ffe066');
   if (b.hp <= 0) { b.hp = 0; b.dead = true; Loop.slowT = 90; sfx.boom(); toast('격파!'); W.eshots = []; }
   return true;
@@ -663,6 +782,7 @@ function updateEShots() {
       }
     } else if (s.k === 'roller') {
       s.rot += s.vx * .12;
+      if (s.tumble && s.vy > 0 && solidT(W.map.get(Math.floor(cx(s) / T), Math.floor((s.y + s.h) / T)))) { s.y = Math.floor((s.y + s.h) / T) * T - s.h; s.vy = -rnd(2.4, 3.6); }
       if (solidT(W.map.get(Math.floor((s.vx > 0 ? s.x + s.w : s.x) / T), Math.floor(cy(s) / T)))) {
         s.life = 0; FX.burst(cx(s), cy(s), '#ffffff', 16, 2.6); sfx.boom(); Cam.shake(2, 8);
         for (const v of [-1.2, 1.2]) if (bitCount() < 6) W.items.push(item('bit', cx(s) - 5, s.y - 6, { vx: v, vy: -3 }));
@@ -674,7 +794,8 @@ function updateEShots() {
         // 착탄하면 흡입 가능한 별 파편이 튄다 → 빨아들여 유성탄으로 반격
         for (const v of [-1.4, 1.4]) if (!s.snow || bitCount() < 6) W.items.push(item('bit', cx(s) - 5, s.y - 10, { vx: v, vy: -3 }));
       }
-    } else if (s.k === 'flame' || s.k === 'wave') { if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T)))) s.life = 0; }
+    } else if (s.k === 'needle') { s.ang = Math.atan2(s.vy, s.vx); if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T))) || s.y > W.map.ph) { s.life = 0; FX.burst(cx(s), cy(s), '#cfe8a0', 4, 1.2); } }
+    else if (s.k === 'flame' || s.k === 'wave') { if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T)))) s.life = 0; }
     if (s.life > 0 && overlap(P, s)) { if (hurtPlayer(s.dmg, cx(s))) s.life = 0; }
   }
   W.eshots = W.eshots.filter(s => s.life > 0);
@@ -1251,7 +1372,9 @@ const THEMES = {
   dusk: { sky: ['#241a4f', '#6e4688', '#f39a6c'], sun: '#ffd49a', sunY: .62, mtn: ['#4a3a6c', '#6a4a7c'], hill1: '#5a3f6e', hill2: '#3e2d52', tree: '#2a1e3e', treeHi: '#3e2e58',
     dirt: '#6a4a48', dirtDk: '#33222a', stone: '#8a6a66', grass: '#8a78b8', grassHi: '#c8b8f0', grassDk: '#5a4a88', flowers: ['#ffd49a'], amb: 'firefly', stars: true },
   snow: { sky: ['#4a78b8', '#aed0ee', '#f6fbff'], sun: '#ffffff', sunY: .22, mtn: ['#a6b6cc', '#e0eaf4'], hill1: '#7ab8a8', hill2: '#2e7a6a', tree: '#1a4a4a', treeHi: '#2e7a6a',
-    dirt: '#6a7896', dirtDk: '#3a4262', stone: '#a6b6cc', grass: '#eef6ff', grassHi: '#ffffff', grassDk: '#c8dcf2', flowers: ['#ffffff'], amb: 'snow' }
+    dirt: '#6a7896', dirtDk: '#3a4262', stone: '#a6b6cc', grass: '#eef6ff', grassHi: '#ffffff', grassDk: '#c8dcf2', flowers: ['#ffffff'], amb: 'snow' },
+  desert: { sky: ['#2f7ccc', '#7cbbe6', '#f6e2b4'], sun: '#fffbe8', sunY: .16, mtn: ['#c07a4e', '#e8a46c'], hill1: '#e0b070', hill2: '#c8945a', tree: '#3e9a4a', treeHi: '#7ac46a',
+    dirt: '#c98a52', dirtDk: '#7a4426', stone: '#e0a070', grass: '#f2cf84', grassHi: '#fff0c0', grassDk: '#c89a56', flowers: ['#fff0c0'], amb: 'sand' }
 };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const rrect = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
@@ -1772,9 +1895,54 @@ function drawSnowBossVec(b) {
   g.fillStyle = '#e83a3a'; g.beginPath(); g.arc(x + 17, y + 3 + sq, 2.2, 0, 7); g.fill();
   g.restore();
 }
+// 선인장 장군: 팔 둘 달린 선인장 몸, 가시, 머리 위 꽃(화나면 빨갛게). 모래 속에 숨으면 땅 위로는 모래 둔덕만
+function drawCactusBossVec(b) {
+  const x = b.x, y = b.y, f = b.face, t = b.t, mad = b.phase === 2, gy = y + b.h;
+  const sink = (b.sink || 0) * (b.h + 4);
+  g.save(); if (b.dead) g.translate(rnd(-2, 2), rnd(-2, 2));
+  if (sink > 0) { g.beginPath(); g.rect(x - 30, y - 40, b.w + 60, b.h + 40); g.clip(); }
+  g.translate(0, sink);
+  const bob = b.on && !b.under ? Math.sin(t * .12) * .8 : 0, sq = b.tele > 0 ? Math.sin(b.tele * .8) * 1.2 : 0;
+  const body = (bx, by, w, h, r) => {
+    g.fillStyle = '#2a6a36'; rrect(g, bx, by, w, h, r); g.fill();
+    g.fillStyle = '#3e9a4a'; rrect(g, bx + 1, by + 1, w - 2.5, h - 2, r - 1); g.fill();
+    g.fillStyle = '#6cc060'; rrect(g, bx + 2.5, by + 2.5, w * .28, h - 6, (r - 1) * .6); g.fill();
+    g.strokeStyle = 'rgba(30,80,40,.55)'; g.lineWidth = .6; for (let k = 1; k < 3; k++) { g.beginPath(); g.moveTo(bx + w * k / 3, by + 3); g.lineTo(bx + w * k / 3, by + h - 2); g.stroke(); }
+    g.strokeStyle = '#fff6d0'; g.lineWidth = .5; for (let yy = by + 5; yy < by + h - 3; yy += 5) for (const sx of [bx, bx + w]) { const d = sx === bx ? -1 : 1; g.beginPath(); g.moveTo(sx, yy); g.lineTo(sx + d * 2.2, yy - 1); g.stroke(); }
+  };
+  // 팔 (가시 쏘기 전엔 위로 번쩍)
+  const up = b.tele > 0 ? 6 : 0;
+  for (const sd of [-1, 1]) {
+    const ax = sd < 0 ? x - 6 : x + b.w - 2, ay = y + 14 + bob - (sd === f ? up : up * .5);
+    body(ax, ay, 8, 16, 4); body(sd < 0 ? ax + 5 : ax - 5, ay + 10, 10, 7, 3);
+  }
+  body(x + 5, y + 2 + bob + sq, b.w - 10, b.h - 2 - bob - sq, 11);
+  // 얼굴
+  const fx = x + b.w / 2 + f * 3, fy = y + 16 + bob + sq;
+  g.fillStyle = '#16301e'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(fx + sd * 4.5, fy, 1.8, 2.6, 0, 0, 7); g.fill(); }
+  g.fillStyle = '#ffffff'; for (const sd of [-1, 1]) { g.beginPath(); g.arc(fx + sd * 4.5 + .6, fy - 1, .7, 0, 7); g.fill(); }
+  g.strokeStyle = '#16301e'; g.lineWidth = 1.3; g.lineCap = 'round';
+  for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(fx + sd * 7.5, fy - (mad ? 5.5 : 4.5)); g.lineTo(fx + sd * 2.5, fy - (mad ? 3.5 : 4.8)); g.stroke(); }
+  g.beginPath(); if (b.tele > 0 || b.erupt > 0) { g.fillStyle = '#16301e'; g.ellipse(fx, fy + 6, 3, 2.4, 0, 0, 7); g.fill(); } else { g.moveTo(fx - 3.5, fy + 6); g.quadraticCurveTo(fx, fy + (mad ? 3.5 : 8), fx + 3.5, fy + 6); g.stroke(); }
+  // 볼 터치
+  g.fillStyle = 'rgba(255,140,120,.45)'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(fx + sd * 8, fy + 4, 2.2, 1.3, 0, 0, 7); g.fill(); }
+  // 머리 꽃
+  const fc = mad ? '#ff4a4a' : '#ff8ac0', fl = x + b.w / 2, ft = y + 2 + bob + sq;
+  for (let i = 0; i < 5; i++) { const a = i * 1.257 + Math.sin(t * .05) * .1; g.fillStyle = fc; g.beginPath(); g.ellipse(fl + Math.cos(a) * 3.2, ft - 1 + Math.sin(a) * 2, 2.6, 1.8, a, 0, 7); g.fill(); }
+  g.fillStyle = '#ffe066'; g.beginPath(); g.arc(fl, ft - 1, 1.6, 0, 7); g.fill();
+  g.restore();
+  // 모래 둔덕 (숨어 있을 때)
+  if (b.under > 0) {
+    const k = Math.min(1, b.sink || 0), wob = b.under <= 34 ? Math.sin(b.under * 1.3) * 1.5 : 0;
+    g.fillStyle = '#c89a56'; g.beginPath(); g.ellipse(cx(b) + wob, gy, 15 * k + 4, 5 * k + 1.5, 0, Math.PI, 7); g.fill();
+    g.fillStyle = '#f2cf84'; g.beginPath(); g.ellipse(cx(b) + wob - 2, gy - .5, 11 * k + 2, 3.6 * k + 1, 0, Math.PI, 7); g.fill();
+    if (b.under <= 34) { g.fillStyle = '#3e9a4a'; for (const sd of [-1, 0, 1]) { g.beginPath(); g.moveTo(cx(b) + sd * 6 - 1.5, gy - 3); g.lineTo(cx(b) + sd * 6, gy - 3 - (34 - b.under) * .12); g.lineTo(cx(b) + sd * 6 + 1.5, gy - 3); g.fill(); } }
+  }
+}
 function drawBossVec(b) {
   if (b.dead && b.deadT > 100) return;
   if (b.k === 'snow') return drawSnowBossVec(b);
+  if (b.k === 'cactus') return drawCactusBossVec(b);
   const x = b.x, y = b.y, f = b.face;
   g.save(); if (b.flash % 2) g.globalAlpha = .55;
   if (b.dead) { g.translate(rnd(-2, 2), rnd(-2, 2)); }
@@ -1835,8 +2003,9 @@ function drawHUD() {
   }
   // 스테이지 이름 + 시간
   g.font = '10px Jua, sans-serif'; const label = `${W.stage.id}  ${W.stage.name}`, lw = g.measureText(label).width + 22;
-  g.fillStyle = 'rgba(10,22,34,.62)'; rrect(g, vw / 2 - lw / 2, 6, lw, 28, 8); g.fill();
-  txt(label, vw / 2, 14.5, 10, '#ffffff'); txt(fmt(W.time), vw / 2, 26.5, 8.5, '#cfefff');
+  const ly = vw < 430 ? 34 : 0;   // 좁은(세로) 화면에서는 위 버튼과 겹치지 않게 한 줄 아래로
+  g.fillStyle = 'rgba(10,22,34,.62)'; rrect(g, vw / 2 - lw / 2, 6 + ly, lw, 28, 8); g.fill();
+  txt(label, vw / 2, 14.5 + ly, 10, '#ffffff'); txt(fmt(W.time), vw / 2, 26.5 + ly, 8.5, '#cfefff');
   // 보스 체력
   if (W.boss) {
     const b = W.boss, bw = Math.min(220, vw - 60), bx = vw / 2 - bw / 2, by = view.vh - 18;
@@ -2064,6 +2233,14 @@ function drawEShot(s) {
   const F = RR.fx, B = RR.batch, X = cx(s), Y = cy(s);
   if (s.k === 'ball' && s.snow) { B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 5.5, 0xeef6ff); B.style(S_ACT); B.rect(Math.round(X) - 3, Math.round(Y) - 3, 2, 2, 0xffffff); B.rect(Math.round(X) + 1, Math.round(Y) + 2, 3, 1, 0xb8cce6); }
   else if (s.k === 'ball') { B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 5.5, 0x3a4250); B.style(S_ACT); B.rect(Math.round(X) - 3, Math.round(Y) - 4, 2, 2, 0x9aa4b4); }
+  else if (s.k === 'needle') {
+    const a = s.ang || 0, c = Math.cos(a), sn = Math.sin(a);
+    F.line(X - c * 5, Y - sn * 5, X + c * 5, Y + sn * 5, 1.6, 0x3e7a2a, 1); F.line(X + c * 2, Y + sn * 2, X + c * 6, Y + sn * 6, 1, 0xfff6d0, 1);
+  }
+  else if (s.k === 'roller' && s.tumble) {
+    B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 8, 0xb08448); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 6, 0xd8b070); B.style(S_ACT);
+    for (let i = 0; i < 5; i++) { const a = s.rot + i * 1.257; F.line(X, Y, X + Math.cos(a) * 7, Y + Math.sin(a) * 7, .9, 0x7a5a32, 1); }
+  }
   else if (s.k === 'roller') {
     const r = 8; B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, r, 0xe4eefa); B.style(S_ACT);
     for (let i = 0; i < 3; i++) { const a = s.rot + i * 2.09; B.rect(Math.round(X + Math.cos(a) * 4.5) - 1, Math.round(Y + Math.sin(a) * 4.5) - 1, 2, 2, 0xa8bcd8); }
@@ -2097,6 +2274,7 @@ function drawAmbient(th, camX, camY) {
     const X = camX + Math.round(x), Y = camY + Math.round(y);
     if (th.amb === 'firefly') { const k = Math.abs(Math.sin(t * .04 + a.x * 30)); if (k > .3) { FA(); dot(X, Y, 2, 0xfff2b0, k); if (a.s > .62) lite(X + 1, Y + 1, 0xffe68c, 22, .5 * k, 'glow', .3); } }
     else if (th.amb === 'snow') { const Ys = camY + Math.round(((a.y * vh + t * .55 * a.s - camY * .3) % vh + vh) % vh), Xs = X + Math.round(Math.sin(t * .03 + a.x * 20) * 6); FA(); dot(Xs, Ys, a.s > .55 ? 2 : 1.2, 0xffffff, a.s > .55 ? .85 : .6); }
+    else if (th.amb === 'sand') { const Xs = camX + Math.round(((a.x * vw - t * 1.6 * a.s - camX * .6 * a.s) % vw + vw) % vw), Ys = Y + Math.round(Math.sin(t * .05 + a.x * 40) * 4); FA(); dot(Xs, Ys, a.s > .6 ? 1.6 : 1, 0xf8dca0, a.s > .6 ? .7 : .45); }
     else { FA(); dot(X, Y, a.s > .6 ? 2 : 1, 0xfffbe8, a.s > .6 ? .5 : .3); }
   }
 }
@@ -2408,7 +2586,7 @@ function update() {
   if (scene !== 'play' || fadeTo) return;
   if (Loop.hitstop > 0) { Loop.hitstop--; return; }
   Loop.frame++; W.time++; if (Loop.flash > 0) Loop.flash = Math.max(0, Loop.flash - .05);
-  updatePlayer(); updateEnemies(); updateBoss(); updateShots(); updateEShots(); updateItems(); FX.update();
+  updatePlayer(); updateWind(); updateEnemies(); updateBoss(); updateShots(); updateEShots(); updateItems(); FX.update();
   // 보스방에서는 썬글라스맨과 보스를 함께 화면에 담는다
   if (W.area.arena && W.boss) { Cam.follow({ x: (cx(P) + cx(W.boss)) / 2 + view.vw * .05 - P.w / 2, y: P.y, w: P.w, h: P.h, face: 0 }, W.map); Cam.x = clamp(Cam.x, cx(P) - view.vw + 34, cx(P) - 34); Cam.clamp(W.map); }
   else Cam.follow(P, W.map);
@@ -2419,7 +2597,7 @@ const unlockedStages = () => STAGE_ORDER.filter(id => Save.data.unlocked.include
 // 타이틀에서 처음 고른 스테이지: 열린 것 중 아직 못 깬 첫 스테이지(다 깼으면 마지막)
 let titleSel = (() => { const un = STAGE_ORDER.filter(id => Save.data.unlocked.includes(id)); const f = un.find(id => !Save.stage(id).clear); return STAGE_ORDER.indexOf(f || un[un.length - 1] || '1-1'); })();
 function toTitle() {
-  scene = 'title'; document.body.classList.add('title'); P = null; W.boss = null; W.enemies = []; W.eshots = []; W.shots = []; W.items = [];
+  scene = 'title'; document.body.classList.add('title'); P = null; if (HDMODE && viewNeedW !== 256) { viewNeedW = 256; resize(); } W.boss = null; W.enemies = []; W.eshots = []; W.shots = []; W.items = [];
   const un = unlockedStages(), f = un.find(id => !Save.stage(id).clear); titleSel = STAGE_ORDER.indexOf(f || un[un.length - 1]);
   GFX.setArea({ map: TITLE_MAP, theme: 'meadow', signs: [], doors: [], seed: 3 }); Sound.play('title');
 }
