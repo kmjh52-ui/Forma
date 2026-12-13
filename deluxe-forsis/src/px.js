@@ -39,6 +39,8 @@ const R = {
   sand: rampFrom([0x5a3414, 0xb07434, 0xe8b45e, 0xf8d890, 0xfff4d0], 7),
   sandstone: rampFrom([0x2e1610, 0x7a3e24, 0xb86a3e, 0xe0a070, 0xf8dcb8], 7),
   cactus: rampFrom([0x0c2414, 0x1e5a30, 0x3e9a4a, 0x8ad07a, 0xe0f8c8], 6),
+  basalt: rampFrom([0x120c0e, 0x2e2226, 0x4a3c40, 0x7a6a6a, 0xb8a8a4], 5),
+  skyAsh: rampFrom([0x1a0812, 0x3a1020, 0x6a1e24, 0xb03a28, 0xe8682e], 5),
   skyDesert: rampFrom([0x2a7ac8, 0x5aa8e0, 0x9ad0ee, 0xf0dcb0, 0xffe8c0], 7),
 };
 registerPalette('sgm', buildPalette({ ramps: Object.values(R), colors: [0x000000, 0x0a0c11, 0x173a35, 0xffcc33, 0xff4a2a, 0x3d8a78, 0x2a1408] }));
@@ -100,6 +102,20 @@ THEME.desert = {
     rim: { plane: true, width: 1, color: [1.0, 0.9, 0.7], gain: 0.9 },
     bloom: { threshold: 0.95, intensity: 1.1, radius: 5, halo: 0, quant: 0.05 },
     litClamp: 1.05, toe: [0.03, 0.025, 0.02, 5], actorLight: [0.24, 0.22, 0.2], emissiveGain: 0.6,
+  },
+};
+THEME.volcano = {
+  sky: R.skyAsh, grass: R.basalt, dirt: R.duskDirt, far: R.basalt, hill: R.duskDirt, tree: R.basalt, cloud: R.skyAsh, snow: false,
+  haze: { color: 0x8a3a30, to: 0.55 },
+  key: { azimuth: 140, elevation: 30, behind: true },
+  env: {
+    sky: { top: [0.03, 0.01, 0.03], bottom: [0.8, 0.3, 0.14] },
+    ambient: { near: [0.16, 0.1, 0.1], far: [0.36, 0.2, 0.18] },
+    sun: { color: [1.0, 0.6, 0.34], intensity: 1.15 },
+    gi: { sky: [0.12, 0.06, 0.06], skyBelow: 0.15, emissiveGain: 2.6 },
+    rim: { plane: true, width: 1, color: [1.0, 0.55, 0.3], gain: 1.1 },
+    bloom: { threshold: 0.9, intensity: 1.3, radius: 6, halo: 0, quant: 0.05 },
+    litClamp: 0.9, toe: [0.02, 0.015, 0.02, 5], actorLight: [0.2, 0.15, 0.15], emissiveGain: 0.7,
   },
 };
 const PLANES = [{ name: 'near', z: 0.68 }, { name: 'mid', z: 0.8 }, { name: 'far', z: 0.92 }];

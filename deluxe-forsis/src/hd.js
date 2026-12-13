@@ -37,6 +37,13 @@ export const HD_THEME = {
     near: '#e8bc78', nearLit: '#f8dca0', cloud: '#fffaf0', cloudShade: '#ecd8c0',
     dirt: '#c98a52', dirtDk: '#7a4426', pebble: '#a86a3e', pebbleLit: '#ecb47c', grass: '#f2cf84', grassLit: '#fff0c0', grassDk: '#c89a56',
     flowers: null, tint: 'rgba(255,190,110,.05)', kind: 'cactus', sand: true
+  },
+  volcano: {
+    sky: ['#1a0812', '#4e1622', '#c8502c'], sun: { x: .7, y: .3, r: .045, c: '#ffc080', glow: '#ff5a2a' }, stars: true,
+    far: '#33191f', farLit: '#55272a', farSnow: null, volcano: true, mid: '#3e2428', midLit: '#5a3232', tree: '#1e1416', treeLit: '#3a2a2a', trunk: '#1e1416',
+    near: '#33232a', nearLit: '#4a3034', cloud: '#5a2e36', cloudShade: '#341a22',
+    dirt: '#4a3c40', dirtDk: '#1e1619', pebble: '#352b2e', pebbleLit: '#7a6a6a', grass: '#5a4c50', grassLit: '#8a7a78', grassDk: '#2e2427',
+    flowers: null, tint: 'rgba(255,80,30,.06)', kind: 'dead', embers: true
   }
 };
 
@@ -79,6 +86,15 @@ function bakeBackground(th, H, seed) {
       }
       g.fillStyle = th.farLit; g.beginPath(); g.moveTo(L, base); g.lineTo(x, top); g.lineTo(mx, base); g.fill();
       g.fillStyle = th.far; g.beginPath(); g.moveTo(x, top); g.lineTo(R, base); g.lineTo(mx, base); g.fill();
+      if (th.volcano && (pk === peaks[0] || pk === peaks[2])) {
+        const cw = pk.w * .12, cy = top + pk.h * .1, gl = g.createRadialGradient(x, top, 0, x, top, pk.w * .5);
+        gl.addColorStop(0, 'rgba(255,120,50,.55)'); gl.addColorStop(1, 'rgba(255,90,40,0)'); g.fillStyle = gl; g.fillRect(x - pk.w * .5, top - pk.w * .5, pk.w, pk.w);
+        g.fillStyle = th.sky[0]; g.beginPath(); g.moveTo(x - cw, cy); g.lineTo(x - cw * .5, top - 1); g.lineTo(x + cw * .5, top - 1); g.lineTo(x + cw, cy); g.fill();
+        g.fillStyle = '#ff8a3a'; g.beginPath(); g.ellipse(x, cy, cw, cw * .25, 0, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(255,120,50,.85)'; g.lineWidth = Math.max(1, H * .004); g.lineCap = 'round';
+        for (let k = 0; k < 3; k++) { const sx = x + (k - 1) * cw * .6, len = pk.h * (.3 + hashI(k, seed + 21) * .3); g.beginPath(); g.moveTo(sx, cy); g.quadraticCurveTo(sx + (k - 1) * pk.w * .1, cy + len * .5, sx + (k - 1) * pk.w * .22, cy + len); g.stroke(); }
+        for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(70,46,50,${.38 - k * .07})`; g.beginPath(); g.arc(x + k * pk.w * .06 + Math.sin(k) * cw * .5, top - cw - k * pk.h * .1, cw * (.7 + k * .3), 0, TAU); g.fill(); }
+      }
       if (th.farSnow && pk.h > H * .2) {
         const k = .3, ly = top + pk.h * k, lx = x - pk.w * k, rx = x + pk.w * k, jag = pk.h * .06;
         g.fillStyle = th.farSnow; g.beginPath(); g.moveTo(x, top); g.lineTo(rx, ly);
@@ -146,6 +162,14 @@ function tree(g, x, gy, r, th, sd) {
     g.strokeStyle = th.trunk; arm(-1, h * .45, h * .3); arm(1, h * .62, h * .24);
     g.fillStyle = th.trunk; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, gy - h, w, h, w / 2) : g.rect(x - w / 2, gy - h, w, h); g.fill();
     g.fillStyle = th.treeLit; g.fillRect(x - w * .3, gy - h + w * .4, w * .2, h - w * .6);
+    return;
+  }
+  if (th.kind === 'dead') {
+    g.strokeStyle = th.trunk; g.lineCap = 'round'; g.lineWidth = r * .16;
+    const h = r * 1.7, br = (y0, s, len, up) => { g.beginPath(); g.moveTo(x, gy - y0); g.lineTo(x + s * len, gy - y0 - up); g.stroke(); };
+    g.beginPath(); g.moveTo(x, gy); g.lineTo(x + r * .05, gy - h); g.stroke();
+    g.lineWidth = r * .09; br(h * .55, -1, r * .6, r * .5); br(h * .72, 1, r * .55, r * .45); br(h * .88, -1, r * .3, r * .3);
+    if (hashI(sd, 9) < .4) { g.fillStyle = 'rgba(255,120,50,.7)'; g.beginPath(); g.arc(x, gy - h * .3, r * .06, 0, TAU); g.fill(); }
     return;
   }
   if (th.kind === 'pine') {
@@ -325,7 +349,7 @@ export function createHD() {
       // 1) 땅 2) 특수 타일 (특수 타일이 땅 위에 겹쳐 보이도록)
       for (let pass = 0; pass < 2; pass++)
         for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-          const v = map.get(tx, ty); if (!v) continue;
+          const v = map.get(tx, ty); if (!v || v === 11) continue;
           if (pass === 0 && isG(v)) {
             const m = { u: isG(map.get(tx, ty - 1)) || ty === 0, d: isG(map.get(tx, ty + 1)) || ty === map.h - 1, l: isG(map.get(tx - 1, ty)), r: isG(map.get(tx + 1, ty)) };
             const depth = ground[ty * map.w + tx] - 1, vv = (tx * 7 + ty * 3) % 3;

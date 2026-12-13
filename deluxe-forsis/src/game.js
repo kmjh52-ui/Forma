@@ -133,6 +133,9 @@ const Sound = (() => {
     desert: { bpm: 132,
       mel: [74,0,75,78,79,0,78,75, 74,0,72,0,74,0,0,0, 74,0,75,78,81,0,79,78, 79,78,75,74,75,0,0,0],
       bass: [50,0,57,0,50,0,57,0, 48,0,55,0,50,0,57,0, 50,0,57,0,53,0,57,0, 51,0,55,0,50,0,57,0] },
+    volcano: { bpm: 150,
+      mel: [76,0,77,76,74,0,72,74, 76,0,71,0,72,0,0,0, 76,0,77,79,81,0,79,77, 76,74,72,71,72,0,0,0],
+      bass: [40,0,40,52,40,0,40,52, 41,0,41,53,41,0,41,53, 43,0,43,55,43,0,43,55, 40,0,47,0,40,0,47,0] },
     title: { bpm: 110,
       mel: [79,0,84,0,83,81,79,0, 76,0,79,0,77,76,74,0, 72,74,76,79,81,79,76,74, 72,0,0,0,0,0,0,0],
       bass: [48,0,0,0,55,0,0,0, 53,0,0,0,50,0,0,0, 48,0,0,0,57,0,0,0, 55,0,0,0,48,0,0,0] }
@@ -268,10 +271,10 @@ Save.load();
    4. 타일맵 & 충돌
    ========================================================= */
 // 타일 코드: 0 빈칸 1 땅 2 구름(아래 통과) 3 가시 4 별블록(아무 공격/흡입) 5 얼음(불) 6 바위(스톤/대형별) 7 나무(커터/대형별) 8 전기(스파크) 9 가짜벽(통과)
-// 10 균열 철블록(밤 폭발로만)
+// 10 균열 철블록(밤 폭발로만) 11 얼어 굳은 용암(아이스로 만든 임시 발판, 따로 그린다)
 const CH = { '#': 1, '=': 2, '^': 3, 'C': 4, 'I': 5, 'R': 6, 'W': 7, 'Z': 8, 'H': 9, 'X': 10 };
 const TILE_COL = { 4: '#ffd84a', 5: '#a8e6ff', 6: '#8d8a86', 7: '#b07a44', 8: '#a77bff', 10: '#6a707a' };
-const solidT = v => v === 1 || (v >= 4 && v <= 8) || v === 10;
+const solidT = v => v === 1 || (v >= 4 && v <= 8) || v === 10 || v === 11;
 function buildMap(def) {
   const w = def.w, h = def.h, grid = [...Array(h)].map(() => Array(w).fill('.'));
   const put = (x, y, c) => { if (x >= 0 && x < w && y >= 0 && y < h) grid[y][x] = c; };
@@ -532,6 +535,68 @@ const STAGES = {
     boss: { w: 26, h: 17, theme: 'desert', bgm: 'boss', spawn: [3, 12], arena: true,
       paint: [['rect', 0, 14, 26, 17, '#'], ['rect', 0, 0, 1, 14, '#'], ['rect', 25, 0, 26, 14, '#'], ['line', 4, 10, 3, '='], ['line', 19, 10, 3, '=']],
       ents: [{ t: 'boss', k: 'cactus', x: 19, y: 14 }, { t: 'food', x: 2, y: 13 }] }
+  } },
+  '1-4': { id: '1-4', name: '불꽃 화산', crystals: 3, areas: {
+    main: { w: 236, h: 17, theme: 'volcano', bgm: 'volcano', spawn: [5, 12],
+      paint: [
+        ['rect', 0, 14, 236, 17, '#'],
+        // 첫 용암 웅덩이 (가운데 구름)
+        ['rect', 22, 14, 28, 17, '.'], ['line', 24, 11, 2, '='],
+        // 바위 계단 + 불기둥
+        ['rect', 34, 12, 37, 14, '#'], ['rect', 46, 11, 58, 14, '#'], ['rect', 49, 9, 55, 11, '#'],
+        // 큰 용암 호수: 구름 징검다리 + 불기둥 둘
+        ['rect', 62, 14, 84, 17, '.'], ['line', 64, 11, 2, '='], ['line', 69, 10, 2, '='], ['line', 74, 11, 2, '='], ['line', 79, 10, 2, '='],
+        // 수상한 절벽 (아래쪽이 가짜 벽)
+        ['line', 98, 11, 3, '='], ['line', 100, 8, 3, '='],
+        ['rect', 104, 6, 114, 14, '#'], ['rect', 104, 10, 110, 14, 'H'],
+        // 불기둥 길
+        ['line', 120, 10, 3, '='],
+        // 두 번째 용암 호수 + 바위 기둥 + 높은 바위 상자(크리스탈)
+        ['rect', 134, 14, 152, 17, '.'], ['rect', 141, 11, 144, 17, '#'], ['line', 136, 11, 2, '='], ['line', 148, 11, 2, '='],
+        ['line', 138, 7, 2, '='],
+        ['rect', 143, 6, 148, 7, '#'], ['rect', 143, 3, 148, 4, 'R'], ['rect', 143, 4, 144, 6, 'R'], ['rect', 147, 4, 148, 6, 'R'],
+        // 바위 지붕 속 토마토
+        ['rect', 164, 11, 170, 12, 'R'], ['rect', 164, 12, 165, 14, '#'], ['rect', 169, 12, 170, 14, '#'],
+        // 마지막 불기둥 세 개
+        ['line', 182, 10, 3, '='], ['line', 192, 10, 3, '=']
+      ],
+      ents: [
+        { t: 'sign', x: 1, y: 8.6, s: '불꽃 화산 — 용암에 닿으면 뜨거워 튀어 올라요' },
+        { t: 'enemy', k: 'walker', x: 13, y: 13 }, { t: 'enemy', k: 'fireBug', x: 18, y: 13 },
+        { t: 'lava', x: 22, x1: 28, y: 15 }, { t: 'enemy', k: 'moth', x: 25, y: 8 },
+        { t: 'enemy', k: 'walker', x: 31, y: 13 },
+        { t: 'sign', x: 30, y: 8.6, s: '불기둥: 땅이 끓으면 비켜요' },
+        { t: 'geyser', x: 41, y: 14, ph: 0 }, { t: 'food', x: 44, y: 13 },
+        { t: 'enemy', k: 'stoneTurtle', x: 48, y: 10 }, { t: 'enemy', k: 'fireBug', x: 52, y: 8 },
+        { t: 'enemy', k: 'iceSprite', x: 57, y: 10 },
+        { t: 'sign', x: 55, y: 5.6, s: '아이스로 용암을 얼리면 발판!' },
+        { t: 'lava', x: 62, x1: 84, y: 15 },
+        { t: 'geyser', x: 67, y: 15, ph: 60 }, { t: 'geyser', x: 77, y: 15, ph: 150 },
+        { t: 'crystal', id: 0, x: 72, y: 13.2 }, { t: 'enemy', k: 'wingBird', x: 73, y: 6 },
+        { t: 'enemy', k: 'sparkBall', x: 89, y: 8 }, { t: 'enemy', k: 'walker', x: 92, y: 13 }, { t: 'enemy', k: 'swordCrab', x: 96, y: 13 },
+        { t: 'sign', x: 92, y: 5.6, s: '이 절벽… 아래쪽이 수상해요' },
+        { t: 'crystal', id: 1, x: 107, y: 12 }, { t: 'food', x: 105, y: 13 },
+        { t: 'enemy', k: 'bombBug', x: 112, y: 5 },
+        { t: 'geyser', x: 118, y: 14, ph: 0 }, { t: 'geyser', x: 126, y: 14, ph: 100 },
+        { t: 'enemy', k: 'beamEye', x: 122, y: 6 }, { t: 'enemy', k: 'fireBug', x: 130, y: 13 },
+        { t: 'lava', x: 134, x1: 152, y: 15 },
+        { t: 'enemy', k: 'parasolShroom', x: 132, y: 13 },
+        { t: 'geyser', x: 139, y: 15, ph: 40 }, { t: 'geyser', x: 146, y: 15, ph: 140 },
+        { t: 'enemy', k: 'hammerMole', x: 142, y: 10 },
+        { t: 'sign', x: 132, y: 4.6, s: '바위 상자: 스톤·해머로 깨요' },
+        { t: 'crystal', id: 2, x: 145, y: 4.6 },
+        { t: 'enemy', k: 'cutterLeaf', x: 156, y: 13 }, { t: 'enemy', k: 'shadowNinja', x: 160, y: 13 }, { t: 'tomato', x: 166.5, y: 13 },
+        { t: 'enemy', k: 'panChef', x: 174, y: 13 }, { t: 'enemy', k: 'whirlTop', x: 178, y: 8 },
+        { t: 'geyser', x: 181, y: 14, ph: 0 }, { t: 'geyser', x: 188, y: 14, ph: 50 }, { t: 'geyser', x: 195, y: 14, ph: 100 },
+        { t: 'enemy', k: 'moth', x: 190, y: 6 },
+        { t: 'sign', x: 200, y: 8.6, s: '보스 전에 능력을 골라요' },
+        { t: 'abStar', ab: 'ice', x: 206, y: 12 }, { t: 'abStar', ab: 'hammer', x: 208, y: 10.6 }, { t: 'abStar', ab: 'sword', x: 210, y: 12 },
+        { t: 'food', x: 216, y: 13 },
+        { t: 'door', x: 228, y: 12, to: 'boss', label: '보스' }
+      ] },
+    boss: { w: 26, h: 17, theme: 'volcano', bgm: 'boss', spawn: [3, 12], arena: true,
+      paint: [['rect', 0, 14, 26, 17, '#'], ['rect', 0, 0, 1, 14, '#'], ['rect', 25, 0, 26, 14, '#'], ['line', 4, 10, 3, '='], ['line', 19, 10, 3, '=']],
+      ents: [{ t: 'boss', k: 'magma', x: 19, y: 14 }, { t: 'food', x: 2, y: 13 }] }
   } }
 };
 const STAGE_ORDER = Object.keys(STAGES);
@@ -549,7 +614,7 @@ let fade = 0, fadeTo = null;
 function loadArea(stageId, areaName, keepPlayer) {
   const st = STAGES[stageId], a = st.areas[areaName];
   W.stage = st; W.areaName = areaName; W.area = a; W.map = buildMap(a);
-  W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null; W.winds = []; W.windT = 0;
+  W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null; W.winds = []; W.windT = 0; W.lavas = []; W.geysers = []; W.crust = []; W.hzT = 0;
   const saved = Save.stage(stageId);
   for (const e of a.ents) {
     const x = e.x * T, y = e.y * T;
@@ -558,6 +623,8 @@ function loadArea(stageId, areaName, keepPlayer) {
     else if (e.t === 'sign') W.signs.push({ x, y: Math.min(y + 2.2 * T, 12.2 * T), s: e.s });
     else if (e.t === 'abStar') W.items.push(item('abStar', x, y, { content: e.ab, life: -1, phys: false, bounce: false, pedestal: true }));
     else if (e.t === 'boss') W.boss = makeBoss(e.k, x, y);
+    else if (e.t === 'lava') W.lavas.push({ x0: x, x1: e.x1 * T, y });
+    else if (e.t === 'geyser') W.geysers.push({ x: x + T / 2, y, ph: e.ph || 0, H: (e.h || 5.5) * T });
     else if (e.t === 'wind') W.winds.push({ x0: x, x1: e.x1 * T, dir: e.dir, always: !!e.always, ph: e.ph || 0 });
     else if (e.t === 'crystal') { if (!W.crystals.has(e.id) && !saved.crystals.includes(e.id)) W.items.push(item('crystal', x + 2, y + 2, { id: e.id })); }
     else W.items.push(item(e.t, x + 2, y + 4));
@@ -649,7 +716,7 @@ function damageEnemy(e, dmg, dir) {
 /* =========================================================
    10. 보스 (Step 1: 포대 허수아비 — 다다다 포격 패턴의 시험판)
    ========================================================= */
-const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 } };
+const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy; return { k, name: K.name, x, y: yBottom - 44, w: 34, h: 44, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // 눈덩이 대장: ① 눈덩이 던지기(떨어진 자리에 흡입용 별 파편) ② 바닥을 굴러오는 큰 눈덩이(점프로 넘기)
 // ③ 화나면 고드름 비 — 떨어질 자리에 그림자가 먼저 보인다
@@ -732,6 +799,83 @@ function updateCactusBoss(b) {
   }
   if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(b.erupt > 0 ? 20 : 16, cx(b)); }
 }
+
+// 용암과 불기둥 (1-4 불꽃 화산)
+//  · 용암: 닿으면 다치고 위로 튕겨 오른다(구덩이에 빠져 죽지 않는다). 적은 녹아 사라진다
+//  · 아이스 냉기가 용암 위를 지나가면 그 칸이 얼어 잠깐 발판이 된다 (깜빡이다 다시 녹는다)
+//  · 불기둥: 쉼(0~120) → 땅이 끓는 신호(~160) → 분출(~200). 분출 중 기둥에 닿으면 다친다
+const GEY = { cyc: 200, warn: 120, fire: 160 };
+const geyPhase = q => (W.hzT + q.ph) % GEY.cyc;
+const geyRect = q => { const m = geyPhase(q), k = Math.min(1, (m - GEY.fire) / 6); return { x: q.x - 7, y: q.y - q.H * k, w: 14, h: q.H * k }; };
+function updateHazards() {
+  if (!W.lavas.length && !W.geysers.length && !W.crust.length) return;
+  W.hzT++;
+  for (const L of W.lavas) {
+    if (cx(P) > L.x0 && cx(P) < L.x1 && P.y + P.h > L.y + 3) {
+      hurtPlayer(18, cx(P));
+      P.y = L.y - P.h; P.vy = -7.4; P.vx *= .5; P.on = false;
+      FX.burst(cx(P), L.y, '#ff8a3a', 14, 2.6); FX.burst(cx(P), L.y, '#ffd04a', 8, 1.6); sfx.fire(); Cam.shake(2, 6);
+    }
+    for (const e of W.enemies) if (!e.dead && cx(e) > L.x0 && cx(e) < L.x1 && e.y + e.h > L.y + 4) { e.dead = true; FX.burst(cx(e), L.y, '#ff8a3a', 10, 2); sfx.fire(); }
+    for (const it of W.items) if (!it.dead && it.phys && cx(it) > L.x0 && cx(it) < L.x1 && it.y + it.h > L.y + 2) { it.dead = true; FX.burst(cx(it), L.y, '#ff8a3a', 6, 1.4); }
+    // 냉기로 얼리기
+    for (const s of W.shots) {
+      if (s.k !== 'frost' || s.y + s.h < L.y - 26 || s.y > L.y + 8) continue;
+      const tx = Math.floor(cx(s) / T), ty = Math.floor(L.y / T);
+      if (tx * T < L.x0 || tx * T >= L.x1 || W.map.get(tx, ty) !== 0) continue;
+      W.map.set(tx, ty, 11); W.crust.push({ tx, ty, t: 420 });
+      FX.burst(tx * T + 8, L.y, '#bfeeff', 8, 1.8); sfx.freeze();
+    }
+  }
+  for (const c of W.crust) {
+    if (--c.t > 0) continue;
+    if (W.map.get(c.tx, c.ty) === 11) W.map.set(c.tx, c.ty, 0);
+    FX.burst(c.tx * T + 8, c.ty * T + 2, '#ff8a3a', 8, 1.6);
+  }
+  W.crust = W.crust.filter(c => c.t > 0);
+  for (const q of W.geysers) {
+    const m = geyPhase(q), near = Math.abs(q.x - cx(P)) < view.vw * .7;
+    if (m >= GEY.warn && m < GEY.fire) {
+      if (near && m % 4 === 0) FX.add({ x: q.x + rnd(-6, 6), y: q.y - 2, vx: rnd(-.3, .3), vy: -rnd(.6, 1.6), life: 20, max: 20, r: rnd(1.2, 2.4), c: m % 8 ? '#ff8a3a' : '#7a6a6a', k: 'puff' });
+      if (near && m === GEY.warn) sfx.slide();
+    } else if (m >= GEY.fire) {
+      if (near && m === GEY.fire) { sfx.fire(); sfx.boom(); if (Math.abs(q.x - cx(P)) < 120) Cam.shake(1.5, 8); }
+      const r = geyRect(q);
+      if (overlap(P, r)) hurtPlayer(16, q.x);
+      for (const e of W.enemies) if (!e.dead && e.d.ab !== 'fire' && overlap(e, r)) damageEnemy(e, 99, Math.sign(cx(e) - q.x) || 1);
+    }
+  }
+}
+// 마그마 골렘: ① 용암 바위 던지기(떨어진 자리에 흡입용 별 파편) ② 높이 뛰어 내려찍기(양옆으로 불 물결)
+// ③ 화나면 바닥에서 불기둥 셋 — 솟을 자리가 먼저 끓는다
+function updateMagmaBoss(b) {
+  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('마그마 골렘이 화났어요! 바닥 불기둥 조심'); }
+  b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b);
+  if (b.on && !wasOn) {
+    Cam.shake(4, 14); sfx.stone(); b.vx = 0;
+    for (const s of [-1, 1]) W.eshots.push({ k: 'wave', magma: true, x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.5, vy: 0, life: 70, dmg: 12 });
+  }
+  if (b.on) b.vx *= .85;
+  const cyc = b.phase === 1 ? 190 : 150, m = b.t % cyc;
+  if (m === 30) b.tele = 30;
+  if (b.tele > 0 && --b.tele === 0) {
+    const n = b.phase === 1 ? 2 : 3;
+    for (let i = 0; i < n; i++) {
+      const dx = cx(P) - cx(b) + rnd(-14, 14) + (i - (n - 1) / 2) * 40, tt = 50;
+      W.eshots.push({ k: 'ball', magma: true, x: cx(b) - 6 + b.face * 14, y: b.y + 6, w: 12, h: 12, vx: dx / tt, vy: -5.6 - i * .3, g: .22, life: 200, dmg: 15 });
+    }
+    sfx.bombThrow(); sfx.fire(); b.vx = -b.face * .8;
+  }
+  if (m === (b.phase === 1 ? 120 : 95) && b.on) { b.vy = -6.8; b.vx = clamp((cx(P) - cx(b)) / 44, -2.6, 2.6); b.on = false; }
+  if (b.phase === 2 && m === 50) {
+    const fy = W.map.ph - 3 * T;
+    for (let i = 0; i < 3; i++) {
+      const x = clamp(cx(P) + (i - 1) * 46 + rnd(-8, 8), T * 1.6, W.map.pw - T * 1.6);
+      W.eshots.push({ k: 'pillar', stay: true, x: x - 7, y: fy - 88, w: 14, h: 88, vx: 0, vy: 0, life: 36, dmg: 16, wait: 54 + i * 14, base: fy });
+    }
+  }
+  if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(18, cx(b)); }
+}
 const bitCount = () => W.items.reduce((n, i) => n + (i.kind === 'bit'), 0);
 function icicles(n) {
   for (let i = 0; i < n; i++) {
@@ -752,6 +896,7 @@ function updateBoss() {
   b.face = Math.sign(cx(P) - cx(b)) || -1;
   if (b.k === 'snow') return updateSnowBoss(b);
   if (b.k === 'cactus') return updateCactusBoss(b);
+  if (b.k === 'magma') return updateMagmaBoss(b);
   if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('포대 허수아비가 화났어요! 연속 포격'); }
   b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b);
   if (b.on && !wasOn) { Cam.shake(4, 14); sfx.stone(); for (const s of [-1, 1]) W.eshots.push({ k: 'wave', x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.6, vy: 0, life: 70, dmg: 12 }); b.vx = 0; }
@@ -794,14 +939,14 @@ function updateEShots() {
     } else if (s.k === 'ball') {
       const tile = W.map.get(Math.floor(cx(s) / T), Math.floor((s.y + s.h) / T));
       if (solidT(tile) || s.y > W.map.ph) {
-        s.life = 0; FX.burst(cx(s), s.y + s.h, s.snow ? '#ffffff' : '#ffb347', 14, 2.6); sfx.boom(); Cam.shake(2.5, 8);
+        s.life = 0; FX.burst(cx(s), s.y + s.h, s.snow ? '#ffffff' : s.magma ? '#ff6a3a' : '#ffb347', 14, 2.6); sfx.boom(); Cam.shake(2.5, 8);
         // 착탄하면 흡입 가능한 별 파편이 튄다 → 빨아들여 유성탄으로 반격
-        for (const v of [-1.4, 1.4]) if (!s.snow || bitCount() < 6) W.items.push(item('bit', cx(s) - 5, s.y - 10, { vx: v, vy: -3 }));
+        for (const v of [-1.4, 1.4]) if ((!s.snow && !s.magma) || bitCount() < 6) W.items.push(item('bit', cx(s) - 5, s.y - 10, { vx: v, vy: -3 }));
       }
     } else if (s.k === 'needle') { s.ang = Math.atan2(s.vy, s.vx); if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T))) || s.y > W.map.ph) { s.life = 0; FX.burst(cx(s), cy(s), '#cfe8a0', 4, 1.2); } }
     else if (s.k === 'flame' || s.k === 'wave') { if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T)))) s.life = 0; }
-    if (s.life > 0 && W.shots.some(u => u.k === 'umbrella' && overlap(u, s))) { s.life = 0; FX.stars(cx(s), cy(s), 4, '#ffd27a'); sfx.guard(); }
-    if (s.life > 0 && overlap(P, s)) { if (hurtPlayer(s.dmg, cx(s))) s.life = 0; }
+    if (s.life > 0 && !s.stay && W.shots.some(u => u.k === 'umbrella' && overlap(u, s))) { s.life = 0; FX.stars(cx(s), cy(s), 4, '#ffd27a'); sfx.guard(); }
+    if (s.life > 0 && overlap(P, s)) { if (hurtPlayer(s.dmg, cx(s)) && !s.stay) s.life = 0; }
   }
   W.eshots = W.eshots.filter(s => s.life > 0);
 }
@@ -1414,7 +1559,9 @@ const THEMES = {
   snow: { sky: ['#4a78b8', '#aed0ee', '#f6fbff'], sun: '#ffffff', sunY: .22, mtn: ['#a6b6cc', '#e0eaf4'], hill1: '#7ab8a8', hill2: '#2e7a6a', tree: '#1a4a4a', treeHi: '#2e7a6a',
     dirt: '#6a7896', dirtDk: '#3a4262', stone: '#a6b6cc', grass: '#eef6ff', grassHi: '#ffffff', grassDk: '#c8dcf2', flowers: ['#ffffff'], amb: 'snow' },
   desert: { sky: ['#2f7ccc', '#7cbbe6', '#f6e2b4'], sun: '#fffbe8', sunY: .16, mtn: ['#c07a4e', '#e8a46c'], hill1: '#e0b070', hill2: '#c8945a', tree: '#3e9a4a', treeHi: '#7ac46a',
-    dirt: '#c98a52', dirtDk: '#7a4426', stone: '#e0a070', grass: '#f2cf84', grassHi: '#fff0c0', grassDk: '#c89a56', flowers: ['#fff0c0'], amb: 'sand' }
+    dirt: '#c98a52', dirtDk: '#7a4426', stone: '#e0a070', grass: '#f2cf84', grassHi: '#fff0c0', grassDk: '#c89a56', flowers: ['#fff0c0'], amb: 'sand' },
+  volcano: { sky: ['#1e0a16', '#5a1a22', '#d8582e'], sun: '#ffb070', sunY: .3, mtn: ['#3a2428', '#5a3430'], hill1: '#4a3034', hill2: '#2e1e22', tree: '#2a1e20', treeHi: '#4a3634',
+    dirt: '#4a3c40', dirtDk: '#221a1e', stone: '#6a5a5e', grass: '#5e5054', grassHi: '#8a7a7a', grassDk: '#3a2e32', flowers: ['#ff8a3a'], amb: 'ember' }
 };
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const rrect = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
@@ -1993,10 +2140,46 @@ function drawCactusBossVec(b) {
     if (b.under <= 34) { g.fillStyle = '#3e9a4a'; for (const sd of [-1, 0, 1]) { g.beginPath(); g.moveTo(cx(b) + sd * 6 - 1.5, gy - 3); g.lineTo(cx(b) + sd * 6, gy - 3 - (34 - b.under) * .12); g.lineTo(cx(b) + sd * 6 + 1.5, gy - 3); g.fill(); } }
   }
 }
+// 마그마 골렘: 둥근 현무암 몸에 용암 금, 빛나는 눈, 큰 주먹 둘. 화나면 금이 노랗게 달아오르고 머리에서 불꽃
+function drawMagmaBossVec(b) {
+  const x = b.x, y = b.y, f = b.face, t = b.t, mad = b.phase === 2;
+  g.save(); if (b.dead) g.translate(rnd(-2, 2), rnd(-2, 2));
+  const bob = b.on ? Math.sin(t * .1) * .8 : 0, sq = b.tele > 0 ? Math.sin(b.tele * .8) * 1.2 : 0;
+  const glow = mad ? '#ffd04a' : '#ff7a2a', glow2 = mad ? '#fff2a8' : '#ffb84a';
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const fist = sd => {
+    const front = sd === f, up = b.tele > 0 && front ? 14 : 0;
+    const hx = x + b.w / 2 + sd * (b.w / 2 + 3), hy = y + 27 + bob - up + (front ? 0 : 1);
+    g.fillStyle = '#2a2024'; g.beginPath(); g.arc(hx, hy, 6.5, 0, 7); g.fill();
+    g.fillStyle = '#5a4c50'; g.beginPath(); g.arc(hx - 1, hy - 1, 5, 0, 7); g.fill();
+    g.strokeStyle = glow; g.lineWidth = .8; g.beginPath(); g.moveTo(hx - 3, hy + 1); g.lineTo(hx, hy + 3); g.lineTo(hx + 3, hy + 1); g.stroke();
+    if (up) { g.fillStyle = '#ff6a3a'; g.beginPath(); g.arc(hx, hy - 8, 5, 0, 7); g.fill(); g.fillStyle = '#ffd04a'; g.beginPath(); g.arc(hx - 1, hy - 9, 2.6, 0, 7); g.fill(); }
+  };
+  fist(-f);
+  g.fillStyle = '#2a2024'; for (const sd of [-1, 1]) { rrect(g, x + b.w / 2 + sd * 9 - 5, y + b.h - 7, 10, 7, 3); g.fill(); }
+  const bx = x + 1, by = y + 6 + bob + sq, bw = b.w - 2, bh = b.h - 10 - bob - sq;
+  g.fillStyle = '#2a2024'; rrect(g, bx, by, bw, bh, 12); g.fill();
+  g.fillStyle = '#4a3c40'; rrect(g, bx + 1.5, by + 1, bw - 3, bh - 3, 11); g.fill();
+  g.fillStyle = '#6a5a5e'; g.beginPath(); g.ellipse(bx + bw * .3, by + bh * .22, bw * .2, bh * .12, -.4, 0, 7); g.fill();
+  g.strokeStyle = glow; g.lineWidth = mad ? 1.6 : 1.1;
+  for (const c of [[.16, .55, .3, .7, .24, .9], [.8, .5, .7, .68, .82, .86], [.5, .8, .44, .95, .56, 1]]) { g.beginPath(); g.moveTo(bx + bw * c[0], by + bh * c[1]); g.lineTo(bx + bw * c[2], by + bh * c[3]); g.lineTo(bx + bw * c[4], by + bh * c[5]); g.stroke(); }
+  const fx = x + b.w / 2 + f * 3, fy = by + 12;
+  for (const sd of [-1, 1]) {
+    g.fillStyle = '#1a1214'; g.beginPath(); g.ellipse(fx + sd * 5, fy, 3.4, 2.6, 0, 0, 7); g.fill();
+    g.fillStyle = glow2; g.beginPath(); g.ellipse(fx + sd * 5 + f * .6, fy + .3, 2, 1.5, 0, 0, 7); g.fill();
+    g.strokeStyle = '#1a1214'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(fx + sd * 8.5, fy - (mad ? 5 : 3.8)); g.lineTo(fx + sd * 2, fy - (mad ? 2.6 : 3.9)); g.stroke();
+  }
+  if (b.tele > 0 || !b.on) { g.fillStyle = '#1a1214'; g.beginPath(); g.ellipse(fx, fy + 8, 4.5, 2.8, 0, 0, 7); g.fill(); g.fillStyle = glow; g.beginPath(); g.ellipse(fx, fy + 8.6, 3, 1.6, 0, 0, 7); g.fill(); }
+  else { g.fillStyle = glow; g.fillRect(fx - 4, fy + 7, 8, 1.4); }
+  if (mad) for (let i = 0; i < 3; i++) { const hx = bx + bw * (.3 + i * .2), h = 6 + Math.sin(t * .3 + i * 2) * 2; g.fillStyle = i % 2 ? '#ffd04a' : '#ff6a3a'; g.beginPath(); g.moveTo(hx - 3, by + 2); g.quadraticCurveTo(hx - 2, by - h * .5, hx, by - h); g.quadraticCurveTo(hx + 2, by - h * .5, hx + 3, by + 2); g.fill(); }
+  fist(f);
+  g.restore();
+}
 function drawBossVec(b) {
   if (b.dead && b.deadT > 100) return;
   if (b.k === 'snow') return drawSnowBossVec(b);
   if (b.k === 'cactus') return drawCactusBossVec(b);
+  if (b.k === 'magma') return drawMagmaBossVec(b);
   const x = b.x, y = b.y, f = b.face;
   g.save(); if (b.flash % 2) g.globalAlpha = .55;
   if (b.dead) { g.translate(rnd(-2, 2), rnd(-2, 2)); }
@@ -2302,6 +2485,15 @@ function drawShot(s) {
 function drawEShot(s) {
   const F = RR.fx, B = RR.batch, X = cx(s), Y = cy(s);
   if (s.k === 'ball' && s.snow) { B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 5.5, 0xeef6ff); B.style(S_ACT); B.rect(Math.round(X) - 3, Math.round(Y) - 3, 2, 2, 0xffffff); B.rect(Math.round(X) + 1, Math.round(Y) + 2, 3, 1, 0xb8cce6); }
+  else if (s.k === 'ball' && s.magma) {
+    B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 5.5, 0x4a3438); B.style(S_ACT);
+    FG(1.6); RR.fx.circle(X + 1, Y + 1, 2.6, 0xff8a3a, 1); RR.fx.circle(X - 2, Y - 1, 1.2, 0xffd04a, 1); lite(X, Y, 0xff6a3a, 30, .9, 'point', .4); FA();
+    if (Loop.frame % 4 === 0) FX.add({ x: X, y: Y, vx: rnd(-.3, .3), vy: -.4, life: 16, max: 16, r: 2, c: 'rgba(90,76,80,.7)', k: 'puff' });
+  }
+  else if (s.k === 'pillar') {
+    if (s.wait > 0) { const k = 1 - Math.min(1, s.wait / 54); FA(); RR.fx.ellipse(X, s.base, 6 + k * 5, 2 + k, s.wait % 8 < 4 ? 0xffd04a : 0xff6a3a, .5 + k * .5); if (s.wait % 5 === 0) FX.add({ x: X + rnd(-6, 6), y: s.base - 2, vx: rnd(-.3, .3), vy: -rnd(.8, 1.8), life: 18, max: 18, r: rnd(1.2, 2.2), c: '#ff8a3a', k: 'puff' }); }
+    else { const k = Math.min(1, (36 - s.life) / 6); flameCol(X, s.base - (s.base - s.y) * k, s.base, Loop.frame, Math.min(1, s.life / 6)); }
+  }
   else if (s.k === 'ball') { B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 5.5, 0x3a4250); B.style(S_ACT); B.rect(Math.round(X) - 3, Math.round(Y) - 4, 2, 2, 0x9aa4b4); }
   else if (s.k === 'needle') {
     const a = s.ang || 0, c = Math.cos(a), sn = Math.sin(a);
@@ -2322,7 +2514,54 @@ function drawEShot(s) {
     B.style(S_ACT); B.rect(ix + 1, iy, 6, 4, 0xbfeeff); B.rect(ix + 2, iy + 4, 4, 5, 0xa8e6ff); B.rect(ix + 3, iy + 9, 2, 5, 0x8fd3f7); B.rect(ix + 2, iy + 1, 1, 6, 0xffffff);
   }
   else if (s.k === 'flame') { FG(1.8); F.circle(X, Y, 4, Loop.frame % 4 < 2 ? 0xff6a3d : 0xffd04a, 1); lite(X, Y, 0xff8a3a, 36, 1, 'point', .5); }
-  else if (s.k === 'wave') { RR.fx.style({ blend: 'add', lit: false, gain: 1.4, z: Z.SURFACE + .02 }); F.ellipse(X, s.y + s.h, 7, 9, 0xffc896, .85); lite(X, s.y + s.h - 4, 0xffb070, 30, .8, 'point', .3); }
+  else if (s.k === 'wave') { RR.fx.style({ blend: 'add', lit: false, gain: 1.4, z: Z.SURFACE + .02 }); F.ellipse(X, s.y + s.h, 7, 9, s.magma ? 0xff8a3a : 0xffc896, .85); if (s.magma) F.ellipse(X, s.y + s.h, 3.5, 6, 0xffd04a, .9); lite(X, s.y + s.h - 4, 0xffb070, 30, .8, 'point', .3); }
+}
+// ---- 용암 · 얼린 발판 · 불기둥 구멍 (지형 바로 위) / 불기둥 (적 위) ----
+function drawLava() {
+  if (!W.lavas || (!W.lavas.length && !W.geysers.length)) return;
+  const F = RR.fx, t = Loop.frame, xa = Cam.x - 24, xb = Cam.x + view.vw + 24; FA();
+  for (const L of W.lavas) {
+    const a = Math.max(L.x0, xa), b = Math.min(L.x1, xb); if (a >= b) continue;
+    const top = L.y, bot = W.map.ph + 8;
+    F.rect(a, top + 4, b - a, bot - top - 4, 0x9a2214, 1);
+    F.rect(a, top + 9, b - a, bot - top - 9, 0x6e160e, 1);
+    F.rect(a, top + 1, b - a, 4, 0xff6a3a, 1);
+    for (let x = Math.floor(a / 4) * 4; x < b; x += 4) { const w = Math.sin(x * .21 + t * .08) * 1.1 + Math.sin(x * .07 - t * .05) * .9, x2 = Math.max(a, x), x3 = Math.min(b, x + 4); if (x3 > x2) F.rect(x2, top + w - .6, x3 - x2, 2.6, 0xffb84a, 1); }
+    for (let x = Math.floor(a / 16) * 16; x < b; x += 16) {
+      const k = (t * .6 + hash(x, 3) * 200) % 110; if (k < 34) F.circle(x + 2 + hash(x, 5) * 12, top + 3 + hash(x, 7) * 7 - k * .08, .8 + k * .05, 0xfff2a8, 1 - k / 34);
+      if (hash(x, 9) < .4) F.rect(x + hash(x, 11) * 10, top + 10 + hash(x, 13) * 8, 4, 1, 0xd8401e, .8);
+    }
+    for (let x = Math.floor(a / 48) * 48 + 24; x < b; x += 48) lite(x, top, 0xff6a3a, 52, .9, 'point', .5);
+  }
+  for (const c of W.crust) {
+    const x = c.tx * T, y = c.ty * T, melt = c.t < 90 && c.t % 12 < 6;
+    F.rect(x, y, T, 7, melt ? 0xffa070 : 0x9adcf8, 1); F.rect(x, y + 7, T, 4, melt ? 0xd8502a : 0x4a9cd0, 1);
+    F.rect(x + 1, y + 1, T - 2, 1, 0xffffff, .85); F.rect(x + 3 + (c.tx % 3) * 3, y + 3, 4, 1, 0xdcf6ff, .8);
+  }
+}
+function drawVents() {
+  if (!W.geysers || !W.geysers.length) return;
+  const F = RR.fx, xa = Cam.x - 24, xb = Cam.x + view.vw + 24; FA();
+  for (const q of W.geysers) {
+    if (q.x < xa || q.x > xb) continue;
+    const m = geyPhase(q), hot = m >= GEY.warn, blink = hot && m < GEY.fire && m % 8 < 4;
+    F.ellipse(q.x, q.y + 1.5, 10, 4.5, 0x2e2226, 1); F.ellipse(q.x - 2, q.y, 7, 2.6, 0x5a4c50, 1);
+    F.ellipse(q.x, q.y, 5.5, 2, hot ? (blink ? 0xfff2a8 : 0xff8a3a) : 0x8a2a18, 1);
+    if (hot) lite(q.x, q.y - 2, 0xff6a3a, 26, m >= GEY.fire ? 1 : .6, 'point', .3);
+  }
+}
+function flameCol(x, top, base, t, a = 1) {
+  const F = RR.fx, h = base - top; if (h <= 1) return;
+  FG(1.6);
+  for (let y = base - 3; y > top + 3; y -= 5) F.circle(x + Math.sin(y * .3 + t * .5) * 1.8, y, 6.4 + Math.sin(y * .5 + t * .7) * 1.2, 0xff6a3a, .9 * a);
+  F.rect(x - 3, top + 4, 6, h - 4, 0xffd04a, .95 * a); F.rect(x - 1.2, top + 6, 2.4, h - 8, 0xfff2a8, .9 * a);
+  F.circle(x, top + 4, 7, 0xff8a3a, .9 * a); F.circle(x + Math.sin(t * .6) * 1.5, top + 2, 4.5, 0xffd04a, a); F.circle(x, top + 1, 2.4, 0xfff2a8, a);
+  lite(x, top + h / 2, 0xff8a3a, 64, 1.3, 'point', .6); FA();
+}
+function drawGeysers() {
+  if (!W.geysers || !W.geysers.length) return;
+  const t = Loop.frame;
+  for (const q of W.geysers) { if (Math.abs(q.x - Cam.x - view.vw / 2) > view.vw) continue; const m = geyPhase(q); if (m < GEY.fire) continue; const r = geyRect(q); flameCol(q.x, r.y, q.y, t, m > GEY.cyc - 6 ? (GEY.cyc - m) / 6 : 1); }
 }
 function drawFX() {
   const F = RR.fx; FA();
@@ -2345,6 +2584,7 @@ function drawAmbient(th, camX, camY) {
     const X = camX + Math.round(x), Y = camY + Math.round(y);
     if (th.amb === 'firefly') { const k = Math.abs(Math.sin(t * .04 + a.x * 30)); if (k > .3) { FA(); dot(X, Y, 2, 0xfff2b0, k); if (a.s > .62) lite(X + 1, Y + 1, 0xffe68c, 22, .5 * k, 'glow', .3); } }
     else if (th.amb === 'snow') { const Ys = camY + Math.round(((a.y * vh + t * .55 * a.s - camY * .3) % vh + vh) % vh), Xs = X + Math.round(Math.sin(t * .03 + a.x * 20) * 6); FA(); dot(Xs, Ys, a.s > .55 ? 2 : 1.2, 0xffffff, a.s > .55 ? .85 : .6); }
+    else if (th.amb === 'ember') { const Ye = camY + Math.round(((a.y * vh - t * .45 * a.s - camY * .3) % vh + vh) % vh), Xe = X + Math.round(Math.sin(t * .04 + a.x * 20) * 6), k = .5 + .5 * Math.sin(t * .1 + a.x * 50); FG(1.4); dot(Xe, Ye, a.s > .6 ? 1.6 : 1, k > .5 ? 0xffb84a : 0xff6a3a, .5 + k * .4); }
     else if (th.amb === 'sand') { const Xs = camX + Math.round(((a.x * vw - t * 1.6 * a.s - camX * .6 * a.s) % vw + vw) % vw), Ys = Y + Math.round(Math.sin(t * .05 + a.x * 40) * 4); FA(); dot(Xs, Ys, a.s > .6 ? 1.6 : 1, 0xf8dca0, a.s > .6 ? .7 : .45); }
     else { FA(); dot(X, Y, a.s > .6 ? 2 : 1, 0xfffbe8, a.s > .6 ? .5 : .3); }
   }
@@ -2367,11 +2607,13 @@ function render() {
     const th = THEMES[W.area.theme];
     for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSign(sg);
     for (const d of W.doors) drawDoor(d);
+    drawLava(); drawVents();
     const vis = o => Math.abs(cx(o) - Cam.x - vw / 2) < vw * .7;
     for (const it of W.items) if (vis(it)) drawItem(it);
     for (const e of W.enemies) if (vis(e)) drawEnemy(e);
     if (W.boss) drawBoss(W.boss);
     for (const s of W.eshots) drawEShot(s);
+    drawGeysers();
     if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) drawKarbai(P);
     drawHint();
     for (const s of W.shots) drawShot(s);
@@ -2599,7 +2841,9 @@ function renderHD() {
   HDR.drawBackground(G0, camX, camY, Math.max(0, map.ph - vh), Loop.frame / 60);
   G0.setTransform(S, 0, 0, S, -camX * S, -camY * S);
   if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s)));   // 팻말 판자는 지형 뒤
+  if (!title) { FA(); drawLava(); G0.globalCompositeOperation = 'source-over'; }
   HDR.drawTiles(G0, camX, camY, vw, vh);
+  if (!title) { drawVents(); G0.globalCompositeOperation = 'source-over'; }
   if (title) { drawTitle(); drawAmbient(THEMES.meadow, camX, camY); }
   else {
     const th = THEMES[W.area.theme];
@@ -2611,6 +2855,7 @@ function renderHD() {
     for (const e of W.enemies) if (vis(e)) { SO(); drawEnemyHDw(e); }
     SO(); if (W.boss) drawBossHD(W.boss);
     for (const s of W.eshots) { SO(); drawEShot(s); }
+    SO(); drawGeysers();
     G0.globalCompositeOperation = 'source-over';
     if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) drawKarbai(P);
     drawHint();
@@ -2681,7 +2926,7 @@ function update() {
   if (scene !== 'play' || fadeTo) return;
   if (Loop.hitstop > 0) { Loop.hitstop--; return; }
   Loop.frame++; W.time++; if (Loop.flash > 0) Loop.flash = Math.max(0, Loop.flash - .05);
-  updatePlayer(); updateWind(); updateEnemies(); updateBoss(); updateShots(); updateEShots(); updateItems(); FX.update();
+  updatePlayer(); updateWind(); updateHazards(); updateEnemies(); updateBoss(); updateShots(); updateEShots(); updateItems(); FX.update();
   // 보스방에서는 썬글라스맨과 보스를 함께 화면에 담는다
   if (W.area.arena && W.boss) { Cam.follow({ x: (cx(P) + cx(W.boss)) / 2 + view.vw * .05 - P.w / 2, y: P.y, w: P.w, h: P.h, face: 0 }, W.map); Cam.x = clamp(Cam.x, cx(P) - view.vw + 34, cx(P) - 34); Cam.clamp(W.map); }
   else Cam.follow(P, W.map);
