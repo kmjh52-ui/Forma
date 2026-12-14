@@ -398,7 +398,7 @@ const STAGES = {
         ['rect', 30, 14, 34, 17, '.'],
         ['rect', 20, 12, 22, 14, 'C'], ['line', 12, 11, 4, '='],
         ['line', 37, 13, 3, '^'],
-        ['rect', 56, 8, 66, 9, '#'], ['rect', 65, 9, 66, 14, '#'], ['rect', 56, 9, 58, 14, 'I'],
+        ['rect', 56, 8, 66, 9, '#'], ['rect', 65, 9, 66, 14, '#'], ['rect', 56, 9, 58, 14, 'I'], ['line', 50, 10, 3, '='],
         ['line', 72, 8, 4, '='], ['line', 76, 4, 4, '='], ['line', 68, 11, 3, '='],
         ['rect', 88, 11, 94, 12, 'R'], ['rect', 88, 12, 89, 14, '#'], ['rect', 93, 12, 94, 14, '#'],
         ['rect', 100, 10, 104, 11, 'C'], ['line', 106, 9, 4, '='],
@@ -406,7 +406,7 @@ const STAGES = {
         ['rect', 134, 9, 146, 10, '#'], ['rect', 145, 10, 146, 14, '#'], ['rect', 134, 10, 136, 14, 'W'],
         ['rect', 150, 11, 152, 14, 'Z'], ['line', 156, 10, 4, 'C'],
         ['rect', 168, 14, 173, 17, '.'], ['line', 164, 9, 4, '='], ['line', 178, 11, 3, '='], ['rect', 182, 12, 184, 14, 'X'],
-        ['rect', 196, 8, 209, 9, '#'], ['rect', 208, 9, 209, 14, '#'], ['rect', 196, 9, 198, 14, 'X']
+        ['rect', 196, 8, 209, 9, '#'], ['rect', 208, 9, 209, 14, '#'], ['rect', 196, 9, 198, 14, 'X'], ['line', 190, 11, 3, '=']
       ],
       ents: [
         { t: 'enemy', k: 'walker', x: 16, y: 13 }, { t: 'enemy', k: 'walker', x: 26, y: 13 },
@@ -478,7 +478,7 @@ const STAGES = {
         { t: 'enemy', k: 'moth', x: 27, y: 8 }, { t: 'enemy', k: 'walker', x: 34, y: 13 }, { t: 'enemy', k: 'walker', x: 37, y: 13 },
         { t: 'sign', x: 43, y: 6.6, s: '얼음 상자는 불로 녹여요' }, { t: 'enemy', k: 'fireBug', x: 45, y: 11 },
         { t: 'crystal', id: 0, x: 54, y: 6 }, { t: 'enemy', k: 'stoneTurtle', x: 60, y: 9 },
-        { t: 'sign', x: 64, y: 8.6, s: '가시 조심! 공중에서 A를 또 누르면 둥실' },
+        { t: 'sign', x: 64, y: 8.6, s: '가시 조심! 공중에서 A를 한 번 더: 2단 점프' },
         { t: 'enemy', k: 'sparkBall', x: 79, y: 7 }, { t: 'enemy', k: 'wingBird', x: 86, y: 6 }, { t: 'enemy', k: 'walker', x: 88, y: 13 },
         { t: 'sign', x: 97, y: 8.6, s: '동굴 천장… 어딘가 얇아 보여요' },
         { t: 'enemy', k: 'swordCrab', x: 98, y: 13 }, { t: 'enemy', k: 'walker', x: 101, y: 13 }, { t: 'enemy', k: 'bombBug', x: 109, y: 13 },
@@ -514,7 +514,7 @@ const STAGES = {
         ['rect', 91, 7, 96, 8, '#'], ['rect', 91, 4, 96, 5, 'Z'], ['rect', 91, 5, 92, 7, 'Z'], ['rect', 95, 5, 96, 7, 'Z'],
         ['line', 110, 13, 3, '^'], ['line', 110, 10, 3, '='],
         // 뒷바람 큰 구덩이 + 높은 구름 위 크리스탈
-        ['rect', 118, 14, 138, 17, '.'], ['line', 127, 11, 2, '='], ['line', 130, 5, 3, '='],
+        ['rect', 118, 14, 138, 17, '.'], ['line', 122, 11, 2, '='], ['line', 127, 10, 2, '='], ['line', 132, 11, 2, '='], ['line', 130, 6, 3, '='],
         // 바위산(메사) 계단
         ['rect', 144, 11, 150, 14, '#'], ['rect', 150, 8, 156, 14, '#'], ['rect', 156, 11, 160, 14, '#'],
         // 맞바람 평지 + 바위 지붕 속 토마토
@@ -536,7 +536,7 @@ const STAGES = {
         { t: 'enemy', k: 'swordCrab', x: 103, y: 13 }, { t: 'enemy', k: 'walker', x: 107, y: 13 },
         { t: 'sign', x: 113, y: 8.6, s: '뒷바람! 바람을 타고 멀리 날아요' },
         { t: 'wind', x: 115, x1: 140, dir: 1, always: true },
-        { t: 'enemy', k: 'wingBird', x: 124, y: 6 }, { t: 'crystal', id: 2, x: 131, y: 3 }, { t: 'enemy', k: 'parasolShroom', x: 112, y: 13 },
+        { t: 'enemy', k: 'wingBird', x: 124, y: 6 }, { t: 'crystal', id: 2, x: 131, y: 4.6 }, { t: 'enemy', k: 'parasolShroom', x: 112, y: 13 },
         { t: 'enemy', k: 'hammerMole', x: 147, y: 10 }, { t: 'enemy', k: 'fireBug', x: 153, y: 7 }, { t: 'food', x: 157, y: 10 },
         { t: 'enemy', k: 'shadowNinja', x: 164, y: 13 }, { t: 'enemy', k: 'panChef', x: 169, y: 13 },
         { t: 'sign', x: 172, y: 8.6, s: '바위 지붕: 스톤·해머로 깨요' },
@@ -702,7 +702,7 @@ const STAGES = {
         ['rect', 0, 14, 232, 17, '#'],
         ['rect', 26, 14, 40, 17, '.'],
         ['rect', 50, 3, 52, 10, '#'],
-        ['rect', 60, 8, 69, 9, '#'], ['rect', 67, 9, 69, 14, '#'],
+        ['rect', 60, 8, 69, 9, '#'], ['rect', 67, 9, 69, 14, '#'], ['line', 55, 10, 3, '='],
         ['rect', 76, 12, 80, 14, '#'], ['rect', 80, 10, 84, 14, '#'], ['rect', 84, 8, 90, 14, '#'],
         ['line', 94, 13, 19, '^'], ['line', 112, 11, 3, '='],
         ['rect', 133, 3, 138, 4, '#'],
@@ -744,11 +744,11 @@ const STAGES = {
         ['rect', 84, 3, 86, 10, '#'],
         ['rect', 94, 10, 99, 11, 'X'], ['rect', 94, 11, 95, 14, 'X'], ['rect', 98, 11, 99, 14, 'X'],
         ['line', 108, 13, 13, '^'], ['line', 113, 9, 3, '='],
-        ['rect', 128, 14, 145, 17, '.'], ['line', 133, 11, 2, '='], ['line', 140, 11, 2, '='],
+        ['rect', 128, 14, 145, 17, '.'], ['line', 131, 10, 2, '='], ['line', 136, 11, 2, '='], ['line', 141, 11, 2, '='],
         ['rect', 134, 3, 139, 4, 'I'], ['rect', 134, 4, 135, 6, 'I'], ['rect', 138, 4, 139, 6, 'I'], ['rect', 134, 6, 139, 7, '#'],
-        ['line', 161, 13, 5, '^'],
+        ['line', 161, 13, 4, '^'],
         ['rect', 174, 14, 193, 17, '.'],
-        ['rect', 196, 5, 205, 14, '#'], ['rect', 196, 10, 202, 14, 'H']
+        ['rect', 196, 9, 205, 14, '#'], ['rect', 196, 10, 202, 14, 'H']
       ],
       ents: [
         { t: 'sign', x: 1, y: 8.6, s: '별빛 성 — 마지막 스테이지! 모든 장치가 나와요' },
@@ -766,8 +766,8 @@ const STAGES = {
         { t: 'belt', x: 150, x1: 161, y: 14, dir: 1 }, { t: 'sign', x: 150, y: 8.6, s: '벨트 끝 가시 조심!' },
         { t: 'enemy', k: 'stoneTurtle', x: 168, y: 13 },
         { t: 'lava', x: 174, x1: 193, y: 15 }, { t: 'geyser', x: 181, y: 15, ph: 60 }, { t: 'geyser', x: 188, y: 15, ph: 160 },
-        { t: 'plat', x: 178, y: 12, w: 2, ay: 2, per: 200 }, { t: 'plat', x: 186, y: 11, w: 2, ax: 2, per: 200 },
-        { t: 'sign', x: 190, y: 4.6, s: '이 벽… 어딘가 이상해요' }, { t: 'crystal', id: 2, x: 198, y: 12 },
+        { t: 'plat', x: 178, y: 12, w: 2, ay: 2, per: 200 }, { t: 'plat', x: 186, y: 11, w: 2, ax: 3, per: 220 },
+        { t: 'sign', x: 190, y: 5.6, s: '이 벽… 어딘가 이상해요' }, { t: 'crystal', id: 2, x: 198, y: 12 },
         { t: 'enemy', k: 'beamEye', x: 207, y: 7 }, { t: 'enemy', k: 'iceSprite', x: 209, y: 13 },
         { t: 'sign', x: 212, y: 8.6, s: '마지막 보스! 능력을 골라요' },
         { t: 'abStar', ab: 'sword', x: 216, y: 12 }, { t: 'abStar', ab: 'hammer', x: 218, y: 10.6 }, { t: 'abStar', ab: 'fire', x: 220, y: 12 },
@@ -795,7 +795,7 @@ let fade = 0, fadeTo = null;
 function loadArea(stageId, areaName, keepPlayer) {
   const st = STAGES[stageId], a = st.areas[areaName];
   W.stage = st; W.areaName = areaName; W.area = a; W.map = buildMap(a);
-  W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null; W.winds = []; W.windT = 0; W.lavas = []; W.geysers = []; W.crust = []; W.hzT = 0; W.plats = []; W.blinks = []; W.belts = []; W.springs = [];
+  W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null; W.winds = []; W.windT = 0; W.lavas = []; W.geysers = []; W.crust = []; W.hzT = 0; W.kos = []; W.plats = []; W.blinks = []; W.belts = []; W.springs = [];
   const saved = Save.stage(stageId);
   for (const e of a.ents) {
     const x = e.x * T, y = e.y * T;
@@ -873,6 +873,12 @@ function updateEnemies() {
     e.t++; if (e.flash > 0) e.flash--;
     if (e.sucked > 0) { e.sucked--; continue; }
     const d = e.d;
+    if (e.burn > 0) {   // 불이 붙었다: 불꽃이 피어오르고 조금씩 다친다
+      e.burn--; if (e.burn % 3 === 0) FX.add({ x: e.x + rnd(0, e.w), y: e.y + rnd(2, e.h), vx: rnd(-.3, .3), vy: -rnd(.6, 1.4), g: -.02, life: 16, max: 16, r: rnd(1.2, 2.2), c: e.burn % 6 ? '#ff8a3a' : '#ffd04a' });
+      if (e.burn % 8 === 0) FX.add({ x: cx(e), y: e.y, vx: rnd(-.2, .2), vy: -.6, life: 26, max: 26, r: 3, c: 'rgba(80,70,70,.45)', k: 'puff' });
+      if (e.burn % 25 === 0) { damageEnemy(e, 2, 0, true); if (e.dead) continue; }
+    }
+    if (e.kbT > 0 && --e.kbT === 0 && d.ai === 'walk') e.vx = (Math.sign(cx(P) - cx(e)) || 1) * (d.sp || .5);
     if (d.ai === 'walk') {
       e.vy = Math.min(6, e.vy + .3); const vx = e.vx; moveX(W.map, e); if (e.wall) e.vx = -vx; moveY(W.map, e);
       if (e.on) { const fx = e.vx > 0 ? e.x + e.w + 1 : e.x - 1; if (!solidT(W.map.get(Math.floor(fx / T), Math.floor((e.y + e.h + 2) / T))) && W.map.get(Math.floor(fx / T), Math.floor((e.y + e.h + 2) / T)) !== 2) e.vx = -e.vx; }
@@ -890,12 +896,52 @@ function updateEnemies() {
     }
   }
   W.enemies = W.enemies.filter(e => !e.dead);
+  updateKOs();
 }
-function damageEnemy(e, dmg, dir) {
+// 세게 칠수록 멀리 밀려나고, 쓰러진 적은 맞은 방향으로 빙글빙글 날아가다 펑! 터진다
+function damageEnemy(e, dmg, dir, quiet) {
   if (e.dead) return;
-  e.hp -= dmg; e.flash = 8; Loop.hitstop = Math.max(Loop.hitstop, 3); sfx.hit();
-  if (e.d.ai === 'walk' || e.d.ai === 'hop') { e.vx = dir * 1.5; e.vy = -2; }
-  if (e.hp <= 0) { e.dead = true; FX.burst(cx(e), cy(e), e.d.col, 12); FX.stars(cx(e), cy(e), 5); sfx.kill(); Cam.shake(1.5, 6); }
+  e.hp -= dmg; e.flash = 8; if (!quiet) { Loop.hitstop = Math.max(Loop.hitstop, 3); sfx.hit(); }
+  const kb = Math.min(3.6, 1 + dmg * .08);
+  if (dir) {
+    if (e.d.ai === 'walk' || e.d.ai === 'hop') { e.vx = dir * kb; e.vy = -(1.6 + dmg * .05); e.on = false; e.kbT = 16; }
+    else if (e.d.ai === 'fly') e.x0 += dir * kb * 3;
+    else e.x += dir * kb * 2;
+  }
+  if (e.hp <= 0) {
+    e.dead = true; sfx.kill(); Cam.shake(1.5, 6); FX.burst(cx(e), cy(e), e.d.col, 6, 1.6);
+    (W.kos || (W.kos = [])).push(Object.assign({}, e, { dead: false, kvx: (dir || (Math.random() < .5 ? -1 : 1)) * (1.6 + kb * .6), kvy: -3.2 - kb * .4, rot: 0, kt: 24, flash: 4 }));
+  }
+}
+// 쓰러진 적의 마지막 비행
+function updateKOs() {
+  if (!W.kos || !W.kos.length) return;
+  for (const k of W.kos) {
+    k.x += k.kvx; k.y += k.kvy; k.kvy += .32; k.kvx *= .97; k.rot += (Math.sign(k.kvx) || 1) * .32; k.t++;
+    if (--k.kt <= 0) { FX.burst(cx(k), cy(k), k.d.col, 10, 2.2); FX.stars(cx(k), cy(k), 4); FX.add({ x: cx(k), y: cy(k), life: 10, max: 10, k: 'ring', r: 12, c: '#ffffff' }); sfx.puff(); }
+  }
+  W.kos = W.kos.filter(k => k.kt > 0);
+}
+// 맞은 자리에서 튀는 불꽃 — 세게 칠수록 멈칫(히트스톱)·흔들림이 크고, 불꽃은 맞은 방향으로 튄다. 능력마다 튀는 것이 다르다
+const IMPACT_COL = { fire: ['#ffd04a', '#ff6a3a'], ice: ['#ffffff', '#9fe0ff'], spark: ['#fff6a0', '#7ab8ff'], beam: ['#ffe066', '#c9a0ff'], stone: ['#c9c4bd', '#8d8a86'], hammer: ['#ffd27a', '#9a6a3a'],
+  sword: ['#ffffff', '#c8d8ff'], cutter: ['#e8fff0', '#7ae08a'], ninja: ['#ffffff', '#c9d0ff'], bomb: ['#ffd04a', '#ff5a3c'], cook: ['#ffd27a', '#ff8a3a'] };
+function impact(x, y, dir, dmg, el) {
+  const pw = clamp(dmg / 20, .25, 1.6), C = IMPACT_COL[el] || ['#ffffff', '#ffe066'];
+  if (dmg >= 6) Loop.hitstop = Math.max(Loop.hitstop, Math.round(2 + pw * 4));
+  if (dmg >= 14) Cam.shake(1 + pw * 2, 6 + Math.round(pw * 4));
+  const n = dmg < 6 ? 2 : 3 + Math.round(pw * 4), d = dir || 1;
+  for (let i = 0; i < n; i++) { const a = (d < 0 ? Math.PI : 0) + rnd(-.9, .9), sp = rnd(1.6, 3.6) * (.7 + pw * .4); FX.add({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - .5, g: .15, life: 10 + Math.floor(rnd(0, 7)), max: 16, k: 'spark', c: C[i % 2] }); }
+  if (dmg >= 6) FX.add({ x, y, life: 8, max: 8, k: 'ring', r: 4 + pw * 7, c: C[0] });
+  if (el === 'fire' || el === 'cook') for (let i = 0; i < 3; i++) { FX.add({ x: x + rnd(-4, 4), y, vx: rnd(-.4, .4), vy: -rnd(.6, 1.4), g: -.02, life: 20, max: 20, r: rnd(1, 2), c: '#ff8a3a' }); FX.add({ x: x + rnd(-4, 4), y: y - 2, vx: rnd(-.2, .2), vy: -.5, life: 28, max: 28, r: 3.5, c: 'rgba(80,70,70,.5)', k: 'puff' }); }
+  else if (el === 'ice') { for (let i = 0; i < 4; i++) FX.add({ x, y, vx: rnd(-1.6, 1.6), vy: -rnd(1, 2.6), g: .2, life: 22, max: 22, r: rnd(1, 1.8), c: '#e8fbff' }); FX.add({ x, y, vx: 0, vy: -.2, life: 24, max: 24, r: 5, c: 'rgba(220,245,255,.6)', k: 'puff' }); }
+  else if (el === 'stone' || el === 'hammer') for (let i = 0; i < 4; i++) FX.add({ x, y, vx: rnd(-1.8, 1.8), vy: -rnd(1.2, 3), g: .25, life: 24, max: 24, r: rnd(1.2, 2.2), c: i % 2 ? '#8d8a86' : '#c9a06a' });
+  else if (el === 'sword' || el === 'cutter' || el === 'ninja') { const a = rnd(-.6, .6) + Math.PI / 4 * d; FX.add({ x, y, vx: Math.cos(a) * .01, vy: Math.sin(a) * .01, life: 9, max: 9, k: 'streak', r: 10 + pw * 6, c: '#ffffff' }); }
+  else if (el === 'spark') FX.add({ x, y, life: 6, max: 6, k: 'ring', r: 14, c: '#fff6a0' });
+}
+// 땅을 세게 치면: 양옆으로 흙먼지가 퍼지고 돌 부스러기가 튄다
+function groundSlam(x, y, pw = 1) {
+  for (const d of [-1, 1]) for (let i = 0; i < 3; i++) FX.add({ x: x + d * i * 3, y: y - 2, vx: d * rnd(1, 2.4) * pw, vy: -rnd(.2, .7), life: 22, max: 22, r: rnd(2.5, 4.5), c: 'rgba(235,225,205,.85)', k: 'puff' });
+  for (let i = 0; i < 3 + pw * 2; i++) FX.add({ x: x + rnd(-6, 6), y: y - 2, vx: rnd(-1.6, 1.6), vy: -rnd(1.5, 3.2), g: .25, life: 22, max: 22, r: rnd(1, 2), c: i % 2 ? '#8d7a62' : '#b09a78' });
 }
 
 /* =========================================================
@@ -904,30 +950,171 @@ function damageEnemy(e, dmg, dir) {
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
-// 눈덩이 대장: ① 눈덩이 던지기(떨어진 자리에 흡입용 별 파편) ② 바닥을 굴러오는 큰 눈덩이(점프로 넘기)
-// ③ 화나면 고드름 비 — 떨어질 자리에 그림자가 먼저 보인다
-function updateSnowBoss(b) {
-  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('눈덩이 대장이 화났어요! 고드름 조심'); }
-  b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b);
-  if (b.on && !wasOn) { Cam.shake(4, 14); sfx.stone(); b.vx = 0; if (b.phase === 2) icicles(3); }
-  if (b.on) b.vx *= .85;
-  const cyc = b.phase === 1 ? 170 : 130, m = b.t % cyc;
-  if (m === 40) b.tele = 30;
-  if (b.tele > 0 && --b.tele === 0) {
-    const n = b.phase === 1 ? 1 : 2;
-    for (let i = 0; i < n; i++) {
-      const dx = cx(P) - cx(b) + rnd(-16, 16) + i * 36 * b.face, tt = 48;
-      W.eshots.push({ k: 'ball', snow: true, x: cx(b) - 6 + b.face * 14, y: b.y + 8, w: 12, h: 12, vx: dx / tt, vy: -5.8 - i * .4, g: .22, life: 200, dmg: 14 });
+// ── 보스 두뇌: 기술 고르기 ──
+// 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
+// 바로 전에 쓴 기술은 다시 고르지 않아 매번 다른 공격이 나온다. 화나면(2단계) 기술이 늘고 쉬는 틈이 짧아진다.
+// 기술 { id, w(뽑힐 무게), p2(화났을 때만), ok(b)(지금 쓸 수 있나), must(b)(꼭 써야 하나), run(b, t) → 끝나면 true }
+// 예고 신호: b.warn(머리 위 빨간 느낌표) · b.tele(기술마다 자세) · 끝난 뒤 빈틈: b.dizzy(머리 위 별)
+function bossBrain(b, acts, idle = [44, 26]) {
+  if (b.act) {
+    b.actT++;
+    if (b.act.run(b, b.actT) === true) {
+      b.last = b.act.id; b.act = null; b.idle = b.idleMax = idle[b.phase - 1]; b.count = (b.count || 0) + 1;
+      b.lockFace = false; b.keepVx = false; b.sx = b.sy = 1; b.spinA = 0; b.shk = 0;
     }
-    sfx.bombThrow(); b.vx = -b.face * .8;
+    return;
   }
-  if (m === 105) { b.roll = 26; }
-  if (b.roll > 0 && --b.roll === 0) {
-    W.eshots.push({ k: 'roller', x: cx(b) + b.face * 18 - 8, y: b.y + b.h - 16, w: 16, h: 16, vx: b.face * (b.phase === 1 ? 2 : 2.6), vy: 0, life: 400, dmg: 14, rot: 0 });
-    sfx.stone(); Cam.shake(1.5, 6);
+  if (b.idle === undefined) b.idle = b.idleMax = 24;
+  if (b.idle > 0) { b.idle--; return; }
+  let list = acts.filter(a => (!a.p2 || b.phase === 2) && a.id !== b.last && (!a.ok || a.ok(b)));
+  const must = list.filter(a => a.must && a.must(b)); if (must.length) list = must;
+  if (!list.length) return;
+  let r = Math.random() * list.reduce((n, a) => n + (a.w || 1), 0), pick = list[list.length - 1];
+  for (const a of list) if ((r -= a.w || 1) <= 0) { pick = a; break; }
+  b.act = pick; b.actT = 0;
+}
+// 공통 몸: 중력과 착지. 높이 뛰어 내려찍으면(b.slam) 양옆으로 충격파. 착지한 프레임이면 true
+function bossBody(b, wave) {
+  const vy0 = b.vy;
+  b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b, b.dropT > 0);
+  if (b.dropT > 0) b.dropT--;
+  if (b.land > 0) b.land--;
+  if (b.on && !wasOn) {
+    b.land = 12; if (!b.keepVx) b.vx = 0;
+    if (b.slam) {
+      b.slam = false; Cam.shake(4, 14); sfx.stone(); FX.dust(cx(b), b.y + b.h, 8);
+      if (wave) for (const s of [-1, 1]) W.eshots.push(Object.assign({ k: 'wave', x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vy: 0, life: 70, dmg: 12 }, wave, { vx: s * (wave.sp || 2.5) }));
+    } else if (vy0 > 3) { Cam.shake(1.5, 6); sfx.land(); FX.dust(cx(b), b.y + b.h, 3); }
+    return true;
   }
-  if (b.phase === 2 && b.t % 360 === 300 && b.on) { b.vy = -7.5; b.vx = (Math.sign(cx(P) - cx(b)) || 1) * 1.8; }
-  if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(16, cx(b)); }
+  if (b.on && !b.keepVx) b.vx *= .85;
+  return false;
+}
+const bossLeap = (b, vy, k = 46, max = 2.6) => { b.vy = vy; b.vx = clamp((cx(P) - cx(b)) / k, -max, max); b.on = false; b.slam = true; };
+function bossTouch(b, dmg) { if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(dmg, cx(b)); } }
+function dropBits(x, y, n = 2) { for (let i = 0; i < n; i++) if (bitCount() < 6) W.items.push(item('bit', x - 5, y, { vx: n > 1 ? (i / (n - 1) - .5) * 2.8 : rnd(-1, 1), vy: -3 })); }
+// 돌진: 몸을 떨며 준비(느낌표) → 한쪽으로 내달림 → 벽에 쾅! 부딪히면 어질어질(그때가 기회). 끝나면 true
+// o: { warn, sp, max(달리는 시간), spin(회전 속도), dizzy, dust(먼지 색), onWall(b) }
+function bossRush(b, t, o) {
+  if (t === 1) { b.lockFace = true; b.rushDir = b.face; b.warn = o.warn; sfx.guard(); }
+  if (t <= o.warn) { b.shk = 1; if (t % 6 === 0) FX.dust(cx(b) - b.rushDir * 12, b.y + b.h, 1, -b.rushDir * .6); return false; }
+  if (b.dizzy > 0) { b.dizzy--; return b.dizzy === 0; }
+  if (t === o.warn + 1) { b.shk = 0; b.keepVx = true; sfx.dash(); }
+  if (!b.keepVx) return true;
+  b.vx = b.rushDir * o.sp; if (o.spin) b.spinA = (b.spinA || 0) + b.rushDir * o.spin;
+  if (t % 3 === 0) FX.add({ x: cx(b) - b.rushDir * 14, y: b.y + b.h - rnd(2, 10), vx: -b.rushDir * .8, vy: -rnd(.2, .8), life: 16, max: 16, r: rnd(2, 3.5), c: o.dust || 'rgba(255,255,255,.85)', k: 'puff' });
+  if (b.wall || t > o.warn + o.max) {
+    b.vx = 0; b.keepVx = false; b.spinA = 0;
+    if (b.wall) {
+      b.dizzy = o.dizzy || 60; Cam.shake(4, 14); sfx.boom(); FX.burst(cx(b) + b.rushDir * b.w / 2, cy(b), '#ffffff', 12, 2.4);
+      dropBits(cx(b) - b.rushDir * 12, b.y + 6, 2); if (o.onWall) o.onWall(b);
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
+// 주인공을 보스 반대쪽으로 미는 바람(입김·돌풍). 가드하면 거의 안 밀린다
+function bossBlow(b, t, col) {
+  const d = Math.sign(cx(P) - cx(b)) || b.face;
+  if (P.state !== 'guard') { const v = P.vx; P.vx = d * (P.on ? .75 : 1); moveX(W.map, P); P.vx = v; }
+  if (t % 2 === 0) FX.add({ x: clamp(cx(P) + rnd(-view.vw / 2, view.vw / 2), 0, W.map.pw), y: Cam.y + rnd(20, view.vh - 20), vx: d * 5.5, vy: 0, life: 14, max: 14, k: 'line', c: col });
+  if (t % 30 === 0) sfx.slide();
+  return d;
+}
+
+/* ---------- 1-1 포대 허수아비 ----------
+   ① 배 대포(포탄 자리에 흡입용 별 파편) ② 짚 팔을 휘두르며 회전 돌진(뛰어넘기, 벽에 부딪히면 어질어질)
+   ③ 새 부르기(빨아들여 별로 뱉기) ④ 뛰어 내려찍기(양옆 충격파) ⑤ 화나면 포탄 소나기 */
+const DUMMY_ACTS = [
+  { id: 'cannon', w: 3, run(b, t) {
+    if (t === 1) b.tele = 30;
+    if (t === 30) {
+      const n = b.phase === 1 ? 1 : 3;
+      for (let i = 0; i < n; i++) { const dx = cx(P) - cx(b) + rnd(-20, 20) + (i - (n - 1) / 2) * 40; W.eshots.push({ k: 'ball', x: cx(b) - 6 + b.face * 14, y: b.y + 18, w: 12, h: 12, vx: dx / 50, vy: -5.5 - i * .3, g: .22, life: 200, dmg: 15 }); }
+      sfx.cannon(); Cam.shake(2, 8); b.vx = -b.face * 1.2;
+    }
+    return t >= 56;
+  } },
+  { id: 'spin', w: 2, ok: b => b.on, run: (b, t) => bossRush(b, t, { warn: 40, sp: 3.2, max: 110, spin: .3, dizzy: 70, dust: 'rgba(240,214,140,.9)' }) },
+  { id: 'birds', w: 1.5, ok: () => W.enemies.filter(e => !e.dead).length < 2, run(b, t) {
+    if (t === 1) { b.tele = 30; b.warn = 30; sfx.feather(); }
+    if (t === 30) {
+      const fy = W.map.ph - 3 * T;
+      for (const s of [-1, 1]) { const x = clamp(cx(P) + s * 64, T * 3, W.map.pw - T * 3); spawnEnemy('moth', x - 6, fy - 44); FX.burst(x, fy - 50, '#c58cff', 8, 1.6); }
+      sfx.flap();
+    }
+    return t >= 50;
+  } },
+  { id: 'stomp', w: 2, ok: b => b.on, run(b, t) {
+    if (t === 1) b.tele = 14;
+    if (t === 14) bossLeap(b, -7.2, 44, 2.4);
+    return t > 18 && b.on;
+  } },
+  { id: 'barrage', w: 2, p2: true, run(b, t) {
+    if (t === 1) { b.tele = 34; b.warn = 34; }
+    if (t >= 34 && t <= 70 && (t - 34) % 9 === 0) {
+      const i = (t - 34) / 9, x = clamp(cx(P) + (i - 2) * 38 + rnd(-6, 6), T * 2, W.map.pw - T * 2);
+      W.eshots.push({ k: 'ball', few: true, x: cx(b) - 6, y: b.y + 18, w: 12, h: 12, vx: (x - cx(b)) / 60, vy: -6.6, g: .22, life: 220, dmg: 14 });
+      sfx.cannon(); Cam.shake(1.5, 5);
+    }
+    return t >= 100;
+  } }
+];
+function updateDummyBoss(b) {
+  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('포대 허수아비가 화났어요! 포탄 소나기 조심'); }
+  b.landed = bossBody(b, {});
+  bossBrain(b, DUMMY_ACTS, [40, 24]);
+  bossTouch(b, b.keepVx ? 18 : 16);
+}
+
+/* ---------- 1-2 눈덩이 대장 ----------
+   ① 눈덩이 던지기 ② 바닥을 굴러오는 큰 눈덩이(점프로 넘기) ③ 배 깔고 미끄럼 돌진(벽에 쾅 → 고드름이 떨어진다)
+   ④ 뛰어 내려찍기 → 고드름 비(그림자가 먼저) ⑤ 화나면 눈보라 입김(밀려나요: 가드로 버티기) */
+const SNOW_ACTS = [
+  { id: 'throw', w: 3, run(b, t) {
+    if (t === 1) b.tele = 30;
+    if (t === 30) {
+      const n = b.phase === 1 ? 1 : 2;
+      for (let i = 0; i < n; i++) { const dx = cx(P) - cx(b) + rnd(-16, 16) + i * 36 * b.face; W.eshots.push({ k: 'ball', snow: true, x: cx(b) - 6 + b.face * 14, y: b.y + 8, w: 12, h: 12, vx: dx / 48, vy: -5.8 - i * .4, g: .22, life: 200, dmg: 14 }); }
+      sfx.bombThrow(); b.vx = -b.face * .8;
+    }
+    return t >= 54;
+  } },
+  { id: 'roll', w: 2, run(b, t) {
+    if (t === 1) b.roll = 26;
+    if (b.roll > 0 && --b.roll === 0) {
+      W.eshots.push({ k: 'roller', x: cx(b) + b.face * 18 - 8, y: b.y + b.h - 16, w: 16, h: 16, vx: b.face * (b.phase === 1 ? 2 : 2.6), vy: 0, life: 400, dmg: 14, rot: 0 });
+      sfx.stone(); Cam.shake(1.5, 6);
+    }
+    return t >= 50;
+  } },
+  { id: 'slide', w: 2, ok: b => b.on, run(b, t) {
+    const r = bossRush(b, t, { warn: 32, sp: 3.8, max: 100, dizzy: 60, onWall: () => icicles(b.phase === 1 ? 2 : 3) });
+    b.sx = b.keepVx ? 1.15 : 1; b.sy = b.keepVx ? .86 : 1;
+    if (b.keepVx && t % 2 === 0) FX.add({ x: cx(b) - b.rushDir * 12, y: b.y + b.h - 3, vx: -b.rushDir * rnd(.5, 1.5), vy: -rnd(.5, 1.5), g: .1, life: 20, max: 20, r: rnd(1.2, 2.2), c: '#ffffff' });
+    return r;
+  } },
+  { id: 'stomp', w: 2, ok: b => b.on, run(b, t) {
+    if (t === 1) b.tele = 16;
+    if (t === 16) bossLeap(b, -7.5, 50, 2);
+    if (t > 20 && b.landed) { icicles(b.phase === 1 ? 2 : 3); return true; }
+    return t > 120;
+  } },
+  { id: 'blizzard', w: 2, p2: true, run(b, t) {
+    if (t === 1) { b.tele = 30; b.warn = 30; }
+    if (t > 30 && t < 140) {
+      const d = bossBlow(b, t, 'rgba(240,250,255,.9)');
+      if (t % 12 === 0) W.eshots.push({ k: 'drop', flake: true, x: cx(b) + d * 14, y: b.y + rnd(8, 30), w: 6, h: 6, vx: d * 2.6, vy: rnd(-.3, .3), g: .01, life: 120, dmg: 8 });
+    }
+    return t >= 156;
+  } }
+];
+function updateSnowBoss(b) {
+  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('눈덩이 대장이 화났어요! 눈보라 입김: 가드로 버텨요'); }
+  b.landed = bossBody(b, null);
+  bossBrain(b, SNOW_ACTS, [44, 26]);
+  bossTouch(b, b.keepVx ? 18 : 16);
 }
 // 모래바람: 구역 안에 있으면 바람 쪽으로 밀린다. 가드(G)하면 거의 안 밀린다
 // 바람 주기(240프레임): 분다(0~140) → 잦아든다(~170) → 멎는다(~215) → 곧 분다(모래 줄기가 조금 보임)
@@ -947,7 +1134,47 @@ function updateWind() {
   }
 }
 // 선인장 장군: ① 가시 부채(방향을 보고 피하기) ② 모래 속으로 숨어 다가와 솟구치기(발밑 모래 먼지가 신호)
-// ③ 화나면 굴러다니는 회전초까지. 가시·솟구침 뒤에 흡입용 별 파편이 떨어진다
+// ③ 땅을 내리쳐 가시 줄(모래가 들썩이는 자리부터 차례로 솟는다) ④ 뛰어 덮치기(모래 물결) ⑤ 화나면 회전초
+const CACTUS_FLOOR = b => b.on && b.y + b.h >= W.map.ph - 3 * T - 1;
+const CACTUS_ACTS = [
+  { id: 'needles', w: 3, run(b, t) {
+    if (t === 1) b.tele = 28;
+    if (t === 28) {
+      const n = b.phase === 1 ? 5 : 7, aim = Math.atan2(cy(P) - (b.y + 12), cx(P) - cx(b)), spread = b.phase === 1 ? .32 : .26;
+      for (let i = 0; i < n; i++) { const a = aim + (i - (n - 1) / 2) * spread, sp = 2.6; W.eshots.push({ k: 'needle', x: cx(b) - 3, y: b.y + 12, w: 6, h: 6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .015, life: 160, dmg: 10, ang: a }); }
+      if (bitCount() < 4) W.items.push(item('bit', cx(b) - 5 + b.face * 20, b.y + 4, { vx: b.face * 1.4, vy: -3 }));
+      sfx.cannon(); b.vx = -b.face * .8;
+    }
+    return t >= 52;
+  } },
+  { id: 'burrow', w: 2, ok: CACTUS_FLOOR, run(b, t) {
+    if (t === 1) { b.under = 96; b.sink = 0; sfx.slide(); return false; }
+    return t > 2 && b.on;
+  } },
+  { id: 'spikes', w: 2, ok: CACTUS_FLOOR, run(b, t) {
+    if (t === 1) { b.tele = 26; b.warn = 26; b.lockFace = true; }
+    if (t === 26) {
+      const d = b.face, fy = b.y + b.h; sfx.stone(); Cam.shake(2.5, 8); FX.dust(cx(b) + d * 16, fy, 5);
+      for (let i = 0; i < 8; i++) {
+        const x = cx(b) + d * (28 + i * 22); if (x < T * 1.3 || x > W.map.pw - T * 1.3) break;
+        W.eshots.push({ k: 'gspike', stay: true, x: x - 6, y: fy - 26, w: 12, h: 26, vx: 0, vy: 0, life: 26, life0: 26, dmg: 14, wait: 22 + i * 6, base: fy,
+          onFire: s => { sfx.cutter(); FX.burst(cx(s), s.base, '#e8c48a', 6, 1.8); } });
+      }
+      if (bitCount() < 4) W.items.push(item('bit', cx(b) - 5 - d * 16, b.y + 4, { vx: -d * 1.4, vy: -3 }));
+    }
+    return t >= 26 + 22 + 8 * 6 + 14;
+  } },
+  { id: 'hop', w: 1.5, ok: b => b.on, run(b, t) {
+    if (t === 1) b.tele = 12;
+    if (t === 12) bossLeap(b, -7, 46, 2.4);
+    return t > 16 && b.on;
+  } },
+  { id: 'tumble', w: 2, p2: true, run(b, t) {
+    if (t === 1) b.tele = 20;
+    if (t === 20 || t === 52) { W.eshots.push({ k: 'roller', tumble: true, x: cx(b) + b.face * 18 - 8, y: b.y + b.h - 22, w: 16, h: 16, vx: b.face * 2.2, vy: -2, g: .25, life: 360, dmg: 12, rot: 0 }); sfx.slide(); }
+    return t >= 72;
+  } }
+];
 function updateCactusBoss(b) {
   if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('선인장 장군이 화났어요! 회전초 조심'); }
   if (b.under > 0) {
@@ -955,34 +1182,15 @@ function updateCactusBoss(b) {
     if (b.under > 34) { b.vx = clamp((cx(P) - cx(b)) * .05, -1.7, 1.7); moveX(W.map, b); if (b.t % 4 === 0) FX.dust(cx(b), b.y + b.h, 1, -b.vx * .3); }
     else { b.vx = 0; if (b.under % 3 === 0) FX.add({ x: cx(b) + rnd(-14, 14), y: b.y + b.h - 2, vx: rnd(-.6, .6), vy: -rnd(1, 2.6), g: .12, life: 22, max: 22, r: rnd(1.5, 3), c: '#e8c48a' }); if (b.under % 8 === 0) Cam.shake(1, 4); }
     if (b.under === 0) {
-      b.vy = -8.2; b.on = false; b.sink = 0; b.erupt = 30; sfx.boom(); Cam.shake(4, 12);
+      b.vy = -8.2; b.on = false; b.sink = 0; b.erupt = 30; b.slam = true; sfx.boom(); Cam.shake(4, 12);
       FX.burst(cx(b), b.y + b.h, '#e8c48a', 18, 3);
-      for (const v of [-1.5, 1.5]) if (bitCount() < 6) W.items.push(item('bit', cx(b) - 5, b.y + 10, { vx: v, vy: -3.5 }));
+      dropBits(cx(b), b.y + 10, 2);
     }
     return;
   }
   if (b.erupt > 0) b.erupt--;
-  if (b.dropT > 0) b.dropT--;
-  b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b, b.dropT > 0);
-  if (b.on && !wasOn) { Cam.shake(3, 10); sfx.stone(); b.vx = 0; for (const s of [-1, 1]) W.eshots.push({ k: 'wave', sand: true, x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.4, vy: 0, life: 60, dmg: 12 }); }
-  if (b.on) b.vx *= .85;
-  const cyc = b.phase === 1 ? 200 : 160, m = b.t % cyc;
-  if (m === 30) b.tele = 28;
-  if (b.tele > 0 && --b.tele === 0) {
-    const n = b.phase === 1 ? 5 : 7, aim = Math.atan2(cy(P) - (b.y + 12), cx(P) - cx(b)), spread = b.phase === 1 ? .32 : .26;
-    for (let i = 0; i < n; i++) { const a = aim + (i - (n - 1) / 2) * spread, sp = 2.6; W.eshots.push({ k: 'needle', x: cx(b) - 3, y: b.y + 12, w: 6, h: 6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .015, life: 160, dmg: 10, ang: a }); }
-    if (bitCount() < 4) W.items.push(item('bit', cx(b) - 5 + b.face * 20, b.y + 4, { vx: b.face * 1.4, vy: -3 }));
-    sfx.cannon(); b.vx = -b.face * .8;
-  }
-  if (b.phase === 2 && m === 75) {
-    W.eshots.push({ k: 'roller', tumble: true, x: cx(b) + b.face * 18 - 8, y: b.y + b.h - 22, w: 16, h: 16, vx: b.face * 2.2, vy: -2, g: .25, life: 360, dmg: 12, rot: 0 });
-    sfx.slide();
-  }
-  if (m === (b.phase === 1 ? 120 : 105) && b.on) {
-    // 모래 속으로는 바닥(맨 아래 땅)에서만 숨는다. 구름 발판 위면 먼저 뛰어내린다
-    if (b.y + b.h >= W.map.ph - 3 * T - 1) { b.under = 96; b.sink = 0; sfx.slide(); }
-    else { b.vy = -2.5; b.vx = (Math.sign(cx(P) - cx(b)) || 1) * 1; b.on = false; b.dropT = 24; }
-  }
+  b.landed = bossBody(b, { sand: true, sp: 2.4, life: 60 });
+  bossBrain(b, CACTUS_ACTS, [44, 26]);
   if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(b.erupt > 0 ? 20 : 16, cx(b)); }
 }
 
@@ -1081,132 +1289,269 @@ function updateDevices() {
 }
 const tone2 = () => sfx.bombThrow();
 // 마그마 골렘: ① 용암 바위 던지기(떨어진 자리에 흡입용 별 파편) ② 높이 뛰어 내려찍기(양옆으로 불 물결)
-// ③ 화나면 바닥에서 불기둥 셋 — 솟을 자리가 먼저 끓는다
+// ③ 주먹으로 땅 내리치기 → 앞으로 큰 불 물결 + 천장에서 바위가 우수수(그림자가 먼저) ④ 화나면 바닥에서 불기둥 셋
+const MAGMA_ACTS = [
+  { id: 'rocks', w: 3, run(b, t) {
+    if (t === 1) b.tele = 30;
+    if (t === 30) {
+      const n = b.phase === 1 ? 2 : 3;
+      for (let i = 0; i < n; i++) { const dx = cx(P) - cx(b) + rnd(-14, 14) + (i - (n - 1) / 2) * 40; W.eshots.push({ k: 'ball', magma: true, x: cx(b) - 6 + b.face * 14, y: b.y + 6, w: 12, h: 12, vx: dx / 50, vy: -5.6 - i * .3, g: .22, life: 200, dmg: 15 }); }
+      sfx.bombThrow(); sfx.fire(); b.vx = -b.face * .8;
+    }
+    return t >= 56;
+  } },
+  { id: 'leap', w: 2, ok: b => b.on, run(b, t) {
+    if (t === 1) b.tele = 14;
+    if (t === 14) bossLeap(b, -6.8, 44, 2.6);
+    return t > 18 && b.on;
+  } },
+  { id: 'punch', w: 2, ok: b => b.on, run(b, t) {
+    if (t === 1) { b.tele = 34; b.warn = 34; b.lockFace = true; }
+    if (t === 34) {
+      const d = b.face, fy = b.y + b.h; Cam.shake(5, 16); sfx.boom(); sfx.stone();
+      FX.burst(cx(b) + d * 20, fy - 2, '#ff8a3a', 16, 3); FX.dust(cx(b) + d * 20, fy, 6);
+      W.eshots.push({ k: 'wave', magma: true, big: true, x: cx(b) + d * 18 - 8, y: fy - 16, w: 16, h: 16, vx: d * 3.4, vy: 0, life: 90, dmg: 16 });
+      const n = b.phase === 1 ? 3 : 5;
+      for (let i = 0; i < n; i++) { const x = clamp(cx(P) + (i - (n - 1) / 2) * 42 + rnd(-10, 10), T * 1.5, W.map.pw - T * 1.5); W.eshots.push({ k: 'icicle', rock: true, x: x - 5, y: Math.max(0, Cam.y) - 18, w: 10, h: 10, vx: 0, vy: 0, g: .3, life: 240, dmg: 12, wait: 30 + i * 10 }); }
+    }
+    return t >= 66;
+  } },
+  { id: 'pillars', w: 2, p2: true, run(b, t) {
+    if (t === 1) { b.tele = 20; b.warn = 20; }
+    if (t === 20) {
+      const fy = W.map.ph - 3 * T;
+      for (let i = 0; i < 3; i++) { const x = clamp(cx(P) + (i - 1) * 46 + rnd(-8, 8), T * 1.6, W.map.pw - T * 1.6); W.eshots.push({ k: 'pillar', stay: true, x: x - 7, y: fy - 88, w: 14, h: 88, vx: 0, vy: 0, life: 36, dmg: 16, wait: 54 + i * 14, base: fy }); }
+    }
+    return t >= 110;
+  } }
+];
 function updateMagmaBoss(b) {
   if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('마그마 골렘이 화났어요! 바닥 불기둥 조심'); }
-  b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b);
-  if (b.on && !wasOn) {
-    Cam.shake(4, 14); sfx.stone(); b.vx = 0;
-    for (const s of [-1, 1]) W.eshots.push({ k: 'wave', magma: true, x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.5, vy: 0, life: 70, dmg: 12 });
-  }
-  if (b.on) b.vx *= .85;
-  const cyc = b.phase === 1 ? 190 : 150, m = b.t % cyc;
-  if (m === 30) b.tele = 30;
-  if (b.tele > 0 && --b.tele === 0) {
-    const n = b.phase === 1 ? 2 : 3;
-    for (let i = 0; i < n; i++) {
-      const dx = cx(P) - cx(b) + rnd(-14, 14) + (i - (n - 1) / 2) * 40, tt = 50;
-      W.eshots.push({ k: 'ball', magma: true, x: cx(b) - 6 + b.face * 14, y: b.y + 6, w: 12, h: 12, vx: dx / tt, vy: -5.6 - i * .3, g: .22, life: 200, dmg: 15 });
-    }
-    sfx.bombThrow(); sfx.fire(); b.vx = -b.face * .8;
-  }
-  if (m === (b.phase === 1 ? 120 : 95) && b.on) { b.vy = -6.8; b.vx = clamp((cx(P) - cx(b)) / 44, -2.6, 2.6); b.on = false; }
-  if (b.phase === 2 && m === 50) {
-    const fy = W.map.ph - 3 * T;
-    for (let i = 0; i < 3; i++) {
-      const x = clamp(cx(P) + (i - 1) * 46 + rnd(-8, 8), T * 1.6, W.map.pw - T * 1.6);
-      W.eshots.push({ k: 'pillar', stay: true, x: x - 7, y: fy - 88, w: 14, h: 88, vx: 0, vy: 0, life: 36, dmg: 16, wait: 54 + i * 14, base: fy });
-    }
-  }
-  if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(18, cx(b)); }
+  b.landed = bossBody(b, { magma: true });
+  bossBrain(b, MAGMA_ACTS, [44, 26]);
+  bossTouch(b, 18);
 }
-// 버섯 왕: ① 크게 뛰어 덮치기(착지하면 포자 물결) ② 둥실 떠내려오는 포자 ③ 화나면 두 번 뛰고 부하 버섯을 부른다
+// 버섯 왕: ① 크게 뛰어 덮치기(착지하면 포자 물결, 화나면 두 번) ② 둥실 떠내려오는 포자
+// ③ 몸을 말아 통통 굴러오기(뛰어넘기, 벽에 부딪히면 어질어질) ④ 화나면 부하 버섯을 부른다
+const SHROOM_ACTS = [
+  { id: 'leap', w: 3, ok: b => b.on, run(b, t) {
+    if (t === 1) { b.tele = 12; b.hops = b.phase === 1 ? 1 : 2; }
+    if (b.on && b.hops > 0 && (t === 12 || (t > 14 && b.landed))) { b.hops--; bossLeap(b, -6.6, 52, 2.3); sfx.feather(); return false; }
+    return t > 14 && b.on && b.hops === 0;
+  } },
+  { id: 'spores', w: 2, run(b, t) {
+    if (t === 1) b.tele = 26;
+    if (t === 26) {
+      const n = b.phase === 1 ? 4 : 6;
+      for (let i = 0; i < n; i++) W.eshots.push({ k: 'spore', x: cx(b) - 5, y: b.y - 2, w: 10, h: 10, vx: (i - (n - 1) / 2) * .7 + rnd(-.15, .15), vy: -2.4 - rnd(0, .6), g: 0, life: 260, dmg: 10, sw: rnd(0, 6) });
+      if (bitCount() < 4) W.items.push(item('bit', cx(b) - 5 + b.face * 18, b.y + 4, { vx: b.face * 1.3, vy: -3 }));
+      sfx.inhale();
+    }
+    return t >= 50;
+  } },
+  { id: 'roll', w: 2, ok: b => b.on, run(b, t) {
+    const r = bossRush(b, t, { warn: 30, sp: 3, max: 120, spin: .26, dizzy: 56, dust: 'rgba(232,168,255,.8)' });
+    if (b.keepVx && b.on) b.vy = -2.4;   // 통통 튀며 굴러온다
+    return r;
+  } },
+  { id: 'summon', w: 1.5, p2: true, ok: () => W.enemies.filter(e => !e.dead).length < 2, run(b, t) {
+    if (t === 1) { b.tele = 20; b.warn = 20; }
+    if (t === 20) { spawnEnemy('parasolShroom', cx(b) - 7 + b.face * 20, b.y + b.h); FX.burst(cx(b) + b.face * 20, b.y + b.h - 6, '#ff9a3a', 8, 1.6); sfx.puff(); }
+    return t >= 40;
+  } }
+];
 function updateShroomBoss(b) {
   if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('버섯 왕이 화났어요! 연속 점프'); }
-  b.vy = Math.min(7, b.vy + .32); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b);
-  if (b.on && !wasOn) { Cam.shake(3.5, 12); sfx.stone(); b.vx = 0; b.land = 12; for (const s of [-1, 1]) W.eshots.push({ k: 'wave', spore: true, x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.3, vy: 0, life: 60, dmg: 12 }); }
-  if (b.land > 0) b.land--;
-  if (b.on) b.vx *= .85;
-  const cyc = b.phase === 1 ? 200 : 160, m = b.t % cyc;
-  if ((m === 20 || (b.phase === 2 && m === 70)) && b.on) { b.vy = -6.6; b.vx = clamp((cx(P) - cx(b)) / 52, -2.3, 2.3); b.on = false; sfx.feather(); }
-  if (m === 105) b.tele = 26;
-  if (b.tele > 0 && --b.tele === 0) {
-    const n = b.phase === 1 ? 4 : 6;
-    for (let i = 0; i < n; i++) W.eshots.push({ k: 'spore', x: cx(b) - 5, y: b.y - 2, w: 10, h: 10, vx: (i - (n - 1) / 2) * .7 + rnd(-.15, .15), vy: -2.4 - rnd(0, .6), g: 0, life: 260, dmg: 10, sw: rnd(0, 6) });
-    if (bitCount() < 4) W.items.push(item('bit', cx(b) - 5 + b.face * 18, b.y + 4, { vx: b.face * 1.3, vy: -3 }));
-    sfx.inhale();
-  }
-  if (b.phase === 2 && m === 140 && W.enemies.length < 2) { spawnEnemy('parasolShroom', cx(b) - 7, b.y + b.h); FX.burst(cx(b), b.y + b.h - 6, '#ff9a3a', 8, 1.6); }
-  if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(16, cx(b)); }
+  b.landed = bossBody(b, { spore: true, sp: 2.3, life: 60 });
+  bossBrain(b, SHROOM_ACTS, [44, 26]);
+  bossTouch(b, b.keepVx ? 18 : 16);
 }
-// 천둥 구름: 하늘에 떠서 ① 번개(떨어질 자리에 표시가 먼저) ② 빗방울 ③ 지치면 땅에 내려와 어질어질 — 그때가 기회!
+// 천둥 구름: 하늘에 떠서 ① 번개(떨어질 자리에 표시가 먼저) ② 빗방울 ③ 돌풍(밀려나요: 가드로 버티기)
+// ④ 화나면 번개 구슬 고리 ⑤ 기술을 몇 번 쓰면 지쳐서 땅에 내려와 어질어질 — 그때가 기회!
+const THUNDER_ACTS = [
+  { id: 'bolt', w: 3, run(b, t) {
+    if (t === 1) {
+      const floor = W.map.ph - 3 * T, xs = b.phase === 1 ? [cx(P)] : [cx(P) - 34, cx(P) + 34];
+      for (const x0 of xs) { const x = clamp(x0, T * 1.5, W.map.pw - T * 1.5); W.eshots.push({ k: 'bolt', stay: true, x: x - 6, y: 0, w: 12, h: floor, vx: 0, vy: 0, life: 22, dmg: 16, wait: 44, base: floor, onFire: s => { sfx.spark(); sfx.boom(); Cam.shake(2.5, 8); FX.burst(cx(s), floor, '#fff6a0', 10, 2.4); if (bitCount() < 5) W.items.push(item('bit', cx(s) - 5, floor - 14, { vx: rnd(-1, 1), vy: -3 })); } }); }
+      b.tele = 44;
+    }
+    return t >= 70;
+  } },
+  { id: 'rain', w: 2, run(b, t) {
+    if (t === 1) b.tele = 20;
+    if (t === 20) for (let i = 0; i < (b.phase === 1 ? 5 : 8); i++) W.eshots.push({ k: 'drop', x: b.x + 4 + rnd(0, b.w - 8), y: b.y + b.h - 4, w: 5, h: 7, vx: rnd(-.5, .5) + (cx(P) - cx(b)) * .004, vy: rnd(.5, 1.5), g: .16, life: 140, dmg: 8, wait: i * 5 });
+    return t >= 64;
+  } },
+  { id: 'gust', w: 2, run(b, t) {
+    if (t === 1) { b.tele = 30; b.warn = 30; }
+    if (t > 30 && t < 130) {
+      const d = bossBlow(b, t, 'rgba(220,240,255,.85)');
+      if (t % 16 === 0) W.eshots.push({ k: 'drop', x: cx(b) + rnd(-12, 12), y: b.y + b.h - 4, w: 5, h: 7, vx: d * 2, vy: .5, g: .1, life: 140, dmg: 8 });
+    }
+    return t >= 146;
+  } },
+  { id: 'ring', w: 2, p2: true, run(b, t) {
+    if (t === 1) { b.tele = 30; b.warn = 30; }
+    if (t === 30) { for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + .3; W.eshots.push({ k: 'orb', spark: true, x: cx(b) - 5, y: cy(b) - 5, w: 10, h: 10, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, life: 200, dmg: 10 }); } sfx.spark(); Cam.shake(2, 8); }
+    return t >= 64;
+  } },
+  { id: 'rest', w: 1, must: b => (b.count || 0) - (b.restAt || 0) >= 3, run(b, t) {
+    if (t === 1) { b.rest = 80; b.restAt = (b.count || 0) + 1; sfx.stone(); return false; }
+    return b.rest <= 0;
+  } }
+];
 function updateThunderBoss(b) {
-  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('천둥 구름이 화났어요! 번개 두 줄기'); }
+  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('천둥 구름이 화났어요! 번개 구슬 조심'); }
   const floor = W.map.ph - 3 * T, hy = floor - 110;
   if (b.hx === undefined) { b.hx = b.x; b.y = hy; b.on = false; }
-  const cyc = b.phase === 1 ? 230 : 180, m = b.t % cyc, restAt = b.phase === 1 ? 160 : 120;
-  if (m === restAt) { b.rest = 80; sfx.stone(); }
   if (b.rest > 0) {
     b.rest--;
-    if (b.y + b.h < floor) { b.y = Math.min(floor - b.h, b.y + 3.2); if (b.y + b.h >= floor) { Cam.shake(3, 10); FX.dust(cx(b), floor, 10); for (const v of [-1.4, 1.4]) if (bitCount() < 5) W.items.push(item('bit', cx(b) - 5, b.y, { vx: v, vy: -3 })); } }
+    if (b.y + b.h < floor) { b.y = Math.min(floor - b.h, b.y + 3.2); if (b.y + b.h >= floor) { Cam.shake(3, 10); FX.dust(cx(b), floor, 10); dropBits(cx(b), b.y, 2); } }
     if (overlap(P, b) && P.candy > 0) hitBoss(10);
     return;
   }
   b.y += (hy + Math.sin(b.t * .05) * 8 - b.y) * .06;
   const tx = clamp(cx(P) + Math.sin(b.t * .013) * 60, T * 3, W.map.pw - T * 3);
   b.x += clamp((tx - cx(b)) * .02, -1.2, 1.2);
-  if (m === 40 || (b.phase === 2 && m === 100)) {
-    const xs = b.phase === 1 ? [cx(P)] : [cx(P) - 34, cx(P) + 34];
-    for (const x0 of xs) { const x = clamp(x0, T * 1.5, W.map.pw - T * 1.5); W.eshots.push({ k: 'bolt', stay: true, x: x - 6, y: 0, w: 12, h: floor, vx: 0, vy: 0, life: 22, dmg: 16, wait: 44, base: floor, onFire: s => { sfx.spark(); sfx.boom(); Cam.shake(2.5, 8); FX.burst(cx(s), floor, '#fff6a0', 10, 2.4); if (bitCount() < 5) W.items.push(item('bit', cx(s) - 5, floor - 14, { vx: rnd(-1, 1), vy: -3 })); } }); }
-    b.tele = 44;
-  }
-  if (b.tele > 0) b.tele--;
-  if (m === 90) for (let i = 0; i < (b.phase === 1 ? 5 : 8); i++) W.eshots.push({ k: 'drop', x: b.x + 4 + rnd(0, b.w - 8), y: b.y + b.h - 4, w: 5, h: 7, vx: rnd(-.5, .5) + (cx(P) - cx(b)) * .004, vy: rnd(.5, 1.5), g: .16, life: 140, dmg: 8, wait: i * 5 });
-  if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(14, cx(b)); }
+  bossBrain(b, THUNDER_ACTS, [36, 22]);
+  bossTouch(b, 14);
 }
-// 유령 마법사: 사라졌다(맞지 않음) 다른 곳에 나타나 ① 빛 구슬 세 발 ② 화나면 구슬 고리까지
+// 유령 마법사: 사라졌다(맞지 않음) 다른 곳에 나타나 ① 빛 구슬 세 발 ② 휘익 내려와 휩쓸고 지나가기(뛰어넘기 — 이때 맞는다)
+// ③ 바닥에서 유령 손이 솟는다(보라 자국이 먼저) ④ 화나면 구슬 고리
+function ghostWarp(b) {
+  const floor = W.map.ph - 3 * T;
+  const spots = [[T * 4, floor - b.h - 8], [W.map.pw - T * 4 - b.w, floor - b.h - 8], [T * 5, 10 * T - b.h - 6], [W.map.pw - T * 5 - b.w, 10 * T - b.h - 6], [W.map.pw / 2 - b.w / 2, floor - b.h - 40]];
+  let sp, n = 0; do sp = spots[Math.floor(rnd(0, spots.length))]; while ((Math.abs(sp[0] + b.w / 2 - cx(P)) < 50 || Math.abs(sp[0] - b.x) < 8) && ++n < 30);
+  b.x = sp[0]; b.y0 = sp[1]; b.y = sp[1];
+  if (bitCount() < 4) W.items.push(item('bit', clamp(cx(P) + rnd(-60, 60), T * 2, W.map.pw - T * 2), floor - 40, { vx: 0, vy: 0 }));
+}
+const GHOST_ACTS = [
+  { id: 'orbs', w: 3, run(b, t) {
+    if (t === 1) b.tele = 26;
+    if (t === 26) { const a0 = Math.atan2(cy(P) - cy(b), cx(P) - cx(b)); for (const d of [-.28, 0, .28]) W.eshots.push({ k: 'orb', x: cx(b) - 5 + b.face * 10, y: b.y + 12, w: 10, h: 10, vx: Math.cos(a0 + d) * 1.9, vy: Math.sin(a0 + d) * 1.9, life: 200, dmg: 12 }); sfx.void(); }
+    return t >= 56;
+  } },
+  { id: 'swoop', w: 2, run(b, t) {
+    const D = 64, floor = W.map.ph - 3 * T;
+    if (t === 1) { b.tele = 28; b.warn = 28; b.lockFace = true; }
+    if (t === 28) { b.swoop = { x0: b.x, y0: b.y0, x1: clamp(2 * (cx(P) - b.w / 2) - b.x, T * 2, W.map.pw - T * 2 - b.w), yl: floor - b.h - 2 }; sfx.dash(); }
+    if (b.swoop) {
+      const S = b.swoop, s = Math.min(1, (t - 28) / D);
+      b.x = S.x0 + (S.x1 - S.x0) * s; b.y = S.y0 + (S.yl - S.y0) * Math.sin(s * Math.PI);
+      if (t % 2 === 0) FX.add({ x: cx(b), y: cy(b), vx: 0, vy: 0, life: 16, max: 16, r: 6, c: 'rgba(200,168,255,.5)', k: 'puff' });
+      if (s >= 1) { b.swoop = null; return true; }
+    }
+    return false;
+  } },
+  { id: 'hands', w: 2, run(b, t) {
+    const floor = W.map.ph - 3 * T, n = b.phase === 1 ? 3 : 4;
+    if (t === 1) { b.tele = 24; sfx.void(); }
+    if (t === 24) for (let i = 0; i < n; i++) {
+      const x = clamp(cx(P) + (i - (n - 1) / 2) * 40 + rnd(-6, 6), T * 1.5, W.map.pw - T * 1.5);
+      W.eshots.push({ k: 'hand', stay: true, x: x - 6, y: floor - 30, w: 12, h: 30, vx: 0, vy: 0, life: 30, life0: 30, dmg: 14, wait: 40 + i * 8, base: floor,
+        onFire: s => { sfx.void(); FX.burst(cx(s), s.base, '#c8a8ff', 8, 1.8); if (Math.random() < .5 && bitCount() < 5) W.items.push(item('bit', cx(s) - 5, s.base - 20, { vx: rnd(-1, 1), vy: -3 })); } });
+    }
+    return t >= 24 + 40 + n * 8 + 30;
+  } },
+  { id: 'ring', w: 2, p2: true, run(b, t) {
+    if (t === 1) { b.tele = 24; b.warn = 24; }
+    if (t === 24) { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; W.eshots.push({ k: 'orb', ring: true, x: cx(b) - 5, y: cy(b) - 5, w: 10, h: 10, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.3, life: 220, dmg: 10 }); } sfx.void(); }
+    return t >= 50;
+  } }
+];
 function updateGhostBoss(b) {
   if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('유령 마법사가 화났어요! 구슬 고리 조심'); }
   const floor = W.map.ph - 3 * T;
-  if (b.fade === undefined) { b.fade = 0; b.y0 = floor - b.h - 8; b.y = b.y0; b.on = false; }
-  const cyc = b.phase === 1 ? 200 : 150, m = b.t % cyc;
-  if (m < 20) b.fade = 1 - m / 20;
-  else if (m >= cyc - 20) b.fade = (m - (cyc - 20)) / 20;
-  else b.fade = 0;
-  if (m === cyc - 1) {
-    const spots = [[T * 4, floor - b.h - 8], [W.map.pw - T * 4 - b.w, floor - b.h - 8], [T * 5, 10 * T - b.h - 6], [W.map.pw - T * 5 - b.w, 10 * T - b.h - 6], [W.map.pw / 2 - b.w / 2, floor - b.h - 40]];
-    let sp; do sp = spots[Math.floor(rnd(0, spots.length))]; while (Math.abs(sp[0] + b.w / 2 - cx(P)) < 50 || Math.abs(sp[0] - b.x) < 8);
-    b.x = sp[0]; b.y0 = sp[1]; b.y = sp[1];
-    if (bitCount() < 4) W.items.push(item('bit', clamp(cx(P) + rnd(-60, 60), T * 2, W.map.pw - T * 2), floor - 40, { vx: 0, vy: 0 }));
-  }
+  if (b.fade === undefined) { b.fade = 0; b.y0 = floor - b.h - 8; b.y = b.y0; b.on = false; b.idle = b.idleMax = 30; }
+  // 기술 사이 쉬는 틈 = 사라졌다 다른 곳에 나타나기 (가운데에서 자리를 옮긴다)
+  if (!b.act && b.idle > 0) {
+    const h = b.idleMax / 2, k = b.idle;
+    b.fade = k > h ? 1 - (k - h) / h : k / h;
+    if (k === Math.ceil(h)) ghostWarp(b);
+  } else b.fade = 0;
   b.under = b.fade > .45 ? 1 : 0;
-  b.y = b.y0 + Math.sin(b.t * .06) * 4;
-  if (m === 50) b.tele = 26;
-  if (b.tele > 0 && --b.tele === 0) {
-    const a0 = Math.atan2(cy(P) - cy(b), cx(P) - cx(b));
-    for (const d of [-.28, 0, .28]) W.eshots.push({ k: 'orb', x: cx(b) - 5 + b.face * 10, y: b.y + 12, w: 10, h: 10, vx: Math.cos(a0 + d) * 1.9, vy: Math.sin(a0 + d) * 1.9, life: 200, dmg: 12 });
-    sfx.void();
-  }
-  if (b.phase === 2 && m === 100) { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; W.eshots.push({ k: 'orb', ring: true, x: cx(b) - 5, y: cy(b) - 5, w: 10, h: 10, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.3, life: 220, dmg: 10 }); } sfx.void(); }
-  if (!b.under && overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(14, cx(b)); }
+  if (!b.swoop) b.y = b.y0 + Math.sin(b.t * .06) * 4;
+  bossBrain(b, GHOST_ACTS, [40, 30]);
+  if (!b.under) bossTouch(b, b.swoop ? 16 : 14);
 }
-// 어둠 기사 (마지막 보스): ① 검기 날리기 ② 자세를 낮췄다가 돌진 베기 ③ 화나면 높이 뛰어 내려찍기 + 별 비
+// 어둠 기사 (마지막 보스): ① 검기 날리기 ② 자세를 낮췄다가 돌진 베기 ③ 다가와 세 번 베기(마지막은 크게)
+// ④ 화나면 막기 자세(파란 빛: 때리면 막고 되받아친다 → 빛이 꺼질 때를 노려요) ⑤ 높이 뛰어 내려찍기 ⑥ 별 비
+const KNIGHT_ACTS = [
+  { id: 'swave', w: 3, run(b, t) {
+    if (t === 1) b.tele = 26;
+    if (t === 26) {
+      W.eshots.push({ k: 'swave', x: cx(b) + b.face * 16 - 6, y: b.y + b.h - 22, w: 12, h: 22, vx: b.face * 3, vy: 0, life: 140, dmg: 14, dir: b.face });
+      if (b.phase === 2) W.eshots.push({ k: 'swave', x: cx(b) + b.face * 16 - 6, y: b.y + b.h - 62, w: 12, h: 22, vx: b.face * 2.4, vy: 0, life: 160, dmg: 14, dir: b.face });
+      sfx.slash(); sfx.cutter();
+    }
+    return t >= 50;
+  } },
+  { id: 'dash', w: 2, ok: b => b.on, run(b, t) {
+    if (t === 1) { b.prep = 30; b.lockFace = true; sfx.guard(); }
+    if (b.prep > 0) { if (--b.prep === 0) { b.dashT = 34; b.dashDir = b.face; b.keepVx = true; sfx.slash(); } return false; }
+    if (b.dashT > 0) {
+      b.dashT--; b.vx = b.dashDir * 5;
+      if (b.t % 2 === 0) FX.add({ x: cx(b) - b.dashDir * 14, y: b.y + rnd(8, b.h - 6), vx: -b.dashDir, life: 12, max: 12, r: 3, c: '#8a7aff', k: 'puff' });
+      if (b.wall || b.dashT === 0) {
+        b.dashT = 0; b.vx = 0; b.keepVx = false;
+        if (b.wall) { b.dizzy = 50; Cam.shake(3.5, 12); sfx.stone(); dropBits(cx(b) - b.dashDir * 16, b.y + 6, 2); }
+      }
+      return false;
+    }
+    if (b.dizzy > 0) { b.dizzy--; return b.dizzy === 0; }
+    return true;
+  } },
+  { id: 'combo', w: 2, ok: b => b.on, run(b, t) {
+    if (t === 1) { b.cstep = 0; b.cT = 0; }
+    if (b.cstep === 0) {   // 성큼성큼 다가온다
+      b.keepVx = true; b.vx = b.face * 1.8;
+      if (t % 10 === 0) FX.dust(cx(b), b.y + b.h, 1, -b.face * .5);
+      if (Math.abs(cx(P) - cx(b)) < 46 || t > 70 || b.wall) { b.keepVx = false; b.vx = 0; b.cstep = 1; b.cT = 0; }
+      return false;
+    }
+    b.cT++;
+    if (b.cT === 1) { b.face = Math.sign(cx(P) - cx(b)) || b.face; b.lockFace = true; b.tele = b.cstep === 3 ? 18 : 12; }
+    const hitAt = b.cstep === 3 ? 18 : 12;
+    if (b.cT === hitAt) {
+      const d = b.face, big = b.cstep === 3, w = big ? 42 : 32;
+      W.eshots.push({ k: 'bslash', stay: true, x: cx(b) + d * 16 - w / 2, y: b.y, w, h: 42, vx: 0, vy: 0, life: 8, life0: 8, dmg: big ? 16 : 12, dir: d, big });
+      b.vx = d * 2.2; sfx.slash();
+      if (big) { sfx.cutter(); Cam.shake(2.5, 8); W.eshots.push({ k: 'swave', x: cx(b) + d * 16 - 6, y: b.y + b.h - 22, w: 12, h: 22, vx: d * 3.2, vy: 0, life: 120, dmg: 14, dir: d }); }
+    }
+    if (b.cT >= (b.cstep === 3 ? 44 : 22)) { if (b.cstep === 3) return true; b.cstep++; b.cT = 0; }
+    return false;
+  } },
+  { id: 'guard', w: 1.5, p2: true, ok: b => b.on, run(b, t) {
+    if (t === 1) { b.guardT = 90; sfx.guard(); if (!W.guardTold) { W.guardTold = true; toast('막기 자세! 파란 빛이 꺼진 뒤에 공격해요'); } }
+    if (b.counter > 0) {
+      if (--b.counter === 0) {
+        const d = b.face = Math.sign(cx(P) - cx(b)) || b.face;
+        W.eshots.push({ k: 'bslash', stay: true, x: cx(b) + d * 16 - 22, y: b.y - 4, w: 44, h: 48, vx: 0, vy: 0, life: 9, life0: 9, dmg: 16, dir: d, big: true });
+        W.eshots.push({ k: 'swave', x: cx(b) + d * 16 - 6, y: b.y + b.h - 22, w: 12, h: 22, vx: d * 3.4, vy: 0, life: 120, dmg: 14, dir: d });
+        b.vx = d * 2.6; sfx.slash(); sfx.cutter(); Cam.shake(3, 10); b.after = 30;
+      }
+      return false;
+    }
+    if (b.guardT > 0) { b.guardT--; return false; }
+    if (b.after > 0) { b.after--; return false; }
+    return true;
+  } },
+  { id: 'plunge', w: 2, p2: true, ok: b => b.on, run(b, t) {
+    if (t === 1) b.tele = 14;
+    if (t === 14) bossLeap(b, -7, 46, 2.6);
+    return t > 18 && b.on;
+  } },
+  { id: 'stars', w: 2, p2: true, run(b, t) {
+    if (t === 1) { b.tele = 20; b.warn = 20; }
+    if (t === 20) for (let i = 0; i < 4; i++) { const x = clamp(cx(P) + (i - 1.5) * 40 + rnd(-8, 8), T * 1.5, W.map.pw - T * 1.5); W.eshots.push({ k: 'icicle', star: true, x: x - 5, y: Math.max(0, Cam.y) - 18, w: 10, h: 12, vx: 0, vy: 0, g: .3, life: 240, dmg: 12, wait: 46 + i * 12 }); }
+    return t >= 70;
+  } }
+];
 function updateKnightBoss(b) {
-  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('어둠 기사가 진심이에요! 별 비 조심'); }
-  if (b.dashT > 0) {
-    b.dashT--; b.vx = b.dashDir * 5; if (b.t % 2 === 0) FX.add({ x: cx(b) - b.dashDir * 14, y: b.y + rnd(8, b.h - 6), vx: -b.dashDir, life: 12, max: 12, r: 3, c: '#8a7aff', k: 'puff' });
-    moveX(W.map, b);
-    if (b.wall || b.dashT === 0) { b.dashT = 0; b.vx = 0; if (b.wall) { Cam.shake(3.5, 12); sfx.stone(); for (const v of [-1.3, 1.3]) if (bitCount() < 5) W.items.push(item('bit', cx(b) - 5 - b.dashDir * 16, b.y + 6, { vx: v - b.dashDir, vy: -3 })); } }
-    if (overlap(P, b)) hurtPlayer(20, cx(b));
-    return;
-  }
-  if (b.prep > 0) { b.prep--; if (b.prep === 0) { b.dashT = 34; b.dashDir = b.face; sfx.slash(); } if (overlap(P, b)) hurtPlayer(16, cx(b)); return; }
-  b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b);
-  if (b.on && !wasOn) { Cam.shake(4, 12); sfx.stone(); b.vx = 0; if (b.phase === 2) for (const s of [-1, 1]) W.eshots.push({ k: 'wave', x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.6, vy: 0, life: 70, dmg: 12 }); }
-  if (b.on) b.vx *= .85;
-  const cyc = b.phase === 1 ? 210 : 170, m = b.t % cyc;
-  if (m === 30) b.tele = 26;
-  if (b.tele > 0 && --b.tele === 0) {
-    W.eshots.push({ k: 'swave', x: cx(b) + b.face * 16 - 6, y: b.y + b.h - 22, w: 12, h: 22, vx: b.face * 3, vy: 0, life: 140, dmg: 14, dir: b.face });
-    if (b.phase === 2) W.eshots.push({ k: 'swave', x: cx(b) + b.face * 16 - 6, y: b.y + b.h - 62, w: 12, h: 22, vx: b.face * 2.4, vy: 0, life: 160, dmg: 14, dir: b.face });
-    sfx.slash(); sfx.cutter();
-  }
-  if (m === 100 && b.on) { b.prep = 30; sfx.guard(); }
-  if (b.phase === 2 && m === 150 && b.on) { b.vy = -7; b.vx = clamp((cx(P) - cx(b)) / 46, -2.6, 2.6); b.on = false; }
-  if (b.phase === 2 && m === 60) {
-    for (let i = 0; i < 4; i++) { const x = clamp(cx(P) + (i - 1.5) * 40 + rnd(-8, 8), T * 1.5, W.map.pw - T * 1.5); W.eshots.push({ k: 'icicle', star: true, x: x - 5, y: Math.max(0, Cam.y) - 18, w: 10, h: 12, vx: 0, vy: 0, g: .3, life: 240, dmg: 12, wait: 46 + i * 12 }); }
-  }
-  if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(16, cx(b)); }
+  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('어둠 기사가 진심이에요! 막기 자세와 별 비 조심'); }
+  b.landed = bossBody(b, {});
+  bossBrain(b, KNIGHT_ACTS, [40, 24]);
+  bossTouch(b, b.dashT > 0 ? 20 : 16);
 }
 const bitCount = () => W.items.reduce((n, i) => n + (i.kind === 'bit'), 0);
 function icicles(n) {
@@ -1224,35 +1569,19 @@ function updateBoss() {
     return;
   }
   if (b.intro > 0) { b.intro--; return; }
-  b.t++; if (b.flash > 0) b.flash--;
-  b.face = Math.sign(cx(P) - cx(b)) || -1;
-  if (b.k === 'snow') return updateSnowBoss(b);
-  if (b.k === 'cactus') return updateCactusBoss(b);
-  if (b.k === 'magma') return updateMagmaBoss(b);
-  if (b.k === 'shroom') return updateShroomBoss(b);
-  if (b.k === 'thunder') return updateThunderBoss(b);
-  if (b.k === 'ghost') return updateGhostBoss(b);
-  if (b.k === 'knight') return updateKnightBoss(b);
-  if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('포대 허수아비가 화났어요! 연속 포격'); }
-  b.vy = Math.min(7, b.vy + .35); const wasOn = b.on; moveX(W.map, b); moveY(W.map, b);
-  if (b.on && !wasOn) { Cam.shake(4, 14); sfx.stone(); for (const s of [-1, 1]) W.eshots.push({ k: 'wave', x: cx(b) - 6, y: b.y + b.h - 10, w: 12, h: 10, vx: s * 2.6, vy: 0, life: 70, dmg: 12 }); b.vx = 0; }
-  const cyc = b.phase === 1 ? 150 : 110;
-  const m = b.t % cyc;
-  if (m === 40) b.tele = 30;
-  if (b.tele > 0 && --b.tele === 0) {
-    const shots = b.phase === 1 ? 1 : 3;
-    for (let i = 0; i < shots; i++) {
-      const dx = cx(P) - cx(b) + rnd(-20, 20) + (i - 1) * 40, tt = 50;
-      W.eshots.push({ k: 'ball', x: cx(b) - 6 + b.face * 14, y: b.y + 18, w: 12, h: 12, vx: dx / tt, vy: -5.5 - i * .3, g: .22, life: 200, dmg: 15 });
-    }
-    sfx.cannon(); Cam.shake(2, 8); b.vx = -b.face * 1.2;
-  }
-  if (b.t % (b.phase === 1 ? 340 : 260) === 300 % (b.phase === 1 ? 340 : 260) && b.on) { b.vy = -7; b.vx = b.face * 1.6; }
-  if (overlap(P, b)) { if (P.candy > 0) hitBoss(10); else hurtPlayer(16, cx(b)); }
+  b.t++; if (b.flash > 0) b.flash--; if (b.tele > 0) b.tele--; if (b.warn > 0) b.warn--;
+  if (!b.lockFace) b.face = Math.sign(cx(P) - cx(b)) || -1;
+  const U = { snow: updateSnowBoss, cactus: updateCactusBoss, magma: updateMagmaBoss, shroom: updateShroomBoss, thunder: updateThunderBoss, ghost: updateGhostBoss, knight: updateKnightBoss };
+  (U[b.k] || updateDummyBoss)(b);
 }
 function hitBoss(dmg) {
   const b = W.boss; if (!b || b.dead || b.intro > 0 || b.flash > 0 || b.under > 0) return false;
-  b.hp -= dmg; b.flash = 10; sfx.hit(); Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(b), b.y - 6, String(dmg), '#ffe066');
+  if (b.guardT > 0) {   // 어둠 기사 막기 자세: 막고 곧 되받아친다
+    b.guardT = 0; b.counter = 12; b.flash = 6; sfx.guard(); Loop.hitstop = Math.max(Loop.hitstop, 3);
+    FX.stars(cx(b) - b.face * 4, cy(b), 6, '#9fd0ff'); FX.text(cx(b), b.y - 6, '막기!', '#9fd0ff'); return true;
+  }
+  b.hp -= dmg; b.flash = 10; sfx.hit();
+  if (b.on && !b.keepVx && b.k !== 'thunder' && b.k !== 'ghost' && dmg >= 10) { const v = b.vx; b.vx = (Math.sign(cx(b) - cx(P)) || 1) * Math.min(4, dmg * .15); moveX(W.map, b); b.vx = v; } Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(b), b.y - 6, String(dmg), '#ffe066');
   if (b.hp <= 0) { b.hp = 0; b.dead = true; Loop.slowT = 90; sfx.boom(); toast('격파!'); W.eshots = []; }
   return true;
 }
@@ -1262,7 +1591,7 @@ function updateEShots() {
     s.life--; s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g;
     if (s.k === 'icicle') {
       if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor((s.y + s.h) / T))) || s.y > W.map.ph) {
-        s.life = 0; FX.burst(cx(s), s.y + s.h, s.star ? '#ffe066' : '#bfeeff', 10, 2); if (s.star) sfx.spark(); else sfx.freeze(); Cam.shake(1.5, 5);
+        s.life = 0; FX.burst(cx(s), s.y + s.h, s.star ? '#ffe066' : s.rock ? '#8a7470' : '#bfeeff', 10, 2); if (s.rock) { FX.burst(cx(s), s.y + s.h, '#ff8a3a', 5, 1.6); sfx.stone(); } else if (s.star) sfx.spark(); else sfx.freeze(); Cam.shake(1.5, 5);
         if (Math.random() < .5 && bitCount() < 6) W.items.push(item('bit', cx(s) - 5, s.y, { vx: rnd(-1, 1), vy: -2.5 }));
       }
     } else if (s.k === 'spore') {
@@ -1284,7 +1613,7 @@ function updateEShots() {
       if (solidT(tile) || s.y > W.map.ph) {
         s.life = 0; FX.burst(cx(s), s.y + s.h, s.snow ? '#ffffff' : s.magma ? '#ff6a3a' : '#ffb347', 14, 2.6); sfx.boom(); Cam.shake(2.5, 8);
         // 착탄하면 흡입 가능한 별 파편이 튄다 → 빨아들여 유성탄으로 반격
-        for (const v of [-1.4, 1.4]) if ((!s.snow && !s.magma) || bitCount() < 6) W.items.push(item('bit', cx(s) - 5, s.y - 10, { vx: v, vy: -3 }));
+        for (const v of [-1.4, 1.4]) if ((!s.snow && !s.magma && !s.few) || bitCount() < 6) W.items.push(item('bit', cx(s) - 5, s.y - 10, { vx: v, vy: -3 }));
       }
     } else if (s.k === 'needle') { s.ang = Math.atan2(s.vy, s.vx); if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T))) || s.y > W.map.ph) { s.life = 0; FX.burst(cx(s), cy(s), '#cfe8a0', 4, 1.2); } }
     else if (s.k === 'flame' || s.k === 'wave') { if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T)))) s.life = 0; }
@@ -1328,6 +1657,14 @@ function updateShots() {
       if (s.k === 'boomerang' && s.t > 22) { const dx = cx(P) - cx(s), dy = cy(P) - cy(s), d = Math.hypot(dx, dy) || 1; s.vx += dx / d * .5; s.vy += dy / d * .5; s.vx *= .94; s.vy *= .94; if (d < 12) { s.life = 0; } }
       s.vy += s.g; s.x += s.vx; s.y += s.vy;
     }
+    if (s.k === 'flame') {
+      s.vy -= .045; s.vx *= .97;
+      if (s.t % 3 === 0) FX.add({ x: cx(s) + rnd(-2, 2), y: cy(s), vx: rnd(-.2, .2), vy: -rnd(.3, .9), g: -.01, life: 12, max: 12, r: rnd(.8, 1.5), c: '#ffd04a' });
+      if (s.life === 1) FX.add({ x: cx(s), y: cy(s), vx: rnd(-.2, .2), vy: -.6, life: 26, max: 26, r: 3.5, c: 'rgba(90,80,80,.5)', k: 'puff' });
+    } else if (s.k === 'frost') {
+      s.vx *= .975; s.vy += .012;
+      if (s.t % 4 === 0) FX.add({ x: cx(s), y: cy(s), vx: s.vx * .2, vy: rnd(-.2, .1), life: 20, max: 20, r: rnd(2.5, 4), c: 'rgba(220,245,255,.55)', k: 'puff' });
+    }
     // 타일 상호작용
     let hitWall = false;
     tilesIn(s, (x, y) => { const v = W.map.get(x, y); if (s.breaks.includes(v)) { breakTile(x, y); if (!s.pierce) hitWall = true; } else if (solidT(v)) hitWall = true; });
@@ -1341,7 +1678,11 @@ function updateShots() {
       if (s.k === 'frost') { freezeEnemy(e); continue; }
       if (s.fx !== undefined && fistOnHit(s, e)) continue;
       if (s.k === 'punch' || s.k === 'uppercut' || s.k === 'dpspin' || s.k === 'rushfist') { Loop.hitstop = Math.max(Loop.hitstop, s.combo === 3 || s.k !== 'punch' ? 5 : 3); FX.stars(cx(e), cy(e), 3, s.col || '#fff'); }
-      damageEnemy(e, s.dmg, Math.sign(s.vx || P.face));
+      const hd = Math.sign(s.vx || P.face) || 1;
+      damageEnemy(e, s.dmg, hd);
+      impact(clamp(cx(s), e.x, e.x + e.w), clamp(cy(s), e.y, e.y + e.h), hd, s.dmg, s.el || (s.k === 'flame' || s.k === 'burn' ? 'fire' : P.ability));
+      if (!e.dead && (s.k === 'flame' || s.k === 'burn' || s.fx === 'burn')) e.burn = 100;
+      if (s.follow && s.dmg >= 8 && P.on && P.state !== 'rush' && P.state !== 'burn') P.vx -= hd * .5;   // 때린 반동
       if (s.cook && e.dead && !e.cooked) { e.cooked = true; W.items.push(item('food', cx(e) - 5, e.y - 4, { vx: rnd(-1, 1), vy: -3 })); }
       if (s.k === 'star' && (s.lv || 1) >= 3) { FX.burst(cx(e), cy(e), STAR_LV[s.lv].col, 8 + s.lv * 2, 2.5); Cam.shake(1.5 + s.lv * .4, 6); }
       if (!s.pierce) { s.life = 0; break; }
@@ -1349,7 +1690,7 @@ function updateShots() {
     // 적 탄환 상쇄 (공기탄·유성탄·냉기·빔)
     if (s.k === 'cannon' && s.el === 'bomb' && s.life <= 0) explode(s);
     if (['puff', 'star', 'frost', 'wavebeam', 'slash', 'cannon'].includes(s.k)) for (const es of W.eshots) if (es.k === 'flame' && overlap(s, es)) { es.life = 0; FX.burst(cx(es), cy(es), s.k === 'frost' ? '#bfeeff' : '#ffb347', 6); }
-    if (W.boss && s.dmg > 0 && s.life > 0 && !s.hits.has('boss') && overlap(s, W.boss)) { if (hitBoss(s.dmg)) { s.hits.add('boss'); if (!s.pierce) s.life = 0; } }
+    if (W.boss && s.dmg > 0 && s.life > 0 && !s.hits.has('boss') && overlap(s, W.boss)) { const B = W.boss; if (hitBoss(s.dmg)) { s.hits.add('boss'); impact(clamp(cx(s), B.x, B.x + B.w), clamp(cy(s), B.y, B.y + B.h), Math.sign(s.vx || P.face) || 1, s.dmg, s.el || (s.k === 'flame' || s.k === 'burn' ? 'fire' : P.ability)); if (!s.pierce) s.life = 0; } }
     if (s.x < -50 || s.x > W.map.pw + 50) s.life = 0;
   }
   for (const s of W.shots) if (s.k === 'star' && s.life <= 0 && !s.banged) { s.banged = true; FX.add({ k: 'bang', x: cx(s), y: cy(s), r: s.w, life: 22, max: 22 }); if (s.x > -40 && s.x < W.map.pw + 40) sfx.boom(); }
@@ -1383,7 +1724,7 @@ function updateIceCube(s) {
    12. 플레이어 — 썬글라스맨
    ========================================================= */
 const PH = { grav: .34, maxFall: 5.8, walk: 1.7, run: 3.0, acc: .28, airAcc: .2, fric: .66, airFric: .93,
-  jump: -6.3, jumpFull: -5.2, cut: -2.4, coyote: 6, buffer: 7, hGrav: .12, hFall: 1.05, hFlap: -2.7, hRun: 1.25, fullRun: 1.25 };
+  jump: -6.3, jump2: -5.9, jumpFull: -5.2, cut: -2.4, coyote: 6, buffer: 7, hGrav: .12, hFall: 1.05, hFlap: -2.7, hRun: 1.25, fullRun: 1.25 };
 function makePlayer(x, y, old) {
   return { x, y, w: 12, h: 14, vx: 0, vy: 0, face: 1, on: false, state: 'normal', t: 0,
     hp: old ? old.hp : 100, maxHp: 100, ability: old ? old.ability : null, mouth: [], crouch: false,
@@ -1404,6 +1745,8 @@ function updatePlayer() {
   if (p.candy > 0) { p.candy--; if (p.t % 3 === 0) FX.add({ x: cx(p) + rnd(-6, 6), y: cy(p) + rnd(-6, 6), vy: -.5, life: 16, max: 16, k: 'star', r: 2, c: `hsl(${p.t * 12 % 360},90%,70%)` }); }
   p.buf = inp.pressed('a') ? PH.buffer : Math.max(0, p.buf - 1);
   p.coy = p.on ? PH.coyote : Math.max(0, p.coy - 1);
+  if (p.on) p.airJ = p.ability === 'wing' ? 2 : 1;
+  if (p.djT > 0) p.djT--;
   if (p.drop > 0) p.drop--;
   let grav = PH.grav, maxFall = PH.maxFall, ctrl = true;
 
@@ -1477,7 +1820,7 @@ function updatePlayer() {
       break;
     case 'cast': ctrl = false; if (p.on) p.vx *= .6; else { airDrift(dir); grav = .15; } if (--p.abT <= 0) p.state = 'normal'; break;
     case 'spin':
-      ctrl = false; if (p.ability === 'tornado') { if (dir) p.face = dir; grav = inp.held.a ? -.05 : .08; maxFall = 1.2; p.vx = p.face * 2.8; } else p.vx = p.face * 2.6; if (p.t % 4 === 0) FX.dust(cx(p), p.y + p.h, 1);
+      ctrl = false; if (p.ability === 'tornado') { if (dir) p.face = dir; grav = inp.held.a ? .05 : .14; maxFall = inp.held.a ? 1 : 2.4; p.vx = p.face * 2.8; } else p.vx = p.face * 2.6; if (p.t % 4 === 0) FX.dust(cx(p), p.y + p.h, 1);
       if (--p.spinT <= 0) { p.state = 'normal'; for (const s of W.shots) if (s.k === 'twister') s.life = 0; }
       break;
     case 'plunge': ctrl = false; p.vx = 0; grav = .6; maxFall = 8; break;
@@ -1515,7 +1858,11 @@ function updatePlayer() {
       if (p.on && map.get(Math.floor(cx(p) / T), Math.floor((p.y + p.h + 1) / T)) === 2 && inp.pressed('a')) { p.drop = 8; p.y += 1; p.on = false; }
       else { p.state = 'slide'; p.slideT = 22; sfx.slide(); shot({ k: 'slide', follow: { ox: 6, oy: 3 }, w: 14, h: 8, life: 22, dmg: 14, breaks: [4], pierce: true, wallStop: false }); }
     } else if (p.buf && p.coy) jump();
-    else if (inp.pressed('a') && !p.on && !full()) { p.state = 'hover'; p.vy = Math.min(p.vy, PH.hFlap); p.sqx = 1.25; p.sqy = .85; sfx.flap(); }
+    else if (inp.pressed('a') && !p.on && p.airJ > 0) {   // 2단 점프 (윙은 3단). 날아다니지는 않는다
+      p.airJ--; p.vy = full() ? PH.jumpFull : PH.jump2; p.buf = 0; p.djT = 20; p.sqx = .8; p.sqy = 1.25; sfx.flap();
+      for (const d of [-1, 1]) FX.add({ x: cx(p) + d * 3, y: p.y + p.h, vx: d * 1.4, vy: .4, life: 14, max: 14, r: 3, c: 'rgba(255,255,255,.85)', k: 'puff' });
+      if (p.ability === 'wing') for (let i = 0; i < 3; i++) FX.add({ x: cx(p) + rnd(-6, 6), y: p.y + p.h, vx: rnd(-1, 1), vy: rnd(.3, 1), life: 26, max: 26, r: 1.6, c: '#ffffff', k: 'star' });
+    }
     else if (inp.pressed('b')) {
       if (full()) spit();
       else startAttack();
@@ -1538,10 +1885,10 @@ function updatePlayer() {
       for (const s of W.shots) if (s.k === 'plunge' || s.k === 'dive') s.life = 0;
       shot({ k: 'wave', x: cx(p) - 10, y: p.y + p.h - 8, w: 20, h: 8, life: 6, dmg: 14, breaks: p.ability === 'sword' ? [4, 7] : [4], pierce: true, wallStop: false });
       if (p.state === 'dive' || !p.ability) p.hbT = 14;
-      p.state = 'normal'; Cam.shake(2.5, 8); FX.dust(cx(p), p.y + p.h, 8); sfx.land();
+      p.state = 'normal'; Cam.shake(2.5, 8); groundSlam(cx(p), p.y + p.h, 1); sfx.land();
     }
     if (p.state === 'stone' && fh > 24) { // 스톤 착지 충격파
-      Cam.shake(4, 12); sfx.stone(); FX.dust(cx(p), p.y + p.h, 10);
+      Cam.shake(4, 12); sfx.stone(); groundSlam(cx(p), p.y + p.h, 1.6);
       for (const s of [-1, 1]) shot({ k: 'wave', x: cx(p) - 6, y: p.y + p.h - 8, w: 12, h: 8, vx: s * 2.6, life: 20, dmg: 16, breaks: [4], pierce: true });
     } else if (fh > 44) { FX.dust(cx(p), p.y + p.h, 6); sfx.land(); Cam.shake(Math.min(3, fh / 40), 8); }
   }
@@ -1726,7 +2073,7 @@ function punch() {
   p.combo = p.comboT > 0 && p.state === 'punch' ? Math.min(3, p.combo + 1) : (p.comboT > 0 ? p.combo % 3 + 1 : 1);
   p.comboT = 26; p.state = 'punch'; p.abT = 0; p.pBuf = 0;
   const fin = p.combo === 3, reach = (E.reach || 0) + (fin ? 4 : 0);
-  if (fin) { p.vx = p.face * 2.2; }
+  if (fin) { p.vx = p.face * 2.2; } else if (p.on) p.vx += p.face * .7;
   shot({ k: 'punch', combo: p.combo, el: p.ability, col: E.col, fx: E.fx, follow: { ox: 10 + reach / 2, oy: p.combo === 2 ? 2 : -2 }, w: 12 + reach, h: 10, life: 6,
     dmg: [8, 9, 15][p.combo - 1] + E.add, breaks: E.breaks, pierce: true, wallStop: false });
   sfx.punch(p.combo); p.sqx = 1.1; p.sqy = .95;
@@ -1813,7 +2160,7 @@ function abilityHold() {
     return false;
   }
   if (a === 'hammer') {   // 들어올리기(0~6) → 내려찍기(7) → 충격파
-    if (p.abT === 7) { Cam.shake(2.5, 8); sfx.stone(); shot({ k: 'slash', combo: 3, follow: { ox: 13, oy: -2 }, w: 26, h: 22, life: 8, dmg: 26, breaks: [4, 6, 7], pierce: true, wallStop: false }); FX.dust(cx(p) + p.face * 14, p.y + p.h, 4); }
+    if (p.abT === 7) { Cam.shake(2.5, 8); sfx.stone(); if (p.on) { groundSlam(cx(p) + p.face * 14, p.y + p.h, 1); p.vx = -p.face * .8; } shot({ k: 'slash', combo: 3, follow: { ox: 13, oy: -2 }, w: 26, h: 22, life: 8, dmg: 26, breaks: [4, 6, 7], pierce: true, wallStop: false }); FX.dust(cx(p) + p.face * 14, p.y + p.h, 4); }
     if (p.on) p.vx *= .7; if (p.abT > 20) p.state = 'normal'; return false; }
   if (a === 'fighter') {   // 초고속 연타: 누르고 있는 동안 주먹이 쏟아지고, 떼면 마무리 한 방
     if (p.on) p.vx *= .7;
@@ -2258,7 +2605,7 @@ function heroFrame(p) {
       return p.abT < 6 ? 'punch1' : 'punch3';
     }
   }
-  if (!p.on) return vy < -1.5 ? 'jump1' : vy < 1.5 ? 'jump2' : 'jump3';
+  if (!p.on) return p.djT > 0 ? 'jump2' : vy < -1.5 ? 'jump1' : vy < 1.5 ? 'jump2' : 'jump3';
   if (p.landT > 4 || p.crouch) return 'land';
   if (walking) return run ? 'run' + Math.floor(p.anim * .55) % 4 : 'walk' + Math.floor(p.anim * .7) % 4;
   if (isFull) return 'full';
@@ -2802,7 +3149,7 @@ function drawKarbai(p, scale = 1) {
   
   if (p.state === 'swallow') { const k = Math.sin(p.swT * .6) * .12; sx *= 1 + k; sy *= 1 - k; }
   const fx = Math.round(p.x + p.w / 2), fy = Math.round(p.y + p.h);
-  const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : 0;
+  const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : Math.round(flipRot(p) / q8) * q8;
   scanRuns(kc.getImageData(0, 0, 72, 64).data, 72, 64, DYN);
   const hot = p.candy > 0 || p.state === 'swallow' || p.state === 'burn' || p.state === 'dp';
   RR.batch.style(hot ? S_HEROGLOW : S_HERO);
@@ -2817,7 +3164,7 @@ function drawEnemy(e) {
   const x = Math.round(cx(e)), y = Math.round(e.y + e.h - s.height) - bob + (e.k === 'moth' || e.k === 'wingBird' ? 2 : 0);
   const glow = e.k === 'sparkBall' || e.k === 'fireBug' || e.k === 'beamEye';
   RR.batch.style(e.flash > 0 && e.flash % 2 ? S_FLASH : glow ? S_GLOW : S_ACT);
-  blit(runsOf(s), x, y, { flip: e.face < 0, ax: s.width / 2 });
+  blit(runsOf(s), x, y, { flip: e.face < 0, ax: s.width / 2, rot: e.rot || 0, py: s.height / 2 });
   if (e.k === 'sparkBall') lite(x, y + 5, 0xffe14d, 30, .8 + Math.sin(e.t * .3) * .2, 'point', .5);
   else if (e.k === 'fireBug') lite(x, y + 1, 0xff8a3a, 26, .8, 'point', .5);
   else if (e.k === 'beamEye') lite(x, y + 2, 0xc9a0ff, 24, .6, 'glow', .4);
@@ -2841,16 +3188,32 @@ function drawItem(it) {
     if (it.t % 30 < 6) { FG(1.6); RR.fx.star(x + 1.5, y + 1.5, 3, 0xffffff, 1); RR.fx.star(x + 11.5, y + 9.5, 3, 0xffffff, 1); }
   } else if (it.kind === 'block') { b.style(S_BEVEL); b.rect(x - 2, y - 2, 16, 16, 0xe0a820); b.style(S_GLOW); b.rect(x + 3, y + 5, 6, 2, 0xfff7c2); b.rect(x + 5, y + 3, 2, 6, 0xfff7c2); }
 }
+// 보스 자세: 회전(돌진·구르기) · 납작(미끄럼) · 떨림(준비)
+function bossPose(c, b) {
+  const sx = b.sx || 1, sy = b.sy || 1, a = b.spinA || 0, jx = b.shk ? rnd(-1.2, 1.2) : 0;
+  if (sx === 1 && sy === 1 && !a && !jx) return;
+  const px = cx(b), py = a ? cy(b) : b.y + b.h;
+  c.translate(px + jx, py); if (a) c.rotate(a); c.scale(sx, sy); c.translate(-px, -py);
+}
+// 보스 머리 위 신호: 빨간 느낌표(곧 큰 기술) · 빙글빙글 별(어질어질 = 때릴 기회) · 파란 막(막기 자세)
+function drawBossMarks(b) {
+  if (b.dead || b.intro > 0) return;
+  const F = RR.fx, X = cx(b), top = b.y - 13;
+  if (b.warn > 0 && b.warn % 10 < 7) { FA(); F.circle(X, top, 7.5, 0xffffff, 1); F.circle(X, top, 6, 0xff3a4a, 1); F.rect(X - 1, top - 4, 2, 5, 0xffffff, 1); F.rect(X - 1, top + 2.2, 2, 2, 0xffffff, 1); lite(X, top, 0xff5a5a, 30, .8, 'point', .2); }
+  if (b.dizzy > 0) { FG(1.5); for (let i = 0; i < 3; i++) { const a = Loop.frame * .15 + i * 2.09; star5(X + Math.cos(a) * 13, b.y - 4 + Math.sin(a) * 3.5, 3.2, 0xffe066, 1, Loop.frame * .2); } FA(); }
+  if (b.guardT > 0) { FG(1.4); F.ring(X, cy(b), b.h * .62 + Math.sin(Loop.frame * .3) * 1.5, 1.6, 0x8ac8ff, b.guardT < 20 && b.guardT % 6 < 3 ? .3 : .85); lite(X, cy(b), 0x8ac8ff, 46, .9, 'point', .3); FA(); }
+}
 function drawBoss(b) {
   if (b.dead && b.deadT > 100) return;
   const g0 = g, ox = Math.round(b.x) - 15, oy = Math.round(b.y) - 18;
   bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, 64, 72); bctx.translate(-ox, -oy);
-  const fl = b.flash; b.flash = 0; g = bctx; drawBossVec(b); g = g0; b.flash = fl;
+  const fl = b.flash; b.flash = 0; g = bctx; bossPose(bctx, b); drawBossVec(b); g = g0; b.flash = fl;
   scanRuns(bctx.getImageData(0, 0, 64, 72).data, 64, 72, DYN);
   RR.batch.style(b.flash % 2 ? S_FLASH : S_ACT);
   blit(DYN, ox, oy);
   if (b.tele > 0) lite(cx(b) + b.face * 12, b.y + 24, b.tele % 6 < 3 ? 0xff5a3c : 0xffcc33, 56, 1.4, 'point');
   if (b.dead && b.deadT % 8 < 4) lite(cx(b), cy(b), 0xffb347, 90, 2, 'point');
+  drawBossMarks(b);
 }
 function drawShot(s) {
   const F = RR.fx, B = RR.batch, X = cx(s), Y = cy(s), f = P.face;
@@ -2935,7 +3298,9 @@ function drawEShot(s) {
     if (Loop.frame % 4 === 0) FX.add({ x: X, y: Y, vx: rnd(-.3, .3), vy: -.4, life: 16, max: 16, r: 2, c: 'rgba(90,76,80,.7)', k: 'puff' });
   }
   else if (s.k === 'spore') { const r = 4.2 + Math.sin(s.life * .2) * .6; FA(); RR.fx.circle(X, Y, r + 1.5, 0xb05ae0, .35); RR.fx.circle(X, Y, r, 0xe8a8ff, .9); RR.fx.circle(X - 1.2, Y - 1.2, 1.4, 0xffffff, .9); lite(X, Y, 0xd08aff, 20, .5, 'point', .2); }
+  else if (s.k === 'drop' && s.flake) { FA(); RR.fx.circle(X, Y, 2.8, 0xbfe4ff, .5); RR.fx.circle(X, Y, 1.8, 0xffffff, 1); for (let i = 0; i < 3; i++) { const a = i * 1.047 + s.life * .1; RR.fx.line(X - Math.cos(a) * 3.4, Y - Math.sin(a) * 3.4, X + Math.cos(a) * 3.4, Y + Math.sin(a) * 3.4, .8, 0xffffff, .9); } }
   else if (s.k === 'drop') { FA(); RR.fx.ellipse(X, Y + 1, 2.2, 3, 0x5aa8f0, 1); RR.fx.circle(X - .6, Y, .8, 0xe8f6ff, 1); }
+  else if (s.k === 'orb' && s.spark) { const pul = 1 + Math.sin(Loop.frame * .4 + s.x) * .5; FG(1.8); RR.fx.circle(X, Y, 6 + pul, 0xffd84a, .45); RR.fx.circle(X, Y, 3.6, 0xfff6a0, 1); for (let i = 0; i < 3; i++) { const a = Math.random() * 6.28; RR.fx.line(X, Y, X + Math.cos(a) * 8, Y + Math.sin(a) * 8, 1, 0xffffff, .8); } lite(X, Y, 0xffe14d, 32, 1, 'point', .4); FA(); }
   else if (s.k === 'orb') { const pul = 1 + Math.sin(Loop.frame * .3 + s.x) * .4; FG(1.6); RR.fx.circle(X, Y, 6 + pul, 0x8a5aff, .45); RR.fx.circle(X, Y, 4, 0xc8a8ff, 1); RR.fx.circle(X, Y, 2, 0xffffff, 1); lite(X, Y, 0xa07aff, 30, .9, 'point', .4); FA(); }
   else if (s.k === 'swave') { const d = s.dir || 1; FG(1.6); for (let i = 0; i < 4; i++) RR.fx.ellipse(X - d * i * 2.5, Y, 3.2 - i * .5, 11 - i * 1.5, i ? 0x8a7aff : 0xe8e4ff, .9 - i * .18); lite(X, Y, 0x9a8aff, 30, .9, 'point', .4); FA(); }
   else if (s.k === 'bolt') {
@@ -2949,6 +3314,32 @@ function drawEShot(s) {
     const F = RR.fx;
     if (s.wait > 0) { let ty = 0; while (ty < W.map.h && !solidT(W.map.get(Math.floor(X / T), ty))) ty++; FA(); F.ellipse(X, ty * T - 1, 7 - s.wait * .06, 2, 0x3a2a6a, .35 + (46 - Math.min(46, s.wait)) * .01); }
     FG(1.6); star5(X, Y, 6, 0xffe066, 1, Loop.frame * .2); lite(X, Y, 0xffe066, 26, .8, 'point', .3); FA();
+  }
+  else if (s.k === 'icicle' && s.rock) {
+    const F = RR.fx;
+    if (s.wait > 0) { let ty = 0; while (ty < W.map.h && !solidT(W.map.get(Math.floor(X / T), ty))) ty++; FA(); F.ellipse(X, ty * T - 1, 7 - s.wait * .06, 2, 0x3a2420, .35 + (46 - Math.min(46, s.wait)) * .01); }
+    B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 5.5, 0x5a4648); B.style(S_ACT); B.rect(Math.round(X) - 3, Math.round(Y) - 3, 2, 2, 0x8a7476);
+    FG(1.5); F.line(X - 2, Y + 1, X + 1, Y - 1, 1, 0xff8a3a, 1); F.line(X + 1, Y - 1, X + 3, Y + 2, 1, 0xffd04a, 1); FA();
+  }
+  else if (s.k === 'gspike') {
+    const F = RR.fx;
+    if (s.wait > 0) { const k = 1 - Math.min(1, s.wait / 40); FA(); F.ellipse(X, s.base, 5 + k * 4, 1.5 + k, s.wait % 8 < 4 ? 0xb08448 : 0x7a5a32, .45 + k * .5); if (s.wait % 5 === 0) FX.add({ x: X + rnd(-5, 5), y: s.base - 1, vx: rnd(-.4, .4), vy: -rnd(.6, 1.6), g: .1, life: 14, max: 14, r: rnd(1, 2), c: '#e8c48a' }); }
+    else { const k = Math.min(1, (s.life0 - s.life) / 4) * Math.min(1, s.life / 6), h = s.h * k; FA();
+      F.tri(X - 6, s.base, X + 6, s.base, X, s.base - h, 0x3e7a2a, 1); F.tri(X - 3, s.base, X + 1.5, s.base, X - .5, s.base - h * .8, 0x6aa84a, 1);
+      F.line(X - 3, s.base - h * .5, X - 6.5, s.base - h * .56, 1, 0xfff6d0, 1); F.line(X + 2, s.base - h * .34, X + 5.5, s.base - h * .4, 1, 0xfff6d0, 1); }
+  }
+  else if (s.k === 'hand') {
+    const F = RR.fx;
+    if (s.wait > 0) { const k = 1 - Math.min(1, s.wait / 40); FA(); F.ellipse(X, s.base, 6 + k * 5, 2 + k, s.wait % 8 < 4 ? 0xc8a8ff : 0x6a4aaa, .4 + k * .5); }
+    else { const k = Math.min(1, (s.life0 - s.life) / 5) * Math.min(1, s.life / 6), top = s.base - s.h * k; FG(1.4);
+      F.rect(X - 4, top + 6, 8, Math.max(0, s.base - top - 6), 0x8a5aff, .55); F.circle(X, top + 6, 7, 0xb08aff, .85);
+      for (const d of [-5, -1.7, 1.7, 5]) F.line(X + d * .6, top + 4, X + d, top - 4, 2, 0xe8d8ff, .9);
+      lite(X, top, 0xa07aff, 30, .8, 'point', .3); FA(); }
+  }
+  else if (s.k === 'bslash') {
+    const d = s.dir, a = Math.min(1, s.life / 4), m = d > 0 ? 0 : Math.PI, r = s.w * .55, X0 = X - d * 10;
+    FG(1.8); arcF(X0, Y, r, s.h * .55, m - 1.3, m + 1.3, s.big ? 5 : 3.5, s.big ? 0xb8a8ff : 0x8a7aff, a); arcF(X0, Y, r - 2, s.h * .5, m - 1.1, m + 1.1, 1.6, 0xffffff, a);
+    lite(X, Y, 0x9a8aff, 40, 1, 'point', .3); FA();
   }
   else if (s.k === 'pillar') {
     if (s.wait > 0) { const k = 1 - Math.min(1, s.wait / 54); FA(); RR.fx.ellipse(X, s.base, 6 + k * 5, 2 + k, s.wait % 8 < 4 ? 0xffd04a : 0xff6a3a, .5 + k * .5); if (s.wait % 5 === 0) FX.add({ x: X + rnd(-6, 6), y: s.base - 2, vx: rnd(-.3, .3), vy: -rnd(.8, 1.8), life: 18, max: 18, r: rnd(1.2, 2.2), c: '#ff8a3a', k: 'puff' }); }
@@ -2974,7 +3365,7 @@ function drawEShot(s) {
     B.style(S_ACT); B.rect(ix + 1, iy, 6, 4, 0xbfeeff); B.rect(ix + 2, iy + 4, 4, 5, 0xa8e6ff); B.rect(ix + 3, iy + 9, 2, 5, 0x8fd3f7); B.rect(ix + 2, iy + 1, 1, 6, 0xffffff);
   }
   else if (s.k === 'flame') { FG(1.8); F.circle(X, Y, 4, Loop.frame % 4 < 2 ? 0xff6a3d : 0xffd04a, 1); lite(X, Y, 0xff8a3a, 36, 1, 'point', .5); }
-  else if (s.k === 'wave') { RR.fx.style({ blend: 'add', lit: false, gain: 1.4, z: Z.SURFACE + .02 }); F.ellipse(X, s.y + s.h, 7, 9, s.magma ? 0xff8a3a : s.spore ? 0xd8a0ff : 0xffc896, .85); if (s.magma) F.ellipse(X, s.y + s.h, 3.5, 6, 0xffd04a, .9); lite(X, s.y + s.h - 4, 0xffb070, 30, .8, 'point', .3); }
+  else if (s.k === 'wave') { RR.fx.style({ blend: 'add', lit: false, gain: 1.4, z: Z.SURFACE + .02 }); const bg = s.big ? 1.7 : 1; F.ellipse(X, s.y + s.h, 7 * bg, 9 * bg, s.magma ? 0xff8a3a : s.spore ? 0xd8a0ff : 0xffc896, .85); if (s.magma) F.ellipse(X, s.y + s.h, 3.5 * bg, 6 * bg, 0xffd04a, .9); lite(X, s.y + s.h - 4, 0xffb070, 30, .8, 'point', .3); }
 }
 // ---- 용암 · 얼린 발판 · 불기둥 구멍 (지형 바로 위) / 불기둥 (적 위) ----
 function drawLava() {
@@ -3063,6 +3454,9 @@ function drawFX() {
     if (q.k === 'bang') { if (HDMODE) { drawBangHD(q); FA(); } else F.circle(q.x, q.y, q.r * (1 + (1 - k) * 2), 0xfff6c8, k); }
     else if (q.k === 'star') star5(q.x, q.y, q.r + 1, v[0], a, q.life * .2);
     else if (q.k === 'line') F.line(q.x, q.y, q.x - q.vx * 3, q.y, 1, v[0], a);
+    else if (q.k === 'spark') { FG(1.4); F.line(q.x, q.y, q.x - q.vx * 2.2, q.y - q.vy * 2.2, 1.3, v[0], a); FA(); }
+    else if (q.k === 'ring') { FG(1.3); F.ring(q.x, q.y, q.r * (1.4 - k * .9), 1.6 * k + .4, v[0], k); FA(); }
+    else if (q.k === 'streak') { const an = Math.atan2(q.vy, q.vx), L = q.r * (1.3 - k * .3); FG(1.6); F.line(q.x - Math.cos(an) * L, q.y - Math.sin(an) * L, q.x + Math.cos(an) * L, q.y + Math.sin(an) * L, 2.2 * k + .3, v[0], k); FA(); }
     else if (q.k === 'text') { g.globalAlpha = Math.min(1, k * 1.4); txt(q.s, q.x, q.y, 7, q.c); g.globalAlpha = 1; }
     else F.circle(q.x, q.y, q.r * (q.k === 'puff' ? .6 + k * .6 : 1), v[0], a);
   }
@@ -3105,6 +3499,7 @@ function render() {
     const vis = o => Math.abs(cx(o) - Cam.x - vw / 2) < vw * .7;
     for (const it of W.items) if (vis(it)) drawItem(it);
     for (const e of W.enemies) if (vis(e)) drawEnemy(e);
+    if (W.kos) for (const k of W.kos) drawEnemy(k);
     if (W.boss) drawBoss(W.boss);
     for (const s of W.eshots) drawEShot(s);
     drawGeysers();
@@ -3217,6 +3612,8 @@ function heroTinted(n, ab) {
   }
   q.putImageData(im, 0, 0); HTINT.set(k, c); return c;
 }
+// 2단 점프 때 한 바퀴 공중제비 (앞으로 돈다)
+const flipRot = p => p.djT > 0 && p.state === 'normal' && !p.on ? p.face * (1 - p.djT / 20) * Math.PI * 2 : 0;
 function drawAtlas(n, x, y, w, flip, alpha = 1, rot = 0) {
   const F = HERO_HD.frames[n]; if (!F || !himgOK) return false; const h = w * F.h / F.w;
   G0.save(); G0.globalAlpha = alpha; G0.translate(x, y); if (rot) G0.rotate(rot); if (flip) G0.scale(-1, 1); G0.drawImage(HIMG, F.x, F.y, F.w, F.h, -w / 2, -h / 2, w, h); G0.restore(); return true;
@@ -3241,7 +3638,7 @@ function drawHeroHD(p, scale = 1) {
   let sx = p.sqx || 1, sy = p.sqy || 1;
   if (p.mouth && p.mouth.length > 1) { const k = Math.min(5, p.mouth.length) - 1; sx *= 1 + k * .07; sy *= 1 + k * .04; }
   if (p.state === 'swallow') { const k = Math.sin(p.swT * .6) * .12; sx *= 1 + k; sy *= 1 - k; }
-  const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' && (n === 'spin' || n === 'spin1') ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : 0;
+  const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' && (n === 'spin' || n === 'spin1') ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : flipRot(p);
   const fx = p.x + p.w / 2, fy = p.y + p.h + 1 + bob, wU = F.w / U, hU = F.h / U;
   const tint = p.ability && HD_TINT.has(p.ability) && AB_TINT[p.ability] && !AB_FRAMES.has(n);
   G0.save(); G0.translate(fx, fy);
@@ -3321,9 +3718,10 @@ function drawItemHDw(it) {
 function drawBossHD(b) {
   if (b.dead && b.deadT > 100) return;
   const g0 = g; g = G0; G0.save(); if (b.flash % 2) G0.globalAlpha = .5;
-  const fl = b.flash; b.flash = 0; drawBossVec(b); b.flash = fl; G0.restore(); g = g0;
+  const fl = b.flash; b.flash = 0; bossPose(G0, b); drawBossVec(b); b.flash = fl; G0.restore(); g = g0;
   if (b.tele > 0) lite(cx(b) + b.face * 12, b.y + 24, b.tele % 6 < 3 ? 0xff5a3c : 0xffcc33, 56, 1.4, 'point');
   if (b.dead && b.deadT % 8 < 4) lite(cx(b), cy(b), 0xffb347, 90, 2, 'point');
+  drawBossMarks(b);
 }
 function renderHD() {
   const { vw, vh, scale: S } = view;
@@ -3347,6 +3745,7 @@ function renderHD() {
     const SO = () => { G0.globalCompositeOperation = 'source-over'; };
     for (const it of W.items) if (vis(it)) { SO(); drawItemHDw(it); }
     for (const e of W.enemies) if (vis(e)) { SO(); drawEnemyHDw(e); }
+    if (W.kos) for (const k of W.kos) { SO(); G0.save(); G0.translate(cx(k), cy(k)); G0.rotate(k.rot); G0.translate(-cx(k), -cy(k)); drawEnemyHDw(k); G0.restore(); }
     SO(); if (W.boss) drawBossHD(W.boss);
     for (const s of W.eshots) { SO(); drawEShot(s); }
     SO(); drawGeysers();
@@ -3371,9 +3770,9 @@ function renderHD() {
 }
 
 const CONTROLS = {
-  keyboard: ['① 방향키 이동 · Z 점프 · X 펀치(꾹: 흡입) · C 가드 · V 능력 해제   ② WASD · J · K · L · I', '▲+펀치 어퍼컷 · 가드+펀치 또는 ↓↘→+펀치 에너지포 · →↓↘+펀치 회오리 어퍼', 'Shift 달리기 · 달리며 펀치 돌진 · 공중 ▼+펀치 내려찍기 · Enter 일시정지 · Tab 테스트 · M 소리 · F 전체화면'],
-  pad: ['게임패드: 스틱/십자키 이동 · A 점프 · X 펀치(꾹: 흡입) · B·LB·RB 가드 · Y 능력 해제 · LT·RT 달리기', '▲+X 어퍼컷 · 가드+X 또는 ↓↘→+X 에너지포 · →↓↘+X 회오리 어퍼 · 공중 ▼+X 내려찍기'],
-  touch: ['스틱: 이동 (끝까지 밀면 달리기)  ·  A: 점프 (공중에서 또 누르면 둥실)', 'B: 펀치  ·  B 꾹: 빨아들이기 → ▼ 삼키면 능력 변신'],
+  keyboard: ['① 방향키 이동 · Z 점프(2단) · X 펀치(꾹: 흡입) · C 가드 · V 능력 해제   ② WASD · J · K · L · I', '▲+펀치 어퍼컷 · 가드+펀치 또는 ↓↘→+펀치 에너지포 · →↓↘+펀치 회오리 어퍼', 'Shift 달리기 · 달리며 펀치 돌진 · 공중 ▼+펀치 내려찍기 · Enter 일시정지 · Tab 테스트 · M 소리 · F 전체화면'],
+  pad: ['게임패드: 스틱/십자키 이동 · A 점프(2단) · X 펀치(꾹: 흡입) · B·LB·RB 가드 · Y 능력 해제 · LT·RT 달리기', '▲+X 어퍼컷 · 가드+X 또는 ↓↘→+X 에너지포 · →↓↘+X 회오리 어퍼 · 공중 ▼+X 내려찍기'],
+  touch: ['스틱: 이동 (끝까지 밀면 달리기)  ·  A: 점프 (공중에서 한 번 더: 2단 점프)', 'B: 펀치  ·  B 꾹: 빨아들이기 → ▼ 삼키면 능력 변신'],
   touchMore: ['▲+B 어퍼컷 · G+B 에너지포 · 달리며 B 돌진 · 공중 ▼+B 내려찍기', 'G 가드 (G+◀▶ 구르기) · X 능력 버리기 · ↓↘→+B 에너지포 · →↓↘+B 회오리 어퍼']
 };
 function drawControls(y, more) { const L = (CONTROLS[Input.device] || CONTROLS.touch).slice(0, Input.device === 'touch' || !CONTROLS[Input.device] ? 2 : 1);
@@ -3505,4 +3904,4 @@ Sound.play('title');
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input };
+window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy };
