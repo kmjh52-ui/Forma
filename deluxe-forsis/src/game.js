@@ -3628,7 +3628,8 @@ const AB_FRAMES = new Set(Object.keys(HERO_AB.frames));
 // 머리장식(불꽃 머리·얼음 왕관·번개 왕관·머리띠·두건·모자·요리사 모자)을 이미 그린 능력 그림
 const OWN_HAT = new Set(['fire1', 'fire2', 'fire4', 'ice1', 'ice2', 'ice4', 'spark1', 'spark2', 'spark3', 'fighter1', 'fighter2', 'fighter4', 'hammer1', 'hammer4', 'bomb1',
   'parasol1', 'parasol2', 'parasol3', 'parasol4', 'cook1', 'cook2', 'cook3', 'cook4']);
-const HD_TINT = new Set(['stone', 'tornado', 'gravity']);   // HD 에서 몸 색을 바꾸는 능력 (나머지는 시트처럼 민트 몸 + 머리장식)
+const HD_TINT = new Set(['stone', 'tornado', 'gravity']);
+const DESIGN_AB = new Set(['cutter', 'sword', 'beam', 'spark', 'ninja', 'gravity', 'stone', 'bomb', 'wing', 'fighter', 'tornado']);   // 직접 그린 능력 디자인을 붙이는 능력   // HD 에서 몸 색을 바꾸는 능력 (나머지는 시트처럼 민트 몸 + 머리장식)
 const HTINT = new Map();
 // 능력 색 바꾸기: 민트색 몸(초록~청록 색상, 채도 있는 칸)을 능력 색 띠로 다시 칠한다
 function heroTinted(n, ab) {
@@ -3672,7 +3673,7 @@ const LEGLESS = new Map();
 function leglessBody(ab) {
   const k = ab || '-'; let c = LEGLESS.get(k); if (c) return c;
   const F = HERO_HD.frames[RUN_BODY.n]; c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d');
-  if (ab) q.drawImage(heroTinted(RUN_BODY.n, ab), 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
+  const B = ab && heroBase(RUN_BODY.n, ab); if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
   for (const r of RUN_BODY.cut) q.clearRect(r[0], r[1], r[2], r[3]);
   // 몸통 위에 걸쳐 있던 뒷팔 소매(흰 띠)를 몸 색으로 덮는다
   const im = q.getImageData(26, 62, 30, 40), d = im.data, body = ab && HD_TINT.has(ab) && AB_TINT[ab] ? hexRGB(AB_TINT[ab][2]) : [176, 242, 222];
@@ -3691,6 +3692,7 @@ function runArm(q, sx, sy, ps, far) {
   q.fillStyle = far ? '#c8ccd4' : '#ffffff'; q.beginPath(); q.arc(hx, hy, 13, 0, TAU); q.fill();
   q.fillStyle = far ? '#9aa0ac' : '#d4d8e0'; q.beginPath(); q.arc(hx + 3, hy + 3.5, 8.5, .2, 2.4); q.fill();
   q.strokeStyle = line; q.lineWidth = 2.2; q.beginPath(); q.arc(hx - 1, hy - 1, 6.5, -1.9, .2); q.stroke();
+  return [hx, hy];
 }
 function runLeg(q, hx, hy, ps, far, ab) {
   const { a, bend } = runStride(ps), L1 = 19, L2 = 18;
@@ -3721,32 +3723,36 @@ function drawHeroHD(p, scale = 1) {
   if (p.state === 'swallow') { const k = Math.sin(p.swT * .6) * .12; sx *= 1 + k; sy *= 1 - k; }
   const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' && (n === 'spin' || n === 'spin1') ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : flipRot(p);
   const fx = p.x + p.w / 2, fy = p.y + p.h + 1 + bob, wU = F.w / U, hU = F.h / U;
-  const tint = p.ability && HD_TINT.has(p.ability) && AB_TINT[p.ability] && !AB_FRAMES.has(n);
+  const ab = p.ability;
   G0.save(); G0.translate(fx, fy);
   if (rot) { G0.translate(0, -hU * .45); G0.rotate(rot); G0.translate(0, hU * .45); }
   G0.scale((p.face < 0 ? -1 : 1) * sx * scale, sy * scale);
   const ox = -F.cx / U, oy = -hU;
-  const A = p.ability ? ABILITY[p.ability] : null, deco = A && !HERO_HD.frames[p.ability + '4'] ? A.deco : null;
-  if (deco === 'wings') decoHD('wingsBack', F, ox, oy, t, p);
+  let by = 0, hand = F.fo ? [F.fo[0] - 14, F.fo[1]] : null;
+  const inF = fn => { G0.save(); G0.translate(ox, oy + by); G0.scale(1 / U, 1 / U); fn(); G0.restore(); };
+  const S = ab && DESIGN_AB.has(ab) ? (legRun ? shapeOf('run2#L', F, leglessBody(null)) : shapeOf(n, F)) : null;
   if (legRun) {
     // 앞으로 기울인 몸 · 발이 땅을 찰 때 쑥 내려앉았다가 공중에서 떠오르는 반동 · 걸음마다 살짝 흔들리는 어깨
-    const ps = p.anim * .42, air = Math.abs(Math.sin(ps)), bodyY = (-5 * air + 1.5) / U, lean = .13 + .05 * Math.sin(ps * 2);
+    const ps = p.anim * .42, air = Math.abs(Math.sin(ps)), lean = .13 + .05 * Math.sin(ps * 2);
+    by = (-5 * air + 1.5) / U;
     const px = ox + 70 / U, py = oy + 110 / U;
     G0.translate(px, py); G0.rotate(lean); G0.scale(1 + .05 * (1 - air), 1 - .06 * (1 - air) + .03 * air); G0.translate(-px, -py);
-    const part = fn => { G0.save(); G0.translate(ox, oy + bodyY); G0.scale(1 / U, 1 / U); fn(); G0.restore(); };
     const [h0, h1] = RUN_BODY.hip, [s0, s1] = RUN_BODY.sho;
-    part(() => { runArm(G0, s0[0], s0[1], ps, true); runLeg(G0, h0[0], h0[1], ps + Math.PI, true, p.ability); });
-    G0.drawImage(leglessBody(tint ? p.ability : null), ox, oy + bodyY, wU, hU);
-    part(() => { runLeg(G0, h1[0], h1[1], ps, false, p.ability); runArm(G0, s1[0], s1[1], ps + Math.PI, false); });
+    if (S) inF(() => designBack(ab, S, p, t));
+    inF(() => { runArm(G0, s0[0], s0[1], ps, true); runLeg(G0, h0[0], h0[1], ps + Math.PI, true, ab); });
+    G0.drawImage(leglessBody(ab), ox, oy + by, wU, hU);
+    inF(() => { runLeg(G0, h1[0], h1[1], ps, false, ab); hand = runArm(G0, s1[0], s1[1], ps + Math.PI, false); });
+  } else {
+    if (S) inF(() => designBack(ab, S, p, t));
+    const B = heroBase(n, ab);
+    if (B) G0.drawImage(B, ox, oy, wU, hU); else G0.drawImage(HIMG, F.x, F.y, F.w, F.h, ox, oy, wU, hU);
   }
-  else if (tint) G0.drawImage(heroTinted(n, p.ability), ox, oy, wU, hU);
-  else G0.drawImage(HIMG, F.x, F.y, F.w, F.h, ox, oy, wU, hU);
-  if (deco) decoHD(deco, F, ox, oy, t, p);
-  const HT = p.ability && HERO_HD.frames['hat_' + p.ability];
+  const HT = ab && ab !== 'bomb' && HERO_HD.frames['hat_' + ab];
   if (HT && F.gl && !OWN_HAT.has(n)) {
     const sg = HERO_HD.frames[HT.src].gl, k = clamp(F.gl[2] / sg[2], .85, 1.15);
-    G0.drawImage(HIMG, HT.x, HT.y, HT.w, HT.h, ox + (F.gl[0] + HT.off[0] * k) / U, oy + (F.gl[1] + HT.off[1] * k) / U, HT.w * k / U, HT.h * k / U);
+    G0.drawImage(HIMG, HT.x, HT.y, HT.w, HT.h, ox + (F.gl[0] + HT.off[0] * k) / U, oy + by + (F.gl[1] + HT.off[1] * k) / U, HT.w * k / U, HT.h * k / U);
   }
+  if (S) inF(() => designFront(ab, S, p, t, hand));
   const E = elem(p.ability);
   if (E.fx) { const X = ox + F.fo[0] / U, Y = oy + F.fo[1] / U;
     if (E.fx === 'burn' && (t >> 2) % 2) { G0.fillStyle = '#ffd04a'; G0.beginPath(); G0.arc(X, Y - 2, 1.6, 0, TAU); G0.fill(); G0.fillStyle = '#ff5a2a'; G0.beginPath(); G0.arc(X - .8, Y - 3.4, 1, 0, TAU); G0.fill(); }
@@ -3759,35 +3765,154 @@ function drawHeroHD(p, scale = 1) {
   if (p.candy > 0) lite(fx, fy - 10, hslN(p.t * 12 % 360, .9, .7), 46, 1, 'point');
   if (p.state === 'swallow') lite(fx, fy - 10, 0xffffff, 50, 1.2, 'point');
 }
-// 그림에 모자 장식이 없는 능력의 표시 (머리 위 hat 점 기준, 게임 단위)
-function decoHD(k, F, ox, oy, t, p) {
-  const U = HERO_HD.pxu, hx = ox + F.hat[0] / U, hy = oy + F.hat[1] / U + 2, g = G0;
-  const ol = (c, w = .6) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
-  if (k === 'blade') {   // 커터: 정수리에 꽂힌 초승달 칼날
-    g.fillStyle = '#f2fff6'; g.beginPath(); g.moveTo(hx - 4, hy + 1); g.quadraticCurveTo(hx + 1, hy - 12, hx + 8, hy - 10); g.quadraticCurveTo(hx + 2, hy - 7, hx + 1, hy + 1); g.closePath(); g.fill(); ol('#2a6a44', .8);
-    g.fillStyle = '#7fd09a'; g.beginPath(); g.moveTo(hx - 1.5, hy); g.quadraticCurveTo(hx + 1.5, hy - 7.5, hx + 6, hy - 9.2); g.quadraticCurveTo(hx + 1.5, hy - 6, hx + .5, hy); g.closePath(); g.fill();
-  } else if (k === 'wand') {   // 빔: 머리 위 별 더듬이
-    g.strokeStyle = '#8a6a30'; g.lineWidth = .9; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx + 2, hy - 5, hx + 1, hy - 8); g.stroke();
-    g.fillStyle = '#ffe066'; star5Path(g, hx + 1, hy - 9.5, 3, Math.sin(t * .1) * .3); g.fill(); ol('#b8860a', .5);
-    if (t % 20 < 6) { g.fillStyle = '#ffffff'; sparkle(g, hx + 4, hy - 12, 1.4); }
-  } else if (k === 'plume') {   // 스워드: 기사 깃털 장식
-    g.fillStyle = '#c0c8d8'; g.beginPath(); g.ellipse(hx, hy - 1, 2.2, 1.4, 0, 0, TAU); g.fill(); ol('#3a4050', .5);
-    g.fillStyle = '#ff5a6e'; g.beginPath(); g.moveTo(hx, hy - 1.5); g.quadraticCurveTo(hx - 7, hy - 6, hx - 6, hy - 11); g.quadraticCurveTo(hx - 2, hy - 7, hx, hy - 1.5); g.fill(); ol('#8a1a2a', .5);
-    g.fillStyle = '#ffb0bc'; g.beginPath(); g.moveTo(hx - .5, hy - 2.5); g.quadraticCurveTo(hx - 5, hy - 6, hx - 5.2, hy - 9.5); g.quadraticCurveTo(hx - 2.5, hy - 6, hx - .5, hy - 2.5); g.fill();
-  } else if (k === 'wings' || k === 'wingsBack') {   // 윙: 등의 작은 흰 날개
-    const flap = p.state === 'hover' ? Math.sin(t * .5) * .5 : Math.sin(t * .1) * .12, bx = hx - 5, by = hy + 6;
-    g.save(); g.translate(bx, by); g.rotate(-.5 - flap); if (k === 'wingsBack') { g.scale(.85, .85); g.translate(2, -1); }
-    g.fillStyle = k === 'wingsBack' ? '#d8e0ec' : '#ffffff'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-6, -7, -11, -5); g.quadraticCurveTo(-8, -3, -10, -1); g.quadraticCurveTo(-6, 0, -8, 2); g.quadraticCurveTo(-3, 3, 0, 0); g.fill(); ol('#8a94a8', .5); g.restore();
-  } else if (k === 'mask') {   // 닌자: 이마를 감는 남색 천과 휘날리는 끈 (무늬 없음)
-    const by = hy + 1;
-    g.fillStyle = '#2e2e48'; g.beginPath(); g.ellipse(hx, by, 6.2, 1.3, -.08, 0, TAU); g.fill();
-    const w = Math.sin(t * .3);
-    g.beginPath(); g.moveTo(hx - 5.5, by - .5); g.quadraticCurveTo(hx - 10, by - 1.5 + w, hx - 13, by + .5 + w * 1.5); g.lineTo(hx - 12, by + 2 + w); g.quadraticCurveTo(hx - 9, by + 1, hx - 5.5, by + 1); g.fill();
-  } else if (k === 'ring') {   // 그래비티: 머리 위 보랏빛 고리
-    g.strokeStyle = '#c9a0ff'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(hx, hy - 4, 5, 1.6, 0, 0, TAU); g.stroke();
-  } else if (k === 'flame' || k === 'flake' || k === 'orb' || k === 'pebble' || k === 'fuse' || k === 'mallet' || k === 'band' || k === 'swirl') {
-    g.fillStyle = ABILITY[p.ability].cap; star5Path(g, hx, hy - 3, 2.6, 0); g.fill();
+// ---- 능력 모습: 만든 사람이 직접 그린 능력 디자인을 따른다 ----
+// 그림마다 머리 뾰족 끝·등·앞 위치를 그림에서 바로 찾아(한 번만) 거기에 장식을 붙인다
+const SHAPE = new Map();
+function shapeOf(key, F, src) {
+  let s = SHAPE.get(key); if (s) return s;
+  const w = F.w, h = F.h, c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true });
+  if (src) q.drawImage(src, 0, 0); else q.drawImage(HIMG, F.x, F.y, w, h, 0, 0, w, h);
+  const d = q.getImageData(0, 0, w, h).data, al = (x, y) => d[(y * w + x) * 4 + 3] > 128;
+  const mint = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return false; const i = (y * w + x) * 4; return d[i + 3] > 128 && d[i + 1] > d[i] + 20 && d[i + 1] >= d[i + 2] - 30; };
+  const nearMint = (x, y) => { for (let dy = 0; dy <= 6; dy++) for (let dx = -3; dx <= 3; dx++) if (mint(x + dx, y + dy)) return true; return false; };
+  const [gx, gy, gw, gh] = F.gl || [w * .5, h * .33, w * .5, h * .25], cxH = gx - gw * .1, cyH = gy + gh * .1;
+  const ylim = Math.min(h, Math.round(gy)), top = new Array(w).fill(-1), tips = [], R = 7;
+  for (let x = 0; x < w; x++) for (let y = 0; y < ylim; y++) if (al(x, y)) { top[x] = y; break; }
+  const dT = (x, t) => x < 0 || x >= w || top[x] < 0 ? 99 : top[x] - t;
+  for (let x = 0; x < w; x++) {
+    const t = top[x]; if (t < 0) continue; let ok = true;
+    for (let dx = -R; dx <= R && ok; dx++) { const xx = x + dx; if (dx && xx >= 0 && xx < w && top[xx] >= 0 && (top[xx] < t || (top[xx] === t && dx < 0))) ok = false; }
+    if (ok && Math.min(Math.max(dT(x - 9, t), dT(x - 12, t), dT(x - 15, t)), Math.max(dT(x + 9, t), dT(x + 12, t), dT(x + 15, t))) >= 5 && nearMint(x, t)) tips.push([x, t]);
   }
+  const yl = Math.min(h, Math.round(gy + gh * .3)), left = new Array(h).fill(-1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (al(x, y)) { left[y] = x; break; }
+  const dL = (y, l) => y < 0 || y >= yl || left[y] < 0 ? 99 : left[y] - l;
+  for (let y = 0; y < yl; y++) {
+    const l = left[y]; if (l < 0 || l > gx - gw * .3) continue; let ok = true;
+    for (let dy = -R; dy <= R && ok; dy++) { const yy = y + dy; if (dy && yy >= 0 && yy < yl && left[yy] >= 0 && (left[yy] < l || (left[yy] === l && dy > 0))) ok = false; }
+    if (ok && Math.min(Math.max(dL(y - 9, l), dL(y - 12, l), dL(y - 15, l)), Math.max(dL(y + 9, l), dL(y + 12, l), dL(y + 15, l))) >= 5 && nearMint(l + 2, y - 3) && tips.every(p => Math.abs(p[0] - l) + Math.abs(p[1] - y) > 12)) tips.push([l, y]);
+  }
+  for (const p of tips) p.push(Math.atan2(p[1] - cyH, p[0] - cxH));
+  const rowL = y => { y = clamp(Math.round(y), 0, h - 1); for (let x = 0; x < w; x++) if (mint(x, y)) return x; return gx - gw * .6; };
+  const rowR = y => { y = clamp(Math.round(y), 0, h - 1); for (let x = w - 1; x >= 0; x--) if (mint(x, y)) return x; return gx + gw * .5; };
+  let bot = h - 1; while (bot > 0 && ![...Array(w).keys()].some(x => al(x, bot))) bot--;
+  s = { tips, gx, gy, gw, gh, rowL, rowR, bot, cxH, cyH, w, h }; SHAPE.set(key, s); return s;
+}
+// 몸 위에 그리는 무늬 (이마 표식·머리띠·돌 금): 몸 그림 안쪽에만 칠해진다
+const MARKS = {
+  ninja(q, s) { shuriken(q, s.gx - s.gw * .08, s.gy - 12, 13, '#f4f6fc', '#1e1e34'); },
+  gravity(q, s) {
+    const x = s.gx - s.gw * .08, y = s.gy - 12, r = 12;
+    q.beginPath(); q.moveTo(x, y - r); q.lineTo(x + r * .8, y); q.lineTo(x, y + r); q.lineTo(x - r * .8, y); q.closePath();
+    q.fillStyle = '#e2ccff'; q.fill(); q.lineWidth = 2.4; q.strokeStyle = '#2a1450'; q.stroke();
+    q.beginPath(); q.moveTo(x, y - r * .6); q.lineTo(x, y + r * .6); q.moveTo(x - r * .5, y); q.lineTo(x + r * .5, y); q.lineWidth = 1.6; q.stroke();
+  },
+  stone(q, s) {
+    q.lineCap = 'round'; q.lineJoin = 'round';
+    s.tips.forEach(([x, y, a], i) => {
+      const bx = -Math.cos(a), by = -Math.sin(a), nx = -by, ny = bx; let X = x + bx * 4, Y = y + by * 4; q.beginPath(); q.moveTo(X, Y);
+      for (let k = 0; k < 4; k++) { const z = (k % 2 ? -1 : 1) * (i % 2 ? -1 : 1) * 4; X += bx * 7 + nx * z; Y += by * 7 + ny * z; q.lineTo(X, Y); if (k === 1) { q.lineTo(X + nx * 7 + bx * 3, Y + ny * 7 + by * 3); q.moveTo(X, Y); } }
+      q.lineWidth = 3.4; q.strokeStyle = '#26221e'; q.stroke(); q.translate(1.2, 1.2); q.lineWidth = 1.2; q.strokeStyle = 'rgba(255,255,255,.45)'; q.stroke(); q.translate(-1.2, -1.2);
+    });
+  },
+  tornado(q, s) {
+    const y = s.gy - 7; q.save(); q.translate(s.gx, y); q.rotate(-.04);
+    q.fillStyle = '#2a5a70'; q.fillRect(-160, -6, 320, 12); q.fillStyle = '#f4fbff'; q.fillRect(-160, -4, 320, 8); q.fillStyle = '#9ad8f0'; q.fillRect(-160, 1, 320, 2);
+    q.restore();
+  }
+};
+const HBASE = new Map();
+function heroBase(n, ab) {
+  const F = HERO_HD.frames[n], tint = ab && HD_TINT.has(ab) && AB_TINT[ab] && !AB_FRAMES.has(n);
+  if (!(ab && MARKS[ab])) return tint ? heroTinted(n, ab) : null;
+  const k = n + ':' + ab; let c = HBASE.get(k); if (c) return c;
+  if (HBASE.size > 160) HBASE.clear();
+  c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d');
+  if (tint) q.drawImage(heroTinted(n, ab), 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
+  q.save(); q.globalCompositeOperation = 'source-atop'; MARKS[ab](q, shapeOf(n, F)); q.restore();
+  HBASE.set(k, c); return c;
+}
+function shuriken(q, x, y, r, c1, c2, rot = 0) {
+  q.beginPath(); for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * .32 : r; q.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  q.closePath(); q.fillStyle = c1; q.fill(); q.lineWidth = 2.2; q.strokeStyle = c2; q.lineJoin = 'round'; q.stroke();
+  q.fillStyle = c2; q.beginPath(); q.arc(x, y, r * .16, 0, TAU); q.fill();
+}
+function burstPath(q, x, y, r, rays, inner, rot) { q.beginPath(); for (let i = 0; i < rays * 2; i++) { const a = rot + i * Math.PI / rays, rr = i % 2 ? r * inner : r; q.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } q.closePath(); }
+function spiralPath(q, x, y, r, rot, turns = 2.2) { q.beginPath(); for (let i = 0; i <= 36; i++) { const k = i / 36, a = rot + k * TAU * turns; q.lineTo(x + Math.cos(a) * r * k, y + Math.sin(a) * r * k); } }
+const stroke2 = (q, dark, lite, w1, w2) => { q.lineCap = 'round'; q.lineJoin = 'round'; q.lineWidth = w1; q.strokeStyle = dark; q.stroke(); q.lineWidth = w2; q.strokeStyle = lite; q.stroke(); };
+// 등 뒤 망토 (닌자·그래비티)
+function capeHD(q, s, p, t, c1, c2) {
+  const run = Math.min(1, Math.abs(p.vx || 0) / 2.4), air = p.on === false ? 1 : 0, wv = Math.sin(t * (.12 + run * .2)) * (4 + run * 5);
+  const nx = s.cxH - 14, ny = s.gy + s.gh * .55, L = Math.min(s.bot - 34, s.gy + s.gh * 1.45) - ny, bx = nx - 36 - run * 26 - air * 8;
+  q.beginPath(); q.moveTo(nx + 30, ny + 8);
+  q.quadraticCurveTo(nx - 20 - run * 10, ny - 2, bx + wv, ny + L * (1 - run * .3));
+  const hem = 4; for (let i = 1; i <= hem; i++) { const k = i / hem, X = bx + wv + (nx + 12 - bx - wv) * k, Y = ny + L * (1 - run * .3) * (1 - k) + (ny + L - 6) * k; q.lineTo(X - 4, Y + (i % 2 ? 7 : 0)); }
+  q.quadraticCurveTo(nx + 22, ny + L * .45, nx + 30, ny + 8); q.closePath();
+  q.fillStyle = c1; q.fill(); q.lineWidth = 3; q.strokeStyle = '#141420'; q.lineJoin = 'round'; q.stroke();
+  q.beginPath(); q.moveTo(nx + 6, ny + 8); q.quadraticCurveTo(nx - 14, ny + L * .3, bx + 10 + wv * .8, ny + L * (.9 - run * .3));  q.lineWidth = 2.4; q.strokeStyle = c2; q.stroke();
+}
+// 깃털 날개 (뒤쪽 날개는 몸 뒤, 앞쪽 날개는 몸 위)
+function wingHD(q, x, y, sc, rot, fill, line) {
+  q.save(); q.translate(x, y); q.rotate(rot); q.scale(sc, sc);
+  q.beginPath(); q.moveTo(0, 0); q.quadraticCurveTo(-14, -30, -44, -26); q.quadraticCurveTo(-50, -18, -44, -12);
+  q.quadraticCurveTo(-48, -4, -40, 0); q.quadraticCurveTo(-42, 8, -32, 9); q.quadraticCurveTo(-30, 16, -20, 13); q.quadraticCurveTo(-12, 14, 0, 0); q.closePath();
+  q.fillStyle = fill; q.fill(); q.lineWidth = 3; q.strokeStyle = line; q.lineJoin = 'round'; q.stroke();
+  q.beginPath(); q.moveTo(-8, -4); q.quadraticCurveTo(-22, -10, -38, -10); q.moveTo(-8, 1); q.quadraticCurveTo(-20, 2, -30, 4); q.lineWidth = 1.8; q.stroke();
+  q.restore();
+}
+// 칼날 뿔 (커터): 몸 뒤에서 옆으로 뻗는 초승달 날
+function hornHD(q, x, y, dir, L) {
+  q.beginPath(); q.moveTo(x, y - L * .22); q.quadraticCurveTo(x + dir * L * .55, y - L * .35, x + dir * L, y - L * .6);
+  q.quadraticCurveTo(x + dir * L * .6, y + L * .02, x, y + L * .22); q.closePath();
+  q.fillStyle = '#eefcf2'; q.fill(); q.lineWidth = 3; q.strokeStyle = '#1f5a36'; q.lineJoin = 'round'; q.stroke();
+  q.beginPath(); q.moveTo(x + dir * L * .15, y - L * .08); q.quadraticCurveTo(x + dir * L * .55, y - L * .2, x + dir * L * .85, y - L * .5); q.lineWidth = 2.6; q.strokeStyle = '#3fbf6a'; q.stroke();
+}
+// 몸 그리기 전 (등 뒤에 붙는 것)
+function designBack(ab, s, p, t) {
+  const q = G0;
+  if (ab === 'ninja') capeHD(q, s, p, t, '#3a3a6a', '#8a8ac8');
+  else if (ab === 'gravity') capeHD(q, s, p, t, '#4a2a80', '#b88af8');
+  else if (ab === 'wing') { const f = p.on === false ? Math.sin(t * .45) * .4 : Math.sin(t * .1) * .08, x = s.cxH - 8, y = s.gy + s.gh * .75;
+    wingHD(q, x - 2, y - 10, 1.55, .6 - f * 1.2, '#c8d2e2', '#4a5468'); wingHD(q, x - 6, y + 2, 1.7, .22 - f, '#ffffff', '#4a5468'); }
+  else if (ab === 'cutter') { const y = s.gy + s.gh * .45; hornHD(q, s.cxH - 10, y, -1, 66); const y2 = s.gy + s.gh * 1.2; hornHD(q, s.cxH - 6, y2, -1, 58); }
+  else if (ab === 'sword') {
+    q.save(); q.translate(s.cxH + 6, s.gy + s.gh * .7); q.rotate(Math.PI + .38);
+    q.beginPath(); q.moveTo(0, -6); q.lineTo(64, -5.5); q.lineTo(80, 0); q.lineTo(64, 5.5); q.lineTo(0, 6); q.closePath(); q.fillStyle = '#eef2fc'; q.fill(); q.lineWidth = 3.2; q.strokeStyle = '#22305e'; q.lineJoin = 'round'; q.stroke();
+    q.beginPath(); q.moveTo(20, 0); q.lineTo(70, 0); q.lineWidth = 2; q.strokeStyle = '#9aa8d0'; q.stroke();
+    q.restore();
+  }
+}
+// 몸 위 (머리 끝 장식·손 장식)
+function designFront(ab, s, p, t, hand) {
+  const q = G0, T = s.tips;
+  if (ab === 'spark') T.forEach(([x, y, a], i) => { if ((t >> 2) % 3 === i % 3) return; const r = 11 + ((t + i * 5) >> 2) % 2 * 3, X = x + Math.cos(a) * 6, Y = y + Math.sin(a) * 6;
+    burstPath(q, X, Y, r, 6, .4, t * .2 + i); q.fillStyle = '#fff4a0'; q.fill(); q.lineWidth = 2; q.strokeStyle = '#3a5ad8'; q.lineJoin = 'round'; q.stroke(); q.fillStyle = '#ffffff'; q.beginPath(); q.arc(X, Y, 2.2, 0, TAU); q.fill(); });
+  else if (ab === 'sword') T.forEach(([x, y, a], i) => { const k = .7 + .3 * Math.sin(t * .15 + i * 2), X = x + Math.cos(a) * 5, Y = y + Math.sin(a) * 5;
+    burstPath(q, X, Y, 13 * k, 4, .26, 0); q.fillStyle = '#ffffff'; q.fill(); q.lineWidth = 2.2; q.strokeStyle = '#4a6ad0'; q.lineJoin = 'round'; q.stroke(); });
+  else if (ab === 'gravity') T.forEach(([x, y, a], i) => { spiralPath(q, x + Math.cos(a) * 8, y + Math.sin(a) * 8, 9, -t * .08 + i * 2); stroke2(q, '#2a1450', '#d8b8ff', 5, 2.6); });
+  else if (ab === 'beam') {
+    T.forEach(([x, y, a], i) => { for (let j = -2; j <= 2; j++) { const b = a + j * .3, L = 14 + ((j + 3 + (t >> 3)) % 3) * 4, nx = -Math.sin(b), ny = Math.cos(b);
+      q.beginPath(); q.moveTo(x - Math.cos(b) * 2, y - Math.sin(b) * 2); for (let k = 1; k <= 3; k++) { const z = (k % 2 ? 2 : -2); q.lineTo(x + Math.cos(b) * L * k / 3 + nx * z, y + Math.sin(b) * L * k / 3 + ny * z); }
+      stroke2(q, '#3a1a70', j % 2 ? '#ffe066' : '#c9a0ff', 4.4, 2.2); } });
+    if (hand) for (let i = 0; i < 3; i++) { const X = hand[0] + 16 + i * 12, Y = hand[1] + Math.sin(t * .22 - i * 1.3) * 3, r = 5.6 - i * 1.2;
+      const gr = q.createRadialGradient(X - r * .3, Y - r * .3, 0, X, Y, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.45, '#ffe066'); gr.addColorStop(1, '#9b5cff');
+      q.fillStyle = gr; q.beginPath(); q.arc(X, Y, r, 0, TAU); q.fill(); q.lineWidth = 1.6; q.strokeStyle = '#3a1a70'; q.stroke(); }
+  }
+  else if (ab === 'bomb') {
+    const up = T.filter(v => v[2] < -1).sort((u, v) => u[1] - v[1]).slice(0, 2);
+    up.forEach(([x, y, a], i) => { const X = x + Math.cos(a) * 3, Y = y + Math.sin(a) * 3 + 2;
+      q.fillStyle = '#1e1e28'; q.beginPath(); q.arc(X, Y, 7, 0, TAU); q.fill(); q.lineWidth = 2; q.strokeStyle = '#0a0a10'; q.stroke(); q.fillStyle = '#8a8aa0'; q.beginPath(); q.arc(X - 2.4, Y - 2.4, 2, 0, TAU); q.fill();
+      if (!i) { q.beginPath(); q.moveTo(X + 2, Y - 6); q.quadraticCurveTo(X + 5, Y - 11, X + 3, Y - 14); q.lineWidth = 2; q.strokeStyle = '#8a6a30'; q.stroke(); if (t % 8 < 5) { q.fillStyle = t % 4 < 2 ? '#ffd04a' : '#ff5a3c'; burstPath(q, X + 3, Y - 15, 4, 5, .45, t * .3); q.fill(); } } });
+    if (hand) { spiralPath(q, hand[0], hand[1], 7, t * .1, 1.8); stroke2(q, '#2b2b33', '#ff5a3c', 3.2, 1.4); }
+  }
+  else if (ab === 'tornado') {
+    const y = s.gy - 7, x = s.rowL(y) + 2, w = Math.sin(t * .25) * 3;
+    q.beginPath(); q.moveTo(x + 4, y - 2); q.quadraticCurveTo(x - 10, y - 6 + w, x - 20, y - 2 + w * 1.4); q.moveTo(x + 4, y + 2); q.quadraticCurveTo(x - 8, y + 6 + w, x - 18, y + 9 + w); stroke2(q, '#2a5a70', '#f4fbff', 6, 3.4);
+    q.fillStyle = '#f4fbff'; q.beginPath(); q.arc(x + 2, y, 6.5, 0, TAU); q.fill(); spiralPath(q, x + 2, y, 6, t * .15, 1.6); stroke2(q, '#2a5a70', '#9ad8f0', 2.6, 1.2);
+    if (hand) { spiralPath(q, hand[0], hand[1], 8, -t * .2, 2); stroke2(q, '#2a5a70', '#bfe4ee', 3, 1.4); }
+  }
+  else if (ab === 'fighter') { const X = s.gx + 8, Y = s.gy - 5;
+    q.fillStyle = '#ffd04a'; q.beginPath(); q.arc(X, Y, 6.5, 0, TAU); q.fill(); q.lineWidth = 2.2; q.strokeStyle = '#5a2a10'; q.stroke(); q.beginPath(); q.arc(X, Y, 3, 0, TAU); q.lineWidth = 1.6; q.stroke(); }
 }
 
 function drawEnemyHDw(e) {
@@ -3996,4 +4121,4 @@ Sound.play('title');
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy };
+window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view };
