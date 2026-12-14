@@ -44,6 +44,34 @@ export const HD_THEME = {
     near: '#33232a', nearLit: '#4a3034', cloud: '#5a2e36', cloudShade: '#341a22',
     dirt: '#4a3c40', dirtDk: '#1e1619', pebble: '#352b2e', pebbleLit: '#7a6a6a', grass: '#5a4c50', grassLit: '#8a7a78', grassDk: '#2e2427',
     flowers: null, tint: 'rgba(255,80,30,.06)', kind: 'dead', embers: true
+  },
+  forest: {
+    sky: ['#1e5a66', '#4ea494', '#d4f0c8'], sun: { x: .76, y: .2, r: .05, c: '#fff8d8', glow: '#f0ffb0' },
+    far: '#3a7a74', farLit: '#5e9e8a', farSnow: null, mid: '#3e8a5a', midLit: '#62ac72', tree: '#c8508e', treeLit: '#ff86b8', trunk: '#f0e2c8',
+    near: '#3a9a52', nearLit: '#66c070', cloud: '#f4fff0', cloudShade: '#c8e6d0',
+    dirt: '#6e4c32', dirtDk: '#382414', pebble: '#57391f', pebbleLit: '#a8825a', grass: '#4ab45a', grassLit: '#94e48a', grassDk: '#25803a',
+    flowers: ['#ff8ab0', '#ffe066', '#c8a8ff'], tint: 'rgba(120,255,180,.04)', kind: 'shroom'
+  },
+  sky: {
+    sky: ['#2e82dc', '#7cc0f4', '#eef8ff'], sun: { x: .78, y: .16, r: .05, c: '#ffffff', glow: '#fff6c8' },
+    far: '#a8c8ec', farLit: '#d8e8fa', farSnow: null, mid: '#cfe0f4', midLit: '#f4f9ff', tree: '#ffffff', treeLit: '#ffffff', trunk: '#ffffff',
+    near: '#e6f0fb', nearLit: '#ffffff', cloud: '#ffffff', cloudShade: '#d0e2f6',
+    dirt: '#d8e6f8', dirtDk: '#8aa4cc', pebble: '#c0d4ee', pebbleLit: '#ffffff', grass: '#ffffff', grassLit: '#ffffff', grassDk: '#c8daf2',
+    flowers: ['#ffe066'], tint: null, kind: 'none', puffy: true
+  },
+  haunt: {
+    sky: ['#0a0820', '#281a48', '#58386c'], sun: { x: .72, y: .22, r: .07, c: '#f4f0ff', glow: '#b8a8ff' }, stars: true,
+    far: '#241a3a', farLit: '#3a2c56', farSnow: null, spires: true, mid: '#2c2044', midLit: '#3e2e5c', tree: '#160f22', treeLit: '#2a1e3e', trunk: '#160f22',
+    near: '#261c3a', nearLit: '#34264e', cloud: '#4a3a6a', cloudShade: '#2a1e44',
+    dirt: '#3e3450', dirtDk: '#17121f', pebble: '#2e2640', pebbleLit: '#6a5e86', grass: '#5a4a7a', grassLit: '#8a7ab0', grassDk: '#2e2450',
+    flowers: ['#8affd8'], tint: 'rgba(120,80,255,.07)', kind: 'dead'
+  },
+  castle: {
+    sky: ['#12123a', '#3a2a6a', '#d0707a'], sun: { x: .25, y: .25, r: .04, c: '#fff0c0', glow: '#ffb0a0' }, stars: true,
+    far: '#2a2a4c', farLit: '#3e3e6a', farSnow: null, towers: true, mid: '#2e2e52', midLit: '#42426c', tree: '#1a1a30', treeLit: '#2a2a46', trunk: '#1a1a30',
+    near: '#262644', nearLit: '#36365a', cloud: '#e8a0b0', cloudShade: '#8a5a80',
+    dirt: '#5a5a72', dirtDk: '#24243a', pebble: '#4a4a62', pebbleLit: '#9a9ab8', grass: '#8a8aa8', grassLit: '#c8c8e0', grassDk: '#4e4e70',
+    flowers: ['#ffe066'], tint: 'rgba(255,170,150,.04)', kind: 'none'
   }
 };
 
@@ -76,6 +104,17 @@ function bakeBackground(th, H, seed) {
     for (const pk of peaks) for (const off of [-W, 0, W]) {
       const x = pk.x + off, top = base - pk.h, L = x - pk.w, R = x + pk.w, mx = x + pk.w * .12;
       if (R < 0 || L > W) continue;
+      if (th.puffy) { const r = pk.h * .32; for (let k = 0; k < 5; k++) { const bx = x + (k - 2) * r * .9, by = base - r * (.5 + (2 - Math.abs(k - 2)) * .45); g.fillStyle = th.far; g.beginPath(); g.arc(bx, by + r * .1, r, 0, TAU); g.fill(); g.fillStyle = th.farLit; g.beginPath(); g.arc(bx - r * .2, by - r * .1, r * .75, 0, TAU); g.fill(); } continue; }
+      if (th.towers || th.spires) {
+        const tw = pk.w * (th.towers ? .3 : .2), roof = pk.h * (th.towers ? .28 : .45);
+        g.fillStyle = th.far; g.fillRect(x - tw, top + roof, tw * 2, base - top - roof + 2);
+        g.fillStyle = th.farLit; g.fillRect(x - tw, top + roof, tw * .7, base - top - roof + 2);
+        g.fillStyle = th.far; g.beginPath(); g.moveTo(x - tw * 1.25, top + roof); g.lineTo(x, top); g.lineTo(x + tw * 1.25, top + roof); g.fill();
+        if (th.towers) { g.fillStyle = '#c83a4a'; g.fillRect(x - .5, top - pk.h * .12, Math.max(1, H * .003), pk.h * .12); g.beginPath(); g.moveTo(x, top - pk.h * .12); g.lineTo(x + pk.h * .08, top - pk.h * .09); g.lineTo(x, top - pk.h * .06); g.fill(); }
+        g.fillStyle = th.towers ? 'rgba(255,214,120,.85)' : 'rgba(140,255,214,.6)';
+        for (let k = 0; k < 3; k++) { const wy = top + roof + (base - top - roof) * (.18 + k * .22), ww = tw * .32; if (hashI(k, Math.round(pk.x)) < .7) g.fillRect(x - ww / 2, wy, ww, ww * 1.5); }
+        continue;
+      }
       if (th.mesa) {
         const tw = pk.w * .45, sl = pk.w * .2;
         g.fillStyle = th.far; g.beginPath(); g.moveTo(L + sl, base); g.lineTo(x - tw, top); g.lineTo(x + tw, top); g.lineTo(R - sl, base); g.fill();
@@ -115,6 +154,7 @@ function bakeBackground(th, H, seed) {
     const base = LH - H * .26, top = x => base - H * (.08 + .07 * f(x));
     trees(g, W, top, H * .055, th, seed + 9, .8);
     g.fillStyle = th.mid; g.beginPath(); g.moveTo(0, LH); for (let x = 0; x <= W; x += 6) g.lineTo(x, top(x)); g.lineTo(W, LH); g.fill();
+    if (th.puffy) { const r = H * .035; for (let x = 0; x <= W + r; x += r * 1.3) { g.fillStyle = th.mid; g.beginPath(); g.arc(x, top(x) + r * .3, r, 0, TAU); g.fill(); g.fillStyle = th.midLit; g.beginPath(); g.arc(x - r * .2, top(x), r * .6, 0, TAU); g.fill(); } }
     const hl = g.createLinearGradient(0, base - H * .16, 0, base); hl.addColorStop(0, rgba(th.midLit, .7)); hl.addColorStop(1, rgba(th.midLit, 0));
     g.fillStyle = hl; g.beginPath(); g.moveTo(0, LH); for (let x = 0; x <= W; x += 6) g.lineTo(x, top(x)); g.lineTo(W, LH); g.fill();
     const fog = g.createLinearGradient(0, base - H * .1, 0, LH); fog.addColorStop(0, rgba(th.sky[2], 0)); fog.addColorStop(1, rgba(th.sky[2], .35));
@@ -129,6 +169,7 @@ function bakeBackground(th, H, seed) {
     trees(g, W, top, H * .07, th, seed + 15, .45);
     const gr = g.createLinearGradient(0, base - H * .12, 0, LH); gr.addColorStop(0, th.nearLit); gr.addColorStop(.35, th.near); gr.addColorStop(1, mix(th.near, th.dirtDk, .35));
     g.fillStyle = gr; g.beginPath(); g.moveTo(0, LH); for (let x = 0; x <= W; x += 6) g.lineTo(x, top(x)); g.lineTo(W, LH); g.fill();
+    if (th.puffy) { const r = H * .045; for (let x = 0; x <= W + r; x += r * 1.25) { g.fillStyle = th.near; g.beginPath(); g.arc(x, top(x) + r * .35, r, 0, TAU); g.fill(); g.fillStyle = th.nearLit; g.beginPath(); g.arc(x - r * .25, top(x), r * .55, 0, TAU); g.fill(); } }
     L.near = c; L.nearH = LH; L.nearBottom = mix(th.near, th.dirtDk, .35);
   }
   // 하늘 (세로 그라데이션 + 별)
@@ -162,6 +203,16 @@ function tree(g, x, gy, r, th, sd) {
     g.strokeStyle = th.trunk; arm(-1, h * .45, h * .3); arm(1, h * .62, h * .24);
     g.fillStyle = th.trunk; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, gy - h, w, h, w / 2) : g.rect(x - w / 2, gy - h, w, h); g.fill();
     g.fillStyle = th.treeLit; g.fillRect(x - w * .3, gy - h + w * .4, w * .2, h - w * .6);
+    return;
+  }
+  if (th.kind === 'none') return;
+  if (th.kind === 'shroom') {
+    const h = r * (1.3 + hashI(sd, 3) * .8), cw = r * (.8 + hashI(sd, 4) * .4);
+    g.fillStyle = th.trunk; g.beginPath(); g.roundRect ? g.roundRect(x - r * .14, gy - h, r * .28, h, r * .1) : g.rect(x - r * .14, gy - h, r * .28, h); g.fill();
+    const col = hashI(sd, 6) < .5 ? th.tree : '#8a5ac8', lit = col === th.tree ? th.treeLit : '#b48ae8';
+    g.fillStyle = col; g.beginPath(); g.ellipse(x, gy - h, cw, cw * .62, 0, Math.PI, TAU); g.fill();
+    g.fillStyle = lit; g.beginPath(); g.ellipse(x - cw * .25, gy - h - cw * .22, cw * .45, cw * .26, -.3, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,240,.85)'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + (k - 1) * cw * .5, gy - h - cw * (.2 + hashI(sd, k + 7) * .25), cw * .1, 0, TAU); g.fill(); }
     return;
   }
   if (th.kind === 'dead') {
@@ -349,7 +400,7 @@ export function createHD() {
       // 1) 땅 2) 특수 타일 (특수 타일이 땅 위에 겹쳐 보이도록)
       for (let pass = 0; pass < 2; pass++)
         for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-          const v = map.get(tx, ty); if (!v || v === 11) continue;
+          const v = map.get(tx, ty); if (!v || v === 11 || v === 12) continue;
           if (pass === 0 && isG(v)) {
             const m = { u: isG(map.get(tx, ty - 1)) || ty === 0, d: isG(map.get(tx, ty + 1)) || ty === map.h - 1, l: isG(map.get(tx - 1, ty)), r: isG(map.get(tx + 1, ty)) };
             const depth = ground[ty * map.w + tx] - 1, vv = (tx * 7 + ty * 3) % 3;

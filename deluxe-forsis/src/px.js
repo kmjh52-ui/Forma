@@ -118,6 +118,62 @@ THEME.volcano = {
     litClamp: 0.9, toe: [0.02, 0.015, 0.02, 5], actorLight: [0.2, 0.15, 0.15], emissiveGain: 0.7,
   },
 };
+THEME.forest = {
+  sky: R.skyDay, grass: R.grass, dirt: R.dirt, far: R.pine, hill: R.leaf, tree: R.pink, cloud: R.cloud, snow: false,
+  haze: { preset: 'day', color: 0xbfe8d0 },
+  key: { azimuth: 55, elevation: 50 },
+  env: {
+    sky: { top: [0.1, 0.36, 0.4], bottom: [0.84, 0.94, 0.8] },
+    ambient: { near: [0.24, 0.32, 0.3], far: [0.4, 0.52, 0.48] },
+    sun: { color: [1.0, 0.96, 0.84], intensity: 1.3 },
+    gi: { sky: [0.16, 0.18, 0.24], skyBelow: 0.2, emissiveGain: 2.4 },
+    rim: { plane: true, width: 1, color: [0.9, 1.0, 0.8], gain: 1.0 },
+    bloom: { threshold: 0.92, intensity: 1.2, radius: 5, halo: 0, quant: 0.05 },
+    litClamp: 1.0, toe: [0.02, 0.025, 0.04, 5], actorLight: [0.2, 0.2, 0.24], emissiveGain: 0.6,
+  },
+};
+THEME.sky = {
+  sky: R.skyDay, grass: R.cloud, dirt: R.cloud, far: R.cloud, hill: R.cloud, tree: R.cloud, cloud: R.cloud, snow: true,
+  haze: { preset: 'day', color: 0xe0f0ff },
+  key: { azimuth: 50, elevation: 55 },
+  env: {
+    sky: { top: [0.06, 0.3, 0.8], bottom: [0.92, 0.97, 1.0] },
+    ambient: { near: [0.34, 0.38, 0.48], far: [0.55, 0.6, 0.72] },
+    sun: { color: [1.0, 0.98, 0.92], intensity: 1.3 },
+    gi: { sky: [0.16, 0.18, 0.24], skyBelow: 0.2, emissiveGain: 2.4 },
+    rim: { plane: true, width: 1, color: [1.0, 1.0, 0.95], gain: 1.0 },
+    bloom: { threshold: 0.92, intensity: 1.2, radius: 5, halo: 0, quant: 0.05 },
+    litClamp: 1.0, toe: [0.02, 0.025, 0.04, 5], actorLight: [0.2, 0.2, 0.24], emissiveGain: 0.6,
+  },
+};
+THEME.haunt = {
+  sky: R.skyDusk, grass: R.duskGrass, dirt: R.duskDirt, far: R.duskRock, hill: R.duskRock, tree: R.duskRock, cloud: R.skyDusk, snow: false,
+  haze: { color: 0x5a3a7a, to: 0.6 },
+  key: { azimuth: 150, elevation: 30, behind: true },
+  env: {
+    sky: { top: [0.01, 0.01, 0.05], bottom: [0.3, 0.2, 0.42] },
+    ambient: { near: [0.1, 0.08, 0.18], far: [0.22, 0.18, 0.34] },
+    sun: { color: [0.75, 0.72, 1.0], intensity: 0.9 },
+    gi: { sky: [0.16, 0.18, 0.24], skyBelow: 0.2, emissiveGain: 2.4 },
+    rim: { plane: true, width: 1, color: [0.7, 0.6, 1.0], gain: 1.0 },
+    bloom: { threshold: 0.92, intensity: 1.2, radius: 5, halo: 0, quant: 0.05 },
+    litClamp: 1.0, toe: [0.02, 0.025, 0.04, 5], actorLight: [0.2, 0.2, 0.24], emissiveGain: 0.6,
+  },
+};
+THEME.castle = {
+  sky: R.skyDusk, grass: R.frost, dirt: R.iron, far: R.duskRock, hill: R.duskRock, tree: R.duskRock, cloud: R.skyDusk, snow: false,
+  haze: { color: 0x9a6a8a, to: 0.6 },
+  key: { azimuth: 140, elevation: 28, behind: true },
+  env: {
+    sky: { top: [0.02, 0.02, 0.08], bottom: [0.85, 0.42, 0.46] },
+    ambient: { near: [0.14, 0.12, 0.2], far: [0.3, 0.24, 0.36] },
+    sun: { color: [1.0, 0.8, 0.7], intensity: 1.1 },
+    gi: { sky: [0.16, 0.18, 0.24], skyBelow: 0.2, emissiveGain: 2.4 },
+    rim: { plane: true, width: 1, color: [1.0, 0.75, 0.6], gain: 1.0 },
+    bloom: { threshold: 0.92, intensity: 1.2, radius: 5, halo: 0, quant: 0.05 },
+    litClamp: 1.0, toe: [0.02, 0.025, 0.04, 5], actorLight: [0.2, 0.2, 0.24], emissiveGain: 0.6,
+  },
+};
 const PLANES = [{ name: 'near', z: 0.68 }, { name: 'mid', z: 0.8 }, { name: 'far', z: 0.92 }];
 const STACKS = {};
 function stackOf(name) {
