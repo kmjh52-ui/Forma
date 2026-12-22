@@ -4117,10 +4117,10 @@ const stroke2 = (q, dark, lite, w1, w2) => { q.lineCap = 'round'; q.lineJoin = '
 // 등 뒤 망토 (닌자·그래비티)
 function capeHD(q, s, p, t, c1, c2) {
   const run = Math.min(1, Math.abs(p.vx || 0) / 2.4), air = p.on === false ? 1 : 0, wv = Math.sin(t * (.12 + run * .2)) * (4 + run * 5);
-  const nx = s.cxH - 14, ny = s.gy + s.gh * .55, L = Math.min(s.bot - 34, s.gy + s.gh * 1.45) - ny, bx = nx - 36 - run * 26 - air * 8;
+  const nx = s.cxH - 14, ny = s.gy + s.gh * .55, L = Math.min(s.bot - 16, s.gy + s.gh * 1.9) - ny, bx = nx - 36 - run * 26 - air * 8;
   q.beginPath(); q.moveTo(nx + 30, ny + 8);
   q.quadraticCurveTo(nx - 20 - run * 10, ny - 2, bx + wv, ny + L * (1 - run * .3));
-  const hem = 4; for (let i = 1; i <= hem; i++) { const k = i / hem, X = bx + wv + (nx + 12 - bx - wv) * k, Y = ny + L * (1 - run * .3) * (1 - k) + (ny + L - 6) * k; q.lineTo(X - 4, Y + (i % 2 ? 7 : 0)); }
+  const hem = 4; for (let i = 1; i <= hem; i++) { const k = i / hem, X = bx + wv + (nx + 12 - bx - wv) * k, Y = ny + L * (1 - run * .3) * (1 - k) + (L - 6) * k; q.lineTo(X - 4, Y + (i % 2 ? 7 : 0)); }
   q.quadraticCurveTo(nx + 22, ny + L * .45, nx + 30, ny + 8); q.closePath();
   q.fillStyle = c1; q.fill(); q.lineWidth = 3; q.strokeStyle = '#141420'; q.lineJoin = 'round'; q.stroke();
   q.beginPath(); q.moveTo(nx + 6, ny + 8); q.quadraticCurveTo(nx - 14, ny + L * .3, bx + 10 + wv * .8, ny + L * (.9 - run * .3));  q.lineWidth = 2.4; q.strokeStyle = c2; q.stroke();
