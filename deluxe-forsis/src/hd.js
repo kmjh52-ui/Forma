@@ -72,6 +72,14 @@ export const HD_THEME = {
     near: '#262644', nearLit: '#36365a', cloud: '#e8a0b0', cloudShade: '#8a5a80',
     dirt: '#5a5a72', dirtDk: '#24243a', pebble: '#4a4a62', pebbleLit: '#9a9ab8', grass: '#8a8aa8', grassLit: '#c8c8e0', grassDk: '#4e4e70',
     flowers: ['#ffe066'], tint: 'rgba(255,170,150,.04)', kind: 'none'
+  },
+  // 수정 동굴: 해 대신 천장의 종유석, 먼 곳엔 빛나는 수정 기둥, 가까이엔 수정 덤불
+  cave: {
+    sky: ['#070a18', '#121a34', '#24345a'], sun: { x: .5, y: -2, r: .01, c: '#000000', glow: '#000000' }, noSun: true, cave: true,
+    far: '#1a2244', farLit: '#2e3e70', farSnow: null, mid: '#1c2442', midLit: '#2c3a64', tree: '#2a6a9a', treeLit: '#6ab8e0', trunk: '#5a3a9a',
+    near: '#181e36', nearLit: '#26304e', cloud: '#2a3354', cloudShade: '#121830',
+    dirt: '#45456a', dirtDk: '#191a2c', pebble: '#30324a', pebbleLit: '#7a80a8', grass: '#5a6890', grassLit: '#a4b8e0', grassDk: '#333e62',
+    flowers: ['#8af4ff', '#d0a8ff'], tint: 'rgba(70,110,255,.07)', kind: 'crystal'
   }
 };
 
@@ -88,7 +96,20 @@ function bakeBackground(th, H, seed) {
   // 구름 (하늘 위쪽)
   {
     const c = layerCanvas(W, H), g = c.getContext('2d');
-    const n = 7;
+    const n = th.cave ? 0 : 7;
+    if (th.cave) {   // 천장: 들쭉날쭉 늘어진 종유석 + 군데군데 수정 반짝임
+      g.fillStyle = th.cloudShade; g.fillRect(0, 0, W, H * .05);
+      let x = 0, i = 0;
+      while (x < W) {
+        const w = H * (.02 + hashI(i, seed + 31) * .035), len = H * (.04 + hashI(i, seed + 32) * .16), lit = hashI(i, seed + 33) < .5;
+        for (const off of [0, W]) {
+          const X = x - off; g.fillStyle = th.cloudShade; g.beginPath(); g.moveTo(X - w, H * .04); g.lineTo(X + w, H * .04); g.lineTo(X + w * .15, H * .04 + len); g.closePath(); g.fill();
+          g.fillStyle = th.cloud; g.beginPath(); g.moveTo(X - w, H * .04); g.lineTo(X - w * .2, H * .04); g.lineTo(X + w * .1, H * .04 + len * .92); g.closePath(); g.fill();
+          if (lit) { const gy = H * .04 + len * .8, gl = g.createRadialGradient(X, gy, 0, X, gy, w * 2.2); gl.addColorStop(0, 'rgba(140,240,255,.55)'); gl.addColorStop(1, 'rgba(140,240,255,0)'); g.fillStyle = gl; g.fillRect(X - w * 2.2, gy - w * 2.2, w * 4.4, w * 4.4); g.fillStyle = '#c8f8ff'; g.beginPath(); g.arc(X + w * .1, gy, Math.max(1, w * .18), 0, TAU); g.fill(); }
+        }
+        x += w * (1.6 + hashI(i, seed + 34) * 2.4); i++;
+      }
+    }
     for (let i = 0; i < n; i++) {
       const x = (i + hashI(i, seed)) * W / n, y = H * (th.sun.y > .5 ? .25 + hashI(i, seed + 1) * .25 : .08 + hashI(i, seed + 1) * .3), s = H * (.035 + hashI(i, seed + 2) * .03);
       for (const dx of [0, W]) cloud(g, x - dx, y, s, th);
@@ -105,6 +126,14 @@ function bakeBackground(th, H, seed) {
       const x = pk.x + off, top = base - pk.h, L = x - pk.w, R = x + pk.w, mx = x + pk.w * .12;
       if (R < 0 || L > W) continue;
       if (th.puffy) { const r = pk.h * .32; for (let k = 0; k < 5; k++) { const bx = x + (k - 2) * r * .9, by = base - r * (.5 + (2 - Math.abs(k - 2)) * .45); g.fillStyle = th.far; g.beginPath(); g.arc(bx, by + r * .1, r, 0, TAU); g.fill(); g.fillStyle = th.farLit; g.beginPath(); g.arc(bx - r * .2, by - r * .1, r * .75, 0, TAU); g.fill(); } continue; }
+      if (th.cave) {   // 빛나는 수정 기둥 (육각 기둥 + 뾰족한 끝)
+        const tw = pk.w * .16, tip = pk.h * .3;
+        const gl = g.createRadialGradient(x, top + tip, 0, x, top + tip, pk.h * .7); gl.addColorStop(0, 'rgba(110,200,255,.28)'); gl.addColorStop(1, 'rgba(110,200,255,0)'); g.fillStyle = gl; g.fillRect(x - pk.h * .7, top - pk.h * .4, pk.h * 1.4, pk.h * 1.4);
+        g.fillStyle = th.far; g.beginPath(); g.moveTo(x - tw, base); g.lineTo(x - tw, top + tip); g.lineTo(x, top); g.lineTo(x + tw, top + tip); g.lineTo(x + tw, base); g.fill();
+        g.fillStyle = th.farLit; g.beginPath(); g.moveTo(x - tw, base); g.lineTo(x - tw, top + tip); g.lineTo(x, top); g.lineTo(x - tw * .1, base); g.fill();
+        g.strokeStyle = 'rgba(150,230,255,.45)'; g.lineWidth = Math.max(1, H * .003); g.beginPath(); g.moveTo(x - tw * .55, base); g.lineTo(x - tw * .55, top + tip * 1.1); g.lineTo(x - tw * .1, top + tip * .3); g.stroke();
+        continue;
+      }
       if (th.towers || th.spires) {
         const tw = pk.w * (th.towers ? .3 : .2), roof = pk.h * (th.towers ? .28 : .45);
         g.fillStyle = th.far; g.fillRect(x - tw, top + roof, tw * 2, base - top - roof + 2);
@@ -206,6 +235,18 @@ function tree(g, x, gy, r, th, sd) {
     return;
   }
   if (th.kind === 'none') return;
+  if (th.kind === 'crystal') {   // 수정 덤불: 크기 다른 수정 서너 개 + 은은한 빛
+    const gl = g.createRadialGradient(x, gy - r * .6, 0, x, gy - r * .6, r * 1.8); gl.addColorStop(0, 'rgba(120,230,255,.18)'); gl.addColorStop(1, 'rgba(120,230,255,0)'); g.fillStyle = gl; g.fillRect(x - r * 1.8, gy - r * 2.4, r * 3.6, r * 3.6);
+    const n = 3 + (hashI(sd, 3) < .5), purple = hashI(sd, 8) < .35;
+    for (let k = 0; k < n; k++) {
+      const a = (k - (n - 1) / 2) * .38 + (hashI(sd, k + 4) - .5) * .2, h = r * (1.1 + hashI(sd, k + 9) * .9) * (k === 1 ? 1.3 : 1), w = r * .22;
+      g.save(); g.translate(x + (k - (n - 1) / 2) * r * .3, gy); g.rotate(a);
+      g.fillStyle = purple ? th.trunk : th.tree; g.beginPath(); g.moveTo(-w, 0); g.lineTo(-w, -h * .75); g.lineTo(0, -h); g.lineTo(w, -h * .75); g.lineTo(w, 0); g.fill();
+      g.fillStyle = purple ? '#9a7ad0' : th.treeLit; g.beginPath(); g.moveTo(-w, 0); g.lineTo(-w, -h * .75); g.lineTo(0, -h); g.lineTo(-w * .15, 0); g.fill();
+      g.restore();
+    }
+    return;
+  }
   if (th.kind === 'shroom') {
     const h = r * (1.3 + hashI(sd, 3) * .8), cw = r * (.8 + hashI(sd, 4) * .4);
     g.fillStyle = th.trunk; g.beginPath(); g.roundRect ? g.roundRect(x - r * .14, gy - h, r * .28, h, r * .1) : g.rect(x - r * .14, gy - h, r * .28, h); g.fill();
@@ -377,9 +418,11 @@ export function createHD() {
       g.drawImage(BG.sky, 0, 0, W, Hs);
       if (th.stars) { g.fillStyle = 'rgba(255,246,220,.8)'; for (let i = 0; i < 60; i++) { const x = hashI(i, 1) * W, y = hashI(i, 2) * Hs * .45, tw = .5 + .5 * Math.sin(t * 2 + i); g.globalAlpha = .4 + tw * .6; g.fillRect(x, y, Hs * .003, Hs * .003); } g.globalAlpha = 1; }
       const sun = th.sun, sx = sun.x * W, sy = sun.y * Hs, sr = sun.r * Hs;
-      const gl = g.createRadialGradient(sx, sy, sr * .5, sx, sy, sr * 4); gl.addColorStop(0, rgba(sun.glow, .55)); gl.addColorStop(1, rgba(sun.glow, 0));
-      g.fillStyle = gl; g.fillRect(sx - sr * 4, sy - sr * 4, sr * 8, sr * 8);
-      g.fillStyle = sun.c; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
+      if (!th.noSun) {
+        const gl = g.createRadialGradient(sx, sy, sr * .5, sx, sy, sr * 4); gl.addColorStop(0, rgba(sun.glow, .55)); gl.addColorStop(1, rgba(sun.glow, 0));
+        g.fillStyle = gl; g.fillRect(sx - sr * 4, sy - sr * 4, sr * 8, sr * 8);
+        g.fillStyle = sun.c; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
+      }
       const lay = (img, f, fy, LH) => {
         const ox = -(((camX * S * f) % BG.W) + BG.W) % BG.W, oy = Hs - LH + (maxCamY - camY) * S * fy;
         for (let x = ox; x < W; x += BG.W) g.drawImage(img, Math.floor(x), Math.round(oy));

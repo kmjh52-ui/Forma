@@ -174,6 +174,20 @@ THEME.castle = {
     litClamp: 1.0, toe: [0.02, 0.025, 0.04, 5], actorLight: [0.2, 0.2, 0.24], emissiveGain: 0.6,
   },
 };
+THEME.cave = {
+  sky: R.frost, grass: R.frost, dirt: R.iron, far: R.volt, hill: R.frost, tree: R.ice, cloud: R.frost, snow: false, cave: true,
+  haze: { color: 0x2a3a6a, to: 0.6 },
+  key: { azimuth: 150, elevation: 34, behind: true },
+  env: {
+    sky: { top: [0.005, 0.008, 0.03], bottom: [0.08, 0.14, 0.3] },
+    ambient: { near: [0.1, 0.12, 0.2], far: [0.18, 0.22, 0.36] },
+    sun: { color: [0.6, 0.85, 1.0], intensity: 0.8 },
+    gi: { sky: [0.1, 0.14, 0.24], skyBelow: 0.2, emissiveGain: 2.8 },
+    rim: { plane: true, width: 1, color: [0.6, 0.9, 1.0], gain: 1.1 },
+    bloom: { threshold: 0.88, intensity: 1.4, radius: 6, halo: 0, quant: 0.05 },
+    litClamp: 0.95, toe: [0.02, 0.025, 0.05, 5], actorLight: [0.2, 0.22, 0.3], emissiveGain: 0.7,
+  },
+};
 const PLANES = [{ name: 'near', z: 0.68 }, { name: 'mid', z: 0.8 }, { name: 'far', z: 0.92 }];
 const STACKS = {};
 function stackOf(name) {
@@ -245,6 +259,20 @@ function paintSky(S, th, seed) {
   if (th === THEME.dusk) {
     for (let i = 0; i < 70; i++) { const x = (hashI(i, 1) * S.w) | 0, y = (hashI(i, 2) * S.h * 0.5) | 0; S.put(x, y, i % 3 ? 0xfff6dc : 0xc8d8ff); }
   }
+  if (th.cave) {   // 동굴: 해·구름 대신 천장에서 늘어진 종유석과 반짝이는 수정 점
+    const dk = th.sky[0], c1 = th.cloud[2], c2 = th.cloud[Math.min(th.cloud.length - 1, 5)], gl = th.tree[th.tree.length - 1];
+    S.rect(0, 0, S.w, 6, dk);
+    for (let x = 0, i = 0; x < S.w; i++) {
+      const w = 3 + ((hashI(i, seed + 31) * 6) | 0), len = 10 + ((hashI(i, seed + 32) * 46) | 0);
+      for (let y = 0; y < len; y++) { const hw = Math.max(0, Math.round(w * (1 - y / len))); S.rect(x - hw, 5 + y, hw * 2 + 1, 1, dk); if (hw > 0) S.rect(x - hw, 5 + y, Math.max(1, hw >> 1), 1, c1); }
+      if (hashI(i, seed + 33) < 0.45) { S.brush({ z: 1, emis: 160 }); S.put(x, 5 + len - 2, gl); S.brush({ z: 1, emis: 0 }); }
+      x += w * 2 + 3 + ((hashI(i, seed + 34) * 14) | 0);
+    }
+    S.brush({ z: 1, emis: 120 });
+    for (let i = 0; i < 40; i++) S.put((hashI(i, seed + 40) * S.w) | 0, (8 + hashI(i, seed + 41) * S.h * 0.6) | 0, i % 3 ? c2 : gl);
+    S.brush({ z: 1, emis: 0 });
+    return;
+  }
   // 해
   const sx = Math.round(S.w * (th === THEME.dusk ? 0.3 : 0.72)), sy = Math.round(S.h * (th === THEME.dusk ? 0.6 : 0.22));
   S.brush({ z: 1, emis: 140 });
@@ -289,7 +317,16 @@ function paintHills(M, th, plane, seed, amp, base, trees) {
   for (let i = 0; x < M.w - 8; i++) {
     const r = Math.round((trees ? 7 : 5) + hashI(i, seed + 2) * (trees ? 7 : 4)), gy = top[Math.min(M.w - 1, x)] + 2;
     if (hashI(i, seed + 3) < (trees ? 0.75 : 0.5)) {
-      if (trees) {
+      if (th.cave) {   // 수정 덤불: 뾰족한 수정 두세 개
+        const n = 2 + ((hashI(i, seed + 4) * 2) | 0);
+        for (let k = 0; k < n; k++) {
+          const cx = x + Math.round((k - (n - 1) / 2) * r * 0.55), h = Math.round(r * (1.2 + hashI(i * 5 + k, seed + 5) * 1.1)), w = Math.max(2, Math.round(r * 0.28)), lean = Math.round((k - (n - 1) / 2) * r * 0.3);
+          paintSurface(M, shapePoly([cx - w, gy, cx + w, gy, cx + w + lean, gy - h + w, cx + lean, gy - h, cx - w + lean, gy - h + w]), formPlane({ pitch: -20 }),
+            { ramp: th.tree, body: 5 + (k & 1), detail: plane.detail, seed: seed + i }, { ztest: false });
+          paintSurface(M, shapePoly([cx - w, gy, cx, gy, cx + lean, gy - h, cx - w + lean, gy - h + w]), formPlane({ pitch: -20 }),
+            { ramp: th.tree, body: 8, detail: plane.detail, seed: seed + i }, { ztest: false });
+        }
+      } else if (trees) {
         const tw = Math.max(2, r >> 2), th2 = r + 2;
         paintSurface(M, shapeRect(x - (tw >> 1), gy - th2, tw, th2), formRound({ of: 'cylinder', box: [x - (tw >> 1), gy - th2, tw, th2] }), { ramp: th.dirt, body: 3, detail: plane.detail });
         const lobes = 2 + ((hashI(i, seed + 4) * 3) | 0);
