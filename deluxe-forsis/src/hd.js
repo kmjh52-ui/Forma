@@ -297,6 +297,7 @@ function panelTile(g, th, m, tx, ty) {
   const x0 = m.l ? -.6 : 0, x1 = m.r ? 16.6 : 16, y0 = m.u ? -.6 : 0, y1 = m.d ? 16.6 : 16, odd = ((tx + (ty >> 1)) % 2 + 2) % 2, G = g.createLinearGradient(0, 0, 0, 16); G.addColorStop(0, th.dirt); G.addColorStop(1, th.pebble); g.fillStyle = G; g.fillRect(x0, y0, x1 - x0, y1 - y0);
   g.fillStyle = rgba(th.dirtDk, .5); if (ty % 2 || !m.d) g.fillRect(x0, 15.2, x1 - x0, .9); if (odd || !m.r) g.fillRect(15.2, y0, .9, y1 - y0); g.fillStyle = rgba(th.pebbleLit, .35); if (!(ty % 2)) g.fillRect(x0, .2, x1 - x0, .7); if (!odd) g.fillRect(.2, y0, .7, y1 - y0);
   g.fillStyle = rgba(th.pebbleLit, .8); g.beginPath(); g.arc(odd ? 12.6 : 3.4, ty % 2 ? 12.6 : 3.4 + (m.u ? 0 : 5), 1, 0, TAU); g.fill(); g.fillStyle = rgba(th.dirtDk, .55); if (!m.l) g.fillRect(0, y0, 1.1, y1 - y0); if (!m.r) g.fillRect(14.9, y0, 1.1, y1 - y0); if (!m.d) g.fillRect(x0, 14.4, x1 - x0, 1.6);
+  if (th.under && !m.d) { g.fillStyle = rgba(th.dirtDk, .8); g.fillRect(x0, 11.6, x1 - x0, 5); g.fillStyle = th.under; g.fillRect(x0, 12.6, x1 - x0, 4); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x0, 15.6, x1 - x0, 1); }
   if (!m.u) { const a = x0 - (m.l ? 0 : .8), w = x1 - x0 + (m.l ? 0 : .8) + (m.r ? 0 : .8); g.fillStyle = th.grassDk; g.fillRect(a, -.6, w, 5.4); g.fillStyle = th.grass; g.fillRect(a, -.6, w, 4); g.fillStyle = th.grassLit; g.fillRect(a, -.6, w, 1.2); }
 }
 function groundTile(g, th, m, depth, v, tx, ty) {
