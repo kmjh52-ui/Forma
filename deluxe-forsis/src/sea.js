@@ -15,8 +15,9 @@ SEA_THEME.kelp = { ...SEA_THEME.reef, dirt: '#7a8a5a', dirtDk: '#2a3a2a', pebble
 SEA_THEME.pearl = { ...SEA_THEME.reef, dirt: '#e8b0c8', dirtDk: '#7a4a74', pebble: '#d090b4', pebbleLit: '#fff0f8', grass: '#fff2dc', grassLit: '#ffffff', grassDk: '#e8b8c8', sea: { c: ['#a4e4ff', '#7ea8f0', '#6a68c8'], hill: ['rgba(120,130,215,.5)', 'rgba(96,96,190,.62)'], tint: '130,160,250', decor: ['branch', 'star', 'fan', 'tube', 'star', 'branch'], ray: .2 } };
 SEA_THEME.deep = { ...SEA_THEME.reef, dirt: '#4a5a92', dirtDk: '#151a3a', pebble: '#364478', pebbleLit: '#8aa0dc', grass: '#6a86c8', grassLit: '#b8d0ff', grassDk: '#34488a', sea: { c: ['#3a62a8', '#1e3678', '#101c48'], hill: ['rgba(14,24,70,.6)', 'rgba(8,14,48,.75)'], tint: '40,70,150', decor: ['tube', 'weed', 'star', 'branch'], ray: 0 } };
 SEA_THEME.ice = { ...SEA_THEME.reef, sky: ['#4a7cc0', '#8fbce6', '#e8f4fd'], far: '#8ea4c4', farLit: '#c4d4e8', farSnow: '#ffffff', mid: '#c8d8ea', midLit: '#eaf2fa', dirt: '#94c4ea', dirtDk: '#2e5a8c', pebble: '#7ab0dc', pebbleLit: '#e8f8ff', grass: '#f4fbff', grassLit: '#ffffff', grassDk: '#b8dcf4', sea: { c: ['#9ae4f4', '#4aa4d8', '#2a62a8'], hill: ['rgba(120,180,220,.5)', 'rgba(70,130,190,.6)'], tint: '110,190,240', decor: ['star', 'weed', 'tube', 'star'], ray: .2 } };
+SEA_THEME.city = { ...SEA_THEME.reef, sky: ['#5a6ab0', '#a894c8', '#ffd8b8'], sun: { x: .7, y: .2, r: .05, c: '#fff2c8', glow: '#ffd890' }, far: '#8a84b4', farLit: '#b8a8cc', mid: '#7a86b0', midLit: '#a0a8cc', dirt: '#8c9ab4', dirtDk: '#2e3850', pebble: '#6e7c98', pebbleLit: '#c8d4e4', grass: '#9ac8a4', grassLit: '#d4f0cc', grassDk: '#5a8a74', sea: { c: ['#6ad0d8', '#3a8ab0', '#1e4c80'], hill: ['rgba(40,90,130,.28)', 'rgba(24,60,104,.34)'], tint: '70,160,200', decor: ['weed', 'tube', 'star', 'weed'], ray: .16 } };
 /** 도트 모드에서는 가까운 색의 옛 테마를 빌려 쓴다 */
-export const SEA_ALIAS = { reef: 'desert', wreck: 'desert', kelp: 'meadow', pearl: 'dusk', deep: 'cave', ice: 'snow' };
+export const SEA_ALIAS = { reef: 'desert', wreck: 'desert', kelp: 'meadow', pearl: 'dusk', deep: 'cave', ice: 'snow', city: 'castle' };
 
 /* ---------- 물속 배경 ---------- */
 export function drawSeaBack(g, S, x, y, w, h, top, ph, t) {   // S = 테마.sea, (x,y,w,h) = 보이는 곳, top = 물 높이
@@ -84,6 +85,8 @@ export const SEA_ENEMY = {
   glowJelly: { name: '등불 해파리', hp: 12, ab: 'beam', w: 14, h: 15, ai: 'jelly', shy: true, col: '#7affe0' },
   slidePen: { name: '미끌 펭귄', hp: 14, ab: 'ice', w: 14, h: 17, ai: 'tuck', sp: .5, col: '#4a6ab0' },
   hornFish: { name: '뿔고래 아기', hp: 16, ab: 'ice', w: 20, h: 12, ai: 'saw', sp: .5, col: '#a8dcf4' },
+  windFish: { name: '태엽 물고기', hp: 14, ab: 'spark', w: 17, h: 12, ai: 'saw', sp: .7, col: '#b8c8dc' },
+  gearCrab: { name: '톱니 방게', hp: 18, ab: 'hammer', w: 16, h: 14, ai: 'tuck', sp: .55, col: '#c87a3a' },
   boneFish: { name: '뼈다귀 물고기', hp: 12, ab: 'cutter', w: 18, h: 10, ai: 'swim', sp: 1.15, col: '#e8f0f4' },
   bubbleShrimp: { name: '방울새우', hp: 12, ab: 'bubble', w: 14, h: 12, ai: 'swim', sp: .45, bub: true, col: '#ff9ab0' },
   barrelCrab: { name: '통게', hp: 18, ab: 'hammer', w: 16, h: 14, ai: 'tuck', sp: .5, col: '#c08a4c' },
@@ -154,7 +157,7 @@ export function composeSea(theme, bgm, name, segs, o = {}) {
   // 물 위로 뛰어올라도 화면에 남게 하늘을 UP줄 더 얹는다
   for (const o of paint) { if (o[2]) o[2] += UP; else if (o[4] === 0) continue; o[4] += UP; } for (const e of ents) { if (e.y !== undefined) e.y += UP; if (e.y1 !== undefined) e.y1 += UP; }
   const st = o.start ? [o.start[0], o.start[1] + UP] : segs[0].start || (segs[0].p.length && segs[0].p[0][2] === 4 ? [3, 2 + UP] : [3, 12 + UP]);
-  paint.unshift(['rect', 0, FL + UP, x, HT + UP, '#']); return { w: x, h: HT + UP, floor: FL + UP, sea: (o.sea === undefined ? TOP : o.sea) + UP, theme, bgm, name, spawn: st, paint, ents, way: true, rock: !!o.rock, ...(o.dark ? { dark: o.dark } : {}), ...(o.slick ? { slick: true } : {}) };
+  paint.unshift(['rect', 0, FL + UP, x, HT + UP, '#']); return { w: x, h: HT + UP, floor: FL + UP, sea: (o.sea === undefined ? TOP : o.sea) + UP, theme, bgm, name, spawn: st, paint, ents, way: true, rock: !!o.rock, ...(o.dark ? { dark: o.dark } : {}), ...(o.slick ? { slick: true } : {}), ...(o.levels ? { levels: o.levels.map(v => v + UP) } : {}), ...(o.city ? { city: true } : {}) };
 }
 
 /* ---------- 2세계 스테이지 ---------- */
