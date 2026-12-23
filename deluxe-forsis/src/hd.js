@@ -657,6 +657,10 @@ export function drawItemHD(g, kind, x, y, t, abCol) {
     g.fillStyle = '#2a9ab8'; g.beginPath(); g.moveTo(X + 4.6, Y - 1.5); g.lineTo(X, Y + 6); g.lineTo(X, Y - .5); g.fill();
     g.strokeStyle = '#1a6a88'; g.lineWidth = .5; g.beginPath(); g.moveTo(X, Y - 6); g.lineTo(X + 4.6, Y - 1.5); g.lineTo(X, Y + 6); g.lineTo(X - 4.6, Y - 1.5); g.closePath(); g.stroke();
     if (t % 40 < 8) { g.fillStyle = '#ffffff'; sparkle(g, X - 2.5, Y - 4, 2.5); }
+  } else if (kind === 'key') {
+    const gl = g.createRadialGradient(X, Y, 1, X, Y, 11); gl.addColorStop(0, 'rgba(255,224,102,.6)'); gl.addColorStop(1, 'rgba(255,224,102,0)'); g.fillStyle = gl; g.fillRect(X - 11, Y - 11, 22, 22);
+    for (const [c, w] of [['#7a4a08', 3.4], ['#ffcc33', 2]]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.arc(X, Y - 3.4, 3, 0, TAU); g.moveTo(X, Y - .4); g.lineTo(X, Y + 6); g.moveTo(X, Y + 6); g.lineTo(X + 2.8, Y + 6); g.moveTo(X, Y + 3.4); g.lineTo(X + 2.2, Y + 3.4); g.stroke(); }
+    if (t % 40 < 8) { g.fillStyle = '#ffffff'; sparkle(g, X - 2.5, Y - 5.5, 2.5); }
   } else if (kind === 'candy') {
     g.fillStyle = '#e8e0d0'; g.fillRect(X - .5, Y + 2, 1, 5);
     const cs = ['#ff5a8a', '#ffe066', '#5ad8a0', '#5aa8ff'];

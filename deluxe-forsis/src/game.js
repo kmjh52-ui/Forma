@@ -1,3 +1,4 @@
+import { extendStages } from './zones.js';
 import { createGfx, Z, makeStyle, hexToLinear, materialId } from './px.js';
 import { createHD, drawSignHD, drawDoorHD, drawEnemyHD, drawItemHD, drawPedestalHD, star5Path, sparkle } from './hd.js';
 import HERO_HD from './hd/hero.json';
@@ -829,6 +830,7 @@ const STAGES = {
       ents: [{ t: 'boss', k: 'crystal', x: 19, y: 14 }, { t: 'food', x: 2, y: 13 }] }
   } }
 };
+extendStages(STAGES);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -841,10 +843,10 @@ let P = null;            // 플레이어
 let scene = 'title';     // title | play | pause | clear
 let fade = 0, fadeTo = null;
 
-function loadArea(stageId, areaName, keepPlayer) {
+function loadArea(stageId, areaName, keepPlayer, cp = 0) {   // cp: 중간 저장 자리(칸)
   const st = STAGES[stageId], a = st.areas[areaName];
   W.stage = st; W.areaName = areaName; W.area = a; W.map = buildMap(a);
-  W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null; W.winds = []; W.windT = 0; W.lavas = []; W.geysers = []; W.crust = []; W.hzT = 0; W.kos = []; W.plats = []; W.blinks = []; W.belts = []; W.springs = []; W.stals = [];
+  W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null; W.winds = []; W.windT = 0; W.lavas = []; W.geysers = []; W.crust = []; W.hzT = 0; W.kos = []; W.plats = []; W.blinks = []; W.belts = []; W.springs = []; W.battles = []; W.locks = []; W.keys = 0; W.fight = null; W.stals = [];
   const saved = Save.stage(stageId);
   for (const e of a.ents) {
     const x = e.x * T, y = e.y * T;
@@ -856,6 +858,14 @@ function loadArea(stageId, areaName, keepPlayer) {
     else if (e.t === 'lava') W.lavas.push({ x0: x, x1: e.x1 * T, y });
     else if (e.t === 'plat') { const q = { bx: e.x * T, by: e.y * T, w: (e.w || 2) * T, h: 6, ax: (e.ax || 0) * T, ay: (e.ay || 0) * T, per: e.per || 240, ph: e.ph || 0, dx: 0, dy: 0 }; q.x = q.bx - q.w / 2 + Math.sin(q.ph) * q.ax; q.y = q.by + Math.sin(q.ph) * q.ay; W.plats.push(q); }
     else if (e.t === 'blink') W.blinks.push({ tx: Math.floor(e.x), ty: e.y, w: e.w || 1, h: e.h || 1, ph: e.ph || 0, on: null });
+    else if (e.t === 'battle') W.battles.push({ x0: x, x1: e.x1 * T, waves: e.waves, st: 'idle', wave: 0, t: 0, foes: [] });
+    else if (e.t === 'lock') { W.locks.push({ x, tx: e.x, open: 0 }); for (let ty = 0; ty < 14; ty++) W.map.set(e.x, ty, 12); }
+    else if (e.t === 'key') W.items.push(item('key', x + 2, y + 2));
+    else if (e.t === 'ride') {   // 탈것: 올라타면 길(pts)을 따라 움직이고, 비워 두면 제자리로 돌아온다
+      const pts = [[e.x, e.y], ...e.pts].map(([a, b]) => [a * T, b * T]), len = [0];
+      for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      W.plats.push({ x, y, w: e.w * T, h: 6, dx: 0, dy: 0, pts, len, s: 0, idle: 0 });
+    }
     else if (e.t === 'belt') W.belts.push({ x0: x, x1: e.x1 * T, y, dir: e.dir });
     else if (e.t === 'stal') W.stals.push({ x: x + T / 2, y0: y, y, vy: 0, st: 'hang', t: 0 });
     else if (e.t === 'spring') W.springs.push({ x: x, y: y - 8, w: T, h: 8, t: 0 });
@@ -864,13 +874,21 @@ function loadArea(stageId, areaName, keepPlayer) {
     else if (e.t === 'crystal') { if (!W.crystals.has(e.id) && !saved.crystals.includes(e.id)) W.items.push(item('crystal', x + 2, y + 2, { id: e.id })); }
     else W.items.push(item(e.t, x + 2, y + 4));
   }
+  W.cp = cp;
+  if (cp) {   // 이미 지난 싸움터와 문은 열린 채로
+    for (const b of W.battles) if (b.x0 < cp * T) b.st = 'done';
+    for (const l of W.locks) if (l.x < cp * T) { l.open = 99; for (let ty = 0; ty < 14; ty++) W.map.set(l.tx, ty, 0); }
+    W.items = W.items.filter(i => i.kind !== 'key' || i.x > cp * T);
+    W.enemies = W.enemies.filter(e => Math.abs(e.x - cp * T) > 5 * T);
+  }
   if (HDMODE) { const nw = a.arena ? W.map.pw + 8 : 256; if (nw !== viewNeedW) { viewNeedW = nw; resize(); } }
-  const [sx, sy] = a.spawn;
+  const [sx, sy] = cp ? [cp, 12] : a.spawn;
   if (!keepPlayer || !P) P = makePlayer(sx * T + 2, sy * T + 2, P);
   else { Object.assign(P, { x: sx * T + 2, y: sy * T + 2, vx: 0, vy: 0, state: 'normal' }); P.spawn = { x: P.x, y: P.y }; P.safe = { ...P.spawn }; }
   Cam.snap(P, W.map);
   GFX.setArea({ map: W.map, theme: a.theme, signs: W.signs.map(sg => ({ x: sg.x, y: sg.y, w: signW(sg.s) })), doors: W.doors, seed: 7 });
   Sound.play(a.bgm);
+  if (a.way && !cp) toast(`${areaName === 'a2' ? 2 : 3}구역 · ${a.name}`, 2200);
 }
 function startStage(id) { document.body.classList.remove('title'); W.time = 0; W.crystals = new Set(); W.cleared = 0; P = null; loadArea(id, 'main'); scene = 'play'; }
 function goDoor(to) { fade = 1; fadeTo = () => { loadArea(W.stage.id, to, true); sfx.door(); }; }
@@ -906,6 +924,10 @@ function collect(it) {
   if (it.kind === 'food') { heal(25); FX.text(cx(it), it.y, '+25', '#9effa6'); }
   if (it.kind === 'tomato') { heal(999); FX.text(cx(it), it.y, '체력 가득!', '#ff8a8a'); }
   if (it.kind === 'candy') { P.candy = 600; sfx.transform(); toast('무적 캔디! 부딪히기만 해도 적을 물리쳐요'); }
+  if (it.kind === 'key') {
+    W.keys++; sfx.heal(); FX.stars(cx(it), cy(it), 10, '#ffe066'); FX.text(cx(it), it.y - 4, `열쇠 ${W.keys}/3`, '#ffe066');
+    if (W.keys >= 3) { const g = W.locks.find(g => !g.open); W.keys = 0; if (g) { g.open = 1; for (let ty = 0; ty < 14; ty++) W.map.set(g.tx, ty, 0); W.cp = g.tx + 2; sfx.fanfare(); toast('문이 열렸어요! · 중간 저장'); } }
+  }
   if (it.kind === 'crystal') { W.crystals.add(it.id); sfx.fanfare(); FX.stars(cx(it), cy(it), 10, '#8ff0ff'); toast(`스타 크리스탈 ${W.crystals.size + Save.stage(W.stage.id).crystals.filter(c => !W.crystals.has(c)).length} / ${W.stage.crystals}`); }
 }
 function heal(n) { P.hp = Math.min(P.maxHp, P.hp + n); sfx.heal(); FX.stars(cx(P), cy(P), 6, '#9effa6'); }
@@ -951,6 +973,7 @@ function updateEnemies() {
 // 세게 칠수록 멀리 밀려나고, 쓰러진 적은 맞은 방향으로 빙글빙글 날아가다 펑! 터진다
 function damageEnemy(e, dmg, dir, quiet) {
   if (e.dead) return;
+  if (e.big) { if (Loop.frame - (e.hitF ?? -99) < 9) return; e.hitF = Loop.frame; dmg = Math.min(dmg, 32); }
   e.hp -= dmg; e.flash = 8; if (!quiet) { Loop.hitstop = Math.max(Loop.hitstop, 3); sfx.hit(); }
   const kb = Math.min(3.6, 1 + dmg * .08);
   if (dir) {
@@ -1299,10 +1322,73 @@ function updateHazards() {
 //  · 컨베이어 벨트: 위에 서 있으면 한쪽으로 밀린다
 const BLK = { cyc: 240, warn: 120, off: 160 };
 const blinkOn = q => (W.hzT + q.ph) % BLK.cyc < BLK.off;
+const RIDE_SP = 1.15;
+// 싸움터: 들어서면 양쪽이 막히고, 물결마다 나오는 적을 모두 물리치면 열린다. '*'가 붙은 적은 대장
+function makeBig(e) {
+  const b = e.y + e.h, c = cx(e); e.big = true; e.w = Math.round(e.w * 1.8); e.h = Math.round(e.h * 1.8); e.x = c - e.w / 2; e.y = b - e.h; e.y0 = e.y; e.x0 = e.x; e.hp = e.maxHp = 120; e.safeT = 0; return e;
+}
+function updateBattles() {
+  W.fight = null;
+  for (const g of W.locks) {   // 닫힌 문: 위로도 못 넘는다
+    if (g.open) continue;
+    if (P.x + P.w > g.x && P.x < g.x + T) { P.x = cx(P) < g.x + T / 2 ? g.x - P.w : g.x + T; P.vx = 0; }
+  }
+  for (const b of W.battles) {
+    if (b.st === 'done') continue;
+    if (b.st === 'idle') {
+      if (cx(P) < b.x0 + T * 3 || cx(P) > b.x1 - T * 2) continue;
+      b.st = 'on'; b.wave = 0; b.t = 0; toast('모두 물리치면 길이 열려요!'); sfx.guard(); Cam.shake(2, 10);
+    }
+    W.fight = b; b.t++;
+    if (P.x < b.x0 + 2) { P.x = b.x0 + 2; P.vx = Math.max(0, P.vx); } else if (P.x + P.w > b.x1 - 2) { P.x = b.x1 - 2 - P.w; P.vx = Math.min(0, P.vx); }
+    const ks = b.waves[b.wave];
+    if (b.t === 1) b.spots = ks.map((k, i) => { let x = b.x0 + (b.x1 - b.x0) * (i + 1) / (ks.length + 1); if (Math.abs(x - cx(P)) < 44) x = cx(P) < (b.x0 + b.x1) / 2 ? Math.min(b.x1 - 30, cx(P) + 70 + i * 12) : Math.max(b.x0 + 30, cx(P) - 70 - i * 12); return x; });
+    if (b.t < 60) { if (b.t % 10 === 0) for (const x of b.spots) FX.add({ x, y: 13 * T, life: 14, max: 14, k: 'ring', r: 10, c: '#ffcc33' }); }   // 나올 자리 예고
+    else if (b.t === 60) {
+      b.foes = ks.map((k0, i) => {
+        const big = k0[0] === '*', k = big ? k0.slice(1) : k0, ai = ENEMY[k].ai;
+        spawnEnemy(k, b.spots[i] - ENEMY[k].w / 2, (ai === 'float' ? 12.6 : ai === 'fly' ? 12.2 : 14) * T); const e = W.enemies[W.enemies.length - 1]; if (big) makeBig(e);
+        FX.burst(cx(e), cy(e), '#ffe066', 12, 2.2); return e;
+      });
+      sfx.puff();
+    } else {
+      b.foes = b.foes.filter(e => !e.dead && W.enemies.includes(e));
+      for (const e of b.foes) { const lo = b.x0 + 4, hi = b.x1 - 4 - e.w; if (e.x < lo || e.x > hi) { e.x = clamp(e.x, lo, hi); e.x0 = clamp(e.x0, lo + 40, hi - 40); if (e.d.ai === 'walk') e.vx = (e.x <= lo ? 1 : -1) * Math.abs(e.d.sp || .5); } }
+      if (!b.foes.length) {
+        b.t = 0;
+        if (++b.wave >= b.waves.length) { b.st = 'done'; W.fight = null; W.cp = Math.round((b.x0 + b.x1) / 2 / T); sfx.fanfare(); toast('돌파! 길이 열렸어요 · 중간 저장'); FX.stars(cx(P), cy(P), 12); W.items.push(item('food', clamp(cx(P), b.x0 + 30, b.x1 - 30), 11 * T, { phys: true })); }
+      }
+    }
+  }
+}
+function drawGates() {
+  const F = RR.fx, t = Loop.frame;
+  for (const b of W.battles || []) if (b.st === 'on') for (const x of [b.x0, b.x1]) {
+    F.rect(x - 4, 0, 8, 14 * T, 0xff8a3a, .22 + .08 * Math.sin(t * .15)); F.rect(x - 1, 0, 2, 14 * T, 0xffe066, .9);
+    for (let y = (t * 1.2) % 16; y < 14 * T; y += 16) F.rect(x - 3, y, 6, 2, 0xffffff, .7);
+  }
+  const next = (W.locks || []).find(g => !g.open);
+  for (const g of W.locks || []) {
+    if (g.open > 40) continue; const up = g.open ? g.open / 40 : 0, H = 14 * T * (1 - up), a = 1 - up * .5;
+    F.rect(g.x + 1, 0, 14, H, 0x4a3a2a, a); F.rect(g.x + 3, 0, 4, H, 0xb07a44, a); F.rect(g.x + 9, 0, 4, H, 0xb07a44, a);
+    for (let y = H - 10; y > 0; y -= 32) F.rect(g.x, y, 16, 4, 0xffcc33, a);
+    if (!g.open) for (let i = 0; i < 3; i++) { const y = 11 * T + i * 12 - 10; F.circle(g.x + 8, y, 5, 0x2a1a10, 1); F.circle(g.x + 8, y, 3.4, g === next && i < W.keys ? 0xffe066 : 0x6a5a4a, 1); }
+  }
+  for (const g of W.locks || []) if (g.open) g.open++;
+}
 function updatePlats() {
   if (!W.plats || !W.plats.length) return;
   const t = (W.hzT + 1);
   for (const q of W.plats) {
+    if (q.pts) {
+      const on = P.plat === q && P.on; q.idle = on ? 0 : q.idle + 1;
+      if (on && cx(P) > q.x + 8) q.s = Math.min(q.len[q.len.length - 1], q.s + RIDE_SP); else if (q.idle > 90) q.s = Math.max(0, q.s - 5);
+      let i = 1; while (i < q.len.length - 1 && q.s > q.len[i]) i++;
+      const k = (q.s - q.len[i - 1]) / (q.len[i] - q.len[i - 1]), nx = q.pts[i - 1][0] + (q.pts[i][0] - q.pts[i - 1][0]) * k, ny = q.pts[i - 1][1] + (q.pts[i][1] - q.pts[i - 1][1]) * k;
+      q.dx = nx - q.x; q.dy = ny - q.y; q.x = nx; q.y = ny;
+      if (on) { const v = P.vx; P.vx = q.dx; moveX(W.map, P); P.vx = v; P.y += q.dy; }
+      continue;
+    }
     const a = t / q.per * Math.PI * 2 + q.ph, nx = q.bx - q.w / 2 + Math.sin(a) * q.ax, ny = q.by + Math.sin(a) * q.ay;
     q.dx = nx - q.x; q.dy = ny - q.y; q.x = nx; q.y = ny;
     if (P.plat === q && P.on) { const v = P.vx; P.vx = q.dx; moveX(W.map, P); P.vx = v; P.y += q.dy; }
@@ -2060,7 +2146,7 @@ function doInhale() {
     o.x += dx / d * Math.min(sp, d); o.y += dy / d * Math.min(sp, d); o.sucked = 2;
     return d < 11;
   };
-  for (const e of W.enemies) if (!e.dead && overlap(zone, e)) { if (pull(e)) { e.dead = true; capture(e.d.ab); } }
+  for (const e of W.enemies) if (!e.dead && !e.big && overlap(zone, e)) { if (pull(e)) { e.dead = true; capture(e.d.ab); } }
   for (const it of W.items) if (!it.dead && it.inh && overlap(zone, it)) { if (pull(it)) { it.dead = true; capture(it.content); } }
   // 가까운 별 블록은 떼어내서 빨아들인다
   const near = { x: p.face > 0 ? mx : mx - 44, y: my - 14, w: 44, h: 28 };
@@ -2366,9 +2452,9 @@ function hurtPlayer(dmg, fromX, force) {
     if (p.ability && dmg >= 10) dropAbility(Math.sign(cx(p) - fromX) * 1.8 || 1.8);
   }
   if (p.hp <= 0) {
-    toast('쓰러졌어요… 구역 처음부터 다시!');
+    toast(W.cp ? '쓰러졌어요… 중간 저장한 곳부터 다시!' : '쓰러졌어요… 구역 처음부터 다시!');
     p.hp = p.maxHp; p.ability = null; p.mouth = [];
-    fade = 1; fadeTo = () => loadArea(W.stage.id, W.areaName, true);
+    fade = 1; fadeTo = () => loadArea(W.stage.id, W.areaName, true, W.cp);
   }
   return true;
 }
@@ -3250,7 +3336,7 @@ function drawHUD() {
   // 크리스탈
   const sv = Save.stage(W.stage.id);
   for (let i = 0; i < W.stage.crystals; i++) {
-    const got = W.crystals.has(i) || sv.crystals.includes(i), x = 100 + i * 11, y = 28.5;
+    const got = W.crystals.has(i) || sv.crystals.includes(i), x = 125 - (W.stage.crystals - 1 - i) * 9.5, y = 28.5;
     if (got) { g.fillStyle = 'rgba(143,240,255,.3)'; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); }
     g.fillStyle = got ? '#8ff0ff' : 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 3.5, y); g.lineTo(x, y + 5); g.lineTo(x - 3.5, y); g.fill();
     if (got) { g.fillStyle = '#fff'; g.fillRect(x - 1, y - 2.5, 1, 2.5); }
@@ -3260,6 +3346,9 @@ function drawHUD() {
   const ly = vw < 430 ? 34 : 0;   // 좁은(세로) 화면에서는 위 버튼과 겹치지 않게 한 줄 아래로
   g.fillStyle = 'rgba(10,22,34,.62)'; rrect(g, vw / 2 - lw / 2, 6 + ly, lw, 28, 8); g.fill();
   txt(label, vw / 2, 14.5 + ly, 10, '#ffffff'); txt(fmt(W.time), vw / 2, 26.5 + ly, 8.5, '#cfefff');
+  // 싸움터·열쇠 안내
+  const lk = W.locks && W.locks.find(l => !l.open && l.x - P.x > -40 && l.x - P.x < 800), info = W.fight ? `남은 싸움 ${W.fight.waves.length - W.fight.wave}` : lk ? `열쇠 ${W.keys} / 3` : '';
+  if (info) { g.fillStyle = 'rgba(10,22,34,.72)'; rrect(g, 6, 40, 72, 16, 7); g.fill(); txt(info, 42, 48.5, 10, '#ffe066'); }
   // 보스 체력
   if (W.boss) {
     const b = W.boss, bw = Math.min(220, vw - 60), bx = vw / 2 - bw / 2, by = view.vh - 18;
@@ -3385,6 +3474,7 @@ function drawKarbai(p, scale = 1) {
   if (p.state === 'swallow') lite(fx, fy - 8, 0xffffff, 44, 1.2, 'point');
 }
 function drawEnemy(e) {
+  if (e.big && !e.kt) { FA(); RR.fx.ring(cx(e), cy(e), e.w / 2 + 2, 2, 0xffcc33, .8); drawBigBar(e); }
   const s = ESPR[e.k]; if (!s) { RR.fx.circle(cx(e), cy(e), e.w / 2, colN(e.d.col)[0], 1); return; }
   const bob = e.d.ai === 'walk' ? (Math.floor(e.t / 8) % 2) : 0;
   const x = Math.round(cx(e)), y = Math.round(e.y + e.h - s.height) - bob + (e.k === 'moth' || e.k === 'wingBird' ? 2 : 0);
@@ -3407,6 +3497,7 @@ function drawItem(it) {
     else if (it.kind === 'bit') lite(x + 6, y + 6, 0xffe066, 22, .6, 'point', .4);
     return;
   }
+  if (it.kind === 'key') { b.style(S_GLOW); b.rect(x + 1, y + 2, 6, 6, 0xffcc33); b.rect(x + 3, y + 4, 2, 2, 0x2a1408); b.rect(x + 7, y + 4, 6, 2, 0xffcc33); b.rect(x + 9, y + 6, 1, 2, 0xffcc33); b.rect(x + 12, y + 6, 1, 3, 0xffcc33); lite(x + 6, y + 5, 0xffe066, 28, .8, 'point', .4); return; }
   if (it.kind === 'abStar') {
     if (it.pedestal) { b.style(S_PROP); b.rect(x - 2, Math.round(it.y) + 14, 16, 3, 0x3a2a5a); b.rect(x - 1, Math.round(it.y) + 14, 14, 1, 0x8a7aba); }
     b.style(S_BRIGHT); blit(runsOf(ISPR.star), x + 2, y + 2); b.rect(x + 5, y + 6, 3, 2, colN(ABILITY[it.content].cap)[0]);
@@ -3640,6 +3731,7 @@ function drawVents() {
 }
 function drawDevices() {
   if (!W.plats) return;
+  drawGates();
   const F = RR.fx, B = RR.batch, t = Loop.frame, xa = Cam.x - 40, xb = Cam.x + view.vw + 40, sky = W.area && W.area.theme === 'sky'; FA();
   for (const b of W.belts) {
     const a = Math.max(b.x0, xa), e = Math.min(b.x1, xb); if (a >= e) continue;
@@ -3677,10 +3769,15 @@ function drawDevices() {
     F.ellipse(X, by - 5 - cap * .4, 9 + k * 2, cap + 1.5, 0xc83a7a, 1); F.ellipse(X - 1, by - 6 - cap * .6, 7 + k * 2, cap * .7 + .8, 0xff6aa8, 1);
     for (const d of [-4, 1, 5]) F.circle(X + d, by - 6 - cap * .5 + Math.abs(d) * .15, 1.1, 0xfff0f6, 1);
   }
+  for (const q of W.plats) if (q.pts) {   // 탈것이 지나는 길
+    const L = q.len[q.len.length - 1];
+    for (let s = 0, i = 1; s <= L; s += 14) { while (i < q.len.length - 1 && s > q.len[i]) i++; const k = (s - q.len[i - 1]) / (q.len[i] - q.len[i - 1]), X = q.pts[i - 1][0] + (q.pts[i][0] - q.pts[i - 1][0]) * k + q.w / 2, Y = q.pts[i - 1][1] + (q.pts[i][1] - q.pts[i - 1][1]) * k + 3; if (X > xa && X < xb) F.circle(X, Y, 1.3, 0xffe9a0, .75); }
+  }
   for (const q of W.plats) {
     if (q.x + q.w < xa || q.x > xb) continue;
     if (sky) { F.rect(q.x + 1, q.y + 1, q.w - 2, 6, 0xffcc33, 1); F.rect(q.x + 2, q.y + 7, q.w - 4, 2, 0xc08a1a, 1); for (let x = q.x + 4; x < q.x + q.w - 2; x += 6) F.circle(x, q.y + 1.5, 4, 0x9ab8de, 1); for (let x = q.x + 4; x < q.x + q.w - 2; x += 6) F.circle(x - .5, q.y + .8, 3.5, 0xffffff, 1); }
     else { F.rect(q.x, q.y, q.w, q.h, 0x3a3a52, 1); F.rect(q.x + 1, q.y, q.w - 2, 2, 0x9a9ac0, 1); F.rect(q.x + 2, q.y + 3, q.w - 4, 1, 0xffcc33, 1); }
+    if (q.pts) { const m = q.x + q.w / 2 + Math.sin(t * .12) * 2; for (const d of [-7, 0, 7]) F.tri(m + d - 2, q.y + 8, m + d - 2, q.y + 14, m + d + 3, q.y + 11, 0xffe066, .95); }
   }
 }
 function flameCol(x, top, base, t, a = 1) {
@@ -4188,10 +4285,14 @@ function designFront(ab, s, p, t, hand) {
   crestHD(ab, s, p, t);
 }
 
+function drawBigBar(e) { const F = RR.fx, w = 34, x = cx(e) - w / 2, y = e.y - 12; F.rect(x - 1, y - 1, w + 2, 5, 0x0a1622, .8); F.rect(x, y, w * Math.max(0, e.hp / e.maxHp), 3, 0xff8a3a, 1); }
 function drawEnemyHDw(e) {
   const fl = e.flash > 0 && e.flash % 2;
   if (fl) G0.globalAlpha = .45;
-  drawEnemyHD(G0, e, e.t, e.d.ab ? ABILITY[e.d.ab].cap : null);
+  if (e.big) {
+    const X = cx(e), Y = e.y + e.h; G0.save(); G0.translate(X, Y); G0.scale(1.8, 1.8); G0.translate(-X, -Y); drawEnemyHD(G0, e, e.t, null); G0.restore();
+    if (e.hp > 0 && !e.kt) drawBigBar(e);
+  } else drawEnemyHD(G0, e, e.t, e.d.ab ? ABILITY[e.d.ab].cap : null);
   G0.globalAlpha = 1;
   const x = cx(e), y = e.y + 4;
   if (e.k === 'sparkBall') lite(x, y, 0xffe14d, 34, .8 + Math.sin(e.t * .3) * .2, 'point', .5);
@@ -4204,6 +4305,7 @@ function drawItemHDw(it) {
   if (it.kind === 'abStar' && it.pedestal) drawPedestalHD(G0, x, it.y + 14);
   drawItemHD(G0, it.kind, x, y, it.t, it.kind === 'abStar' ? ABILITY[it.content].cap : null);
   if (it.kind === 'crystal') lite(x + 6, y + 6, 0x8ff0ff, 30, .7, 'point', .5);
+  if (it.kind === 'key') lite(x + 6, y + 6, 0xffe066, 30, .7, 'point', .5);
 }
 function drawBossHD(b) {
   if (b.dead && b.deadT > 100) return;
@@ -4309,13 +4411,15 @@ function update() {
   if (scene !== 'play' || fadeTo) return;
   if (Loop.hitstop > 0) { Loop.hitstop--; return; }
   Loop.frame++; W.time++; if (Loop.flash > 0) Loop.flash = Math.max(0, Loop.flash - .05);
-  updatePlats(); updatePlayer(); updateWind(); updateHazards(); updateStals(); updateEnemies(); updateBoss(); updateShots(); updateEShots(); updateItems(); FX.update();
+  updatePlats(); updatePlayer(); updateWind(); updateBattles(); updateHazards(); updateStals(); updateEnemies(); updateBoss(); updateShots(); updateEShots(); updateItems(); FX.update();
   // 보스방에서는 썬글라스맨과 보스를 함께 화면에 담는다
   if (W.area.arena && W.boss) { Cam.follow({ x: (cx(P) + cx(W.boss)) / 2 + view.vw * .05 - P.w / 2, y: P.y, w: P.w, h: P.h, face: 0 }, W.map); Cam.x = clamp(Cam.x, cx(P) - view.vw + 34, cx(P) - 34); Cam.clamp(W.map); }
   else Cam.follow(P, W.map);
+  if (W.fight) { const b = W.fight, lo = b.x0 - 12, hi = b.x1 + 12 - view.vw, to = lo < hi ? clamp(Cam.x, lo, hi) : (lo + hi) / 2; Cam.x += (to - Cam.x) * .25; Cam.clamp(W.map); }
 }
 let titleTap = false;
 cv.addEventListener('pointerdown', e => { Sound.init(); if (scene === 'title') { const r = cv.getBoundingClientRect(); titleTap = { x: (e.clientX - r.left) / r.width * view.vw }; } });
+for (const id of STAGE_ORDER) { const nx = nextStage(id); if (nx && Save.data.stages[id] && Save.data.stages[id].clear && !Save.data.unlocked.includes(nx)) Save.data.unlocked.push(nx); }
 const unlockedStages = () => STAGE_ORDER.filter(id => Save.data.unlocked.includes(id));
 // 타이틀에서 처음 고른 스테이지: 열린 것 중 아직 못 깬 첫 스테이지(다 깼으면 마지막)
 let titleSel = (() => { const un = STAGE_ORDER.filter(id => Save.data.unlocked.includes(id)); const f = un.find(id => !Save.stage(id).clear); return STAGE_ORDER.indexOf(f || un[un.length - 1] || '1-1'); })();
@@ -4394,4 +4498,4 @@ Sound.play('title');
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1) { for (let i = 0; i < n; i++) update(); render(); } };
+window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };
