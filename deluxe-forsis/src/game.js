@@ -11,6 +11,7 @@ import { palaceProps, STAGE28 } from './palace.js';
 import { stormProps, STAGE29 } from './storm.js';
 import { moonProps, drawHoles, STAGE31 } from './moon.js';
 import { MORE_AI } from './world3.js';
+import { throneProps, SHADE, STAGE39 } from './throne.js';
 import { keepProps, STAGE38 } from './keep.js';
 import { forestProps, STAGE37 } from './forest.js';
 import { mirrorProps, glint, mirHold, mirCatch, drawGlint, handMirror, STAGE36 } from './mirror.js';
@@ -19,6 +20,7 @@ import { neonProps, STAGE34 } from './neon.js';
 import { gearProps, STAGE33 } from './gear.js';
 import { scrapProps, magHold, magCling, junk, clump, horseshoe, STAGE32 } from './scrap.js';
 import { WORLD2T, drawWorld2 } from './world2.js';
+import { WORLD3T, drawWorld3 } from './world3t.js';
 import { INTRO, drawStory, storyLen } from './story.js';
 import { WORLD1, drawWorld1 } from './world1.js';
 import { PARTS, KITS, drawSuit, drawRescue, rescueLen, drawAlbum, albumCells, albumTabs, paintArmor, popcount } from './armor.js';
@@ -33,7 +35,7 @@ const HDR = createHD();
    0. 공통 설정 & 유틸
    ========================================================= */
 const T = 16, VH = 168;   // 논리 화면 높이(작을수록 캐릭터가 크게 보임)
-const cv = document.getElementById('c'), G0 = cv.getContext('2d');   // 글자·HUD용 겹침 캔버스
+const cv = document.getElementById('c'); let G0 = cv.getContext('2d');   // 글자·HUD용 겹침 캔버스
 const GFX = HDMODE ? { resize() { }, setArea(A) { HDR.setArea(A); }, clearTile() { }, begin() { }, end() { } }
   : createGfx(document.getElementById('gl'));               // 게임 화면: pixelcore 렌더러
 const LR = document.createElement('canvas'), GL = LR.getContext('2d');   // 저해상도 게임 화면 버퍼
@@ -191,6 +193,9 @@ const Sound = (() => {
     mirror: { bpm: 126,
       mel: [72,76,79,0,83,0,79,0, 71,74,79,0,81,79,78,0, 69,72,76,0,81,0,76,0, 77,76,74,72,71,0,67,0],
       bass: [48,0,55,48,0,55,48,0, 43,0,50,43,0,50,43,0, 45,0,52,45,0,52,45,0, 41,0,48,41,43,0,50,43] },
+    throne39: { bpm: 112,
+      mel: [64,0,67,71,0,76,74,0, 72,0,71,67,0,64,0,0, 64,0,67,72,0,79,78,0, 76,74,72,71,67,0,63,0],
+      bass: [40,52,47,52,40,52,47,52, 36,48,43,48,36,48,43,48, 33,45,40,45,33,45,40,45, 35,47,42,47,35,47,39,47] },
     keep38: { bpm: 126,
       mel: [62,0,62,65,69,0,68,0, 65,0,62,0,61,0,57,0, 62,0,62,65,70,0,69,0, 74,73,70,69,65,0,61,0],
       bass: [38,38,50,38,38,50,38,50, 34,34,46,34,33,45,33,45, 38,38,50,38,43,55,43,55, 33,45,33,45,33,45,37,49] },
@@ -899,7 +904,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -1141,7 +1146,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 640, w: 34, h: 58 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1898,10 +1903,10 @@ function icicles(n) {
     W.eshots.push({ k: 'icicle', x: x - 4, y: Math.max(0, Cam.y) - 18, w: 8, h: 16, vx: 0, vy: 0, g: .3, life: 240, dmg: 12, wait: 46 + i * 12 });
   }
 }
-const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap });
+const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -2674,7 +2679,7 @@ function startRescue(k, before, fromAlbum) { Object.assign(rescue, { k, step: 0,
 function endRescue(tale = true) {   // tale: 갑옷을 완성했으면 1세계 마무리 이야기로 이어진다
   const id = PARTS[rescue.k].id, L = Save.data.rescued || (Save.data.rescued = []); if (!L.includes(id)) { L.push(id); Save.write(); }
   const go = rescue.album ? () => startAlbum(rescue.k) : showClear;
-  if (tale && rescue.k === 8 && armorMask === 511) startStory('w1', go); else if (tale && rescue.k === 17 && kitMask(1) === 511) startStory('w2', go); else if (rescue.album) startAlbum(rescue.k); else showClear();
+  if (tale && rescue.k === 8 && armorMask === 511) startStory('w1', go); else if (tale && rescue.k === 17 && kitMask(1) === 511) startStory('w2', go); else if (tale && rescue.k === 26 && kitMask(2) === 511) startStory('w3', go); else if (rescue.album) startAlbum(rescue.k); else showClear();
 }
 function nextRescue() {
   const len = rescueLen(rescue.k, rescue.step); if (rescue.t < len) { rescue.t = len; return; }
@@ -4137,7 +4142,7 @@ function drawUI() {
   const hs = cv.height / (HDMODE ? 262 : 236), keep = { vw: view.vw, vh: view.vh }, ps = view.scale;
   view.vw = cv.width / hs; view.vh = cv.height / hs; G0.setTransform(hs, 0, 0, hs, 0, 0);
   if (scene === 'title') drawTitleUI();
-  if (scene === 'story') (story.set === 'w1' ? drawWorld1 : story.set === 'w2' ? drawWorld2 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
+  if (scene === 'story') (story.set === 'w1' ? drawWorld1 : story.set === 'w2' ? drawWorld2 : story.set === 'w3' ? drawWorld3 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
   const okText = Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요';
   if (scene === 'rescue') drawRescue(G0, rescue, view.vw, view.vh, drawArmored, okText, hpOf);
   if (scene === 'album') drawAlbum(G0, album, view.vw, view.vh, drawArmored, Input.device === 'keyboard' ? 'Space: 그때 이야기 다시 보기' : Input.device === 'pad' ? 'A: 그때 이야기 다시 보기' : '한 번 더 누르면 그때 이야기를 볼 수 있어요', hpOf);
@@ -4290,6 +4295,17 @@ function runLeg(q, hx, hy, ps, far, ab) {
   q.strokeStyle = far ? '#c8c8d0' : '#ffffff'; q.lineWidth = 3; q.beginPath(); q.moveTo(3, -5); q.lineTo(9, 3.5); q.stroke();
   q.restore();
 }
+// 그림자 주인공: 작은 캔버스에 주인공을 그린 뒤 어둡게 칠해 옮긴다 (3-9, 이야기)
+const SHC = document.createElement('canvas'), SHQ = SHC.getContext('2d'); SHC.width = SHC.height = 360;
+const SHTONE = { dark: ['rgba(74,54,160,.74)', 'rgba(20,12,56,.86)', '#a88cff'], mad: ['rgba(140,30,100,.74)', 'rgba(34,8,44,.86)', '#ff7ab8'], calm: ['rgba(190,180,255,.42)', 'rgba(110,90,210,.5)', '#ffffff'] };
+SHADE.draw = (g, o, x, y, s = 1, mode = 'dark', a = 1) => {
+  const c = SHTONE[mode]; if (!HDMODE || !himgOK) { g.save(); g.globalAlpha = a; g.fillStyle = '#241a54'; g.beginPath(); g.arc(x, y - 9 * s, 9 * s, 0, Math.PI * 2); g.fill(); g.restore(); return; }
+  const q = SHQ, st = o.state === 'guard' || o.state === 'roll' || o.state === 'swallow' || o.state === 'burn' ? 'normal' : o.state; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, 360, 360); q.setTransform(5, 0, 0, 5, 180, 288);
+  const keep = G0, eye = []; G0 = q; try { drawHeroHD({ eyeM: eye, t: 0, anim: 0, abT: 0, vx: 0, vy: 0, on: true, face: 1, combo: 1, spinT: 0, slideT: 0, djT: 0, ability: null, ...o, state: st, sqx: 1, sqy: 1, mouth: [], candy: 0, swim: false, w: 14, h: 14, x: -7, y: -14 }); } finally { G0 = keep; }
+  q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; const G = q.createLinearGradient(0, 150, 0, 290); G.addColorStop(0, c[0]); G.addColorStop(1, c[1]); q.fillStyle = G; q.fillRect(0, 0, 360, 360);
+  if (eye.length && mode !== 'calm') { const [M, X, Y, w, h] = eye; q.globalCompositeOperation = 'source-over'; q.setTransform(M); q.fillStyle = mode === 'mad' ? '#ff4a7a' : '#d8c4ff'; q.strokeStyle = '#ffffff'; q.lineWidth = .35; for (const d of [-1, 1]) { q.beginPath(); q.moveTo(X + d * w * .27 - w * .2, Y - h * .3 + (d < 0 ? 0 : h * .06)); q.lineTo(X + d * w * .27 + w * .2, Y - h * .3 + (d < 0 ? h * .06 : 0)); q.lineTo(X + d * w * .27 + w * .13, Y + h * .26); q.lineTo(X + d * w * .27 - w * .1, Y + h * .26); q.closePath(); q.fill(); q.stroke(); } q.setTransform(1, 0, 0, 1, 0, 0); }
+  g.save(); g.globalAlpha *= a; g.shadowColor = c[2]; g.shadowBlur = 10; g.drawImage(SHC, x - 36 * s, y - 57.6 * s, 72 * s, 72 * s); g.restore();
+};
 function drawHeroHD(p, scale = 1) {
   if (!himgOK) return;
   let n = heroFrame(p); if (!HERO_HD.frames[n]) n = 'idle';
@@ -4333,6 +4349,7 @@ function drawHeroHD(p, scale = 1) {
     G0.drawImage(HIMG, HT.x, HT.y, HT.w, HT.h, ox + (F.gl[0] + HT.off[0] * k) / U, oy + by + (F.gl[1] + HT.off[1] * k) / U, HT.w * k / U, HT.h * k / U);
   }
   if (S) inF(() => designFront(ab, S, p, t, hand));
+  if (p.eyeM && F.gl) p.eyeM.push(G0.getTransform(), ox + F.gl[0] / U, oy + by + F.gl[1] / U, F.gl[2] / U, F.gl[3] / U);
   const E = elem(p.ability);
   if (E.fx) { const X = ox + F.fo[0] / U, Y = oy + F.fo[1] / U;
     if (E.fx === 'burn' && (t >> 2) % 2) { G0.fillStyle = '#ffd04a'; G0.beginPath(); G0.arc(X, Y - 2, 1.6, 0, TAU); G0.fill(); G0.fillStyle = '#ff5a2a'; G0.beginPath(); G0.arc(X - .8, Y - 3.4, 1, 0, TAU); G0.fill(); }
@@ -4695,7 +4712,7 @@ function drawTitleUI() {
    14. 메인 루프 (60fps 고정 스텝 + 히트스톱 + 슬로모션)
    ========================================================= */
 // ── 시작 이야기: 처음 켰을 때 한 번 나오고, 제목 화면의 '이야기' 버튼으로 다시 볼 수 있다 ──
-const story = { i: 0, t: 0, set: 'intro', after: null }, SETS = { intro: INTRO, w1: WORLD1, w2: WORLD2T };
+const story = { i: 0, t: 0, set: 'intro', after: null }, SETS = { intro: INTRO, w1: WORLD1, w2: WORLD2T, w3: WORLD3T };
 function startStory(set = 'intro', after = null) { if (!after) toTitle(); scene = 'story'; document.body.classList.add('story'); Object.assign(story, { i: 0, t: 0, set, after }); bPause.textContent = '건너뛰기'; Sound.play(SETS[set][0].bgm); }
 function endStory() {
   if (story.set === 'intro') Save.data.introSeen = true; else (Save.data.tales || (Save.data.tales = {}))[story.set] = true; Save.write();
