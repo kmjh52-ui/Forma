@@ -1,6 +1,6 @@
 // 3세계 베리온(그림자와 기계의 위성): 땅 스테이지가 함께 쓰는 것 — 빛깔, 적의 두뇌, 보스 방, 구역 조각
 import { SEA_THEME, SEA_ALIAS } from './sea.js';
-import { S, compose, FLY } from './zones.js';
+import { S, compose, FLY, FLOAT } from './zones.js';
 export { S, compose };
 const TAU = Math.PI * 2;
 export const HS = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -21,6 +21,7 @@ export const MORE_AI = {
     e.x += (e.x0 + Math.sin(e.t * .022) * 44 - e.x) * .06;
   }
 };
+export const floats = (...ks) => ks.forEach(k => FLOAT.add(k));
 export const flies = (...ks) => ks.forEach(k => FLY.add(k));
 
 /* ---------- 구역 ---------- */

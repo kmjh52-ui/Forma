@@ -25,7 +25,7 @@ export function moonProps(C) {
       const p = P(), f = C.frame();
       if (W.gk < 1 && !W.gkTold) { W.gkTold = true; C.toast('몸이 가벼워요! 높이, 멀리 뛰어 봐요', 2000); }
       for (const q of W.asts) {   // 떠돌이 바위: 밟으면 천천히 가라앉고, 내려오면 다시 떠오른다
-        const on = p.ast === q && p.on; if (q.crane) { q.px = q.x; q.x = q.x0 + Math.sin(f * TAU / q.per + q.ph) * q.ax; if (on) { const v = p.vx; p.vx = q.x - q.px; C.moveX(W.map, p); p.vx = v; } continue; } if (on && q.dip === 0) sfx.land(); q.dip = clamp(q.dip + (on ? .5 : -.7), 0, 52); q.px = q.x; const y = q.y0 + q.dip + Math.sin(f * .03 + q.ph) * 2; q.x = q.x0 + Math.sin(f * .012 + q.ph) * q.ax;
+        const on = p.ast === q && p.on; if (q.path) { const y0 = q.y; q.px = q.x; [q.x, q.y] = q.path(f); if (on) { p.y += q.y - y0; const v = p.vx; p.vx = q.x - q.px; C.moveX(W.map, p); p.vx = v; } continue; } if (q.crane) { q.px = q.x; q.x = q.x0 + Math.sin(f * TAU / q.per + q.ph) * q.ax; if (on) { const v = p.vx; p.vx = q.x - q.px; C.moveX(W.map, p); p.vx = v; } continue; } if (on && q.dip === 0) sfx.land(); q.dip = clamp(q.dip + (on ? .5 : -.7), 0, 52); q.px = q.x; const y = q.y0 + q.dip + Math.sin(f * .03 + q.ph) * 2; q.x = q.x0 + Math.sin(f * .012 + q.ph) * q.ax;
         if (on) { p.y += y - q.y; const v = p.vx; p.vx = q.x - q.px; C.moveX(W.map, p); p.vx = v; if (f % 9 === 0) FX.add({ x: q.x + rnd(-q.L, q.L), y: y + 12, vx: 0, vy: .5, life: 26, max: 26, r: rnd(1, 2), c: '#8a80a8' }); } q.y = y;
       }
       for (const z of W.mzone) {

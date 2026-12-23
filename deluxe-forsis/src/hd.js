@@ -292,7 +292,15 @@ function plankTile(g, th, m, tx, ty) {
   if (!m.d) { g.fillStyle = th.grassDk; g.fillRect(x0, 12.6, x1 - x0, 3.4); g.fillStyle = rgba(th.dirtDk, .85); g.fillRect(x0, 15.2, x1 - x0, .8); }
   if (!m.u) { g.fillStyle = th.grass; g.fillRect(x0 - (m.l ? 0 : 1.2), -.8, x1 - x0 + (m.l ? 0 : 1.2) + (m.r ? 0 : 1.2), 5); g.fillStyle = th.grassLit; g.fillRect(x0 - (m.l ? 0 : 1.2), -.8, x1 - x0 + (m.l ? 0 : 1.2) + (m.r ? 0 : 1.2), 1.5); g.fillStyle = rgba(th.dirtDk, .8); g.fillRect(x0 - (m.l ? 0 : 1.2), 4, x1 - x0 + (m.l ? 0 : 1.2) + (m.r ? 0 : 1.2), .9); g.fillStyle = rgba(th.dirtDk, .5); g.fillRect(8, .6, .8, 3.4); }
 }
+/** 철판: 두 칸짜리 판을 엇갈려 붙이고 못을 박는다. 윗면은 색 띠 */
+function panelTile(g, th, m, tx, ty) {
+  const x0 = m.l ? -.6 : 0, x1 = m.r ? 16.6 : 16, y0 = m.u ? -.6 : 0, y1 = m.d ? 16.6 : 16, odd = ((tx + (ty >> 1)) % 2 + 2) % 2, G = g.createLinearGradient(0, 0, 0, 16); G.addColorStop(0, th.dirt); G.addColorStop(1, th.pebble); g.fillStyle = G; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  g.fillStyle = rgba(th.dirtDk, .5); if (ty % 2 || !m.d) g.fillRect(x0, 15.2, x1 - x0, .9); if (odd || !m.r) g.fillRect(15.2, y0, .9, y1 - y0); g.fillStyle = rgba(th.pebbleLit, .35); if (!(ty % 2)) g.fillRect(x0, .2, x1 - x0, .7); if (!odd) g.fillRect(.2, y0, .7, y1 - y0);
+  g.fillStyle = rgba(th.pebbleLit, .8); g.beginPath(); g.arc(odd ? 12.6 : 3.4, ty % 2 ? 12.6 : 3.4 + (m.u ? 0 : 5), 1, 0, TAU); g.fill(); g.fillStyle = rgba(th.dirtDk, .55); if (!m.l) g.fillRect(0, y0, 1.1, y1 - y0); if (!m.r) g.fillRect(14.9, y0, 1.1, y1 - y0); if (!m.d) g.fillRect(x0, 14.4, x1 - x0, 1.6);
+  if (!m.u) { const a = x0 - (m.l ? 0 : .8), w = x1 - x0 + (m.l ? 0 : .8) + (m.r ? 0 : .8); g.fillStyle = th.grassDk; g.fillRect(a, -.6, w, 5.4); g.fillStyle = th.grass; g.fillRect(a, -.6, w, 4); g.fillStyle = th.grassLit; g.fillRect(a, -.6, w, 1.2); }
+}
 function groundTile(g, th, m, depth, v, tx, ty) {
+  if (th.panel) return panelTile(g, th, m, tx, ty);
   if (th.plank) return plankTile(g, th, m, tx, ty);
   const k = 0;
   const OV = .6, x0 = m.l ? -OV : 0, x1 = m.r ? 16 + OV : 16, y0 = m.u ? -OV : 0, y1 = m.d ? 16 + OV : 16;
@@ -362,7 +370,8 @@ function block(g, base, lit, dark, r = 2.2) {
 function star5Path(g, x, y, r, rot = 0) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
 function specialTile(g, v, tx, ty, th) {
   if (v === 2 && th && th.plank) { g.fillStyle = '#3e2010'; g.fillRect(-.3, .2, 16.6, 6.4); g.fillStyle = '#b87a42'; g.fillRect(-.3, 1, 16.6, 4.8); g.fillStyle = '#eebf84'; g.fillRect(-.3, 1, 16.6, 1.4); g.fillStyle = '#ffcc33'; g.fillRect(6.6, .2, 2.8, 6.4); return; }
-  if (v === 2) {   // 구름 발판
+  if (v === 2 && th && th.panel) { g.fillStyle = th.dirtDk; g.fillRect(-.3, .2, 16.6, 6.6); g.fillStyle = th.grass; g.fillRect(-.3, .8, 16.6, 5); g.fillStyle = th.grassLit; g.fillRect(-.3, .8, 16.6, 1.3); g.fillStyle = th.dirtDk; for (let i = 0; i < 4; i++) g.fillRect(1.4 + i * 4, 3, 1.8, 2); }
+  else if (v === 2) {   // 구름 발판
     g.fillStyle = '#c8d8ec'; for (const [x, y, r] of [[3.5, 6.5, 3.6], [8.5, 5.6, 4.4], [13, 6.8, 3.4]]) { g.beginPath(); g.arc(x, y + 1.2, r, 0, TAU); g.fill(); }
     g.fillStyle = '#ffffff'; for (const [x, y, r] of [[3.5, 6.5, 3.6], [8.5, 5.6, 4.4], [13, 6.8, 3.4]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
     g.fillStyle = '#eef6ff'; g.fillRect(1, 6.5, 14, 2.8);

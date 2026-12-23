@@ -68,7 +68,7 @@ export function scrapProps(C) {
     draw(g, x, w, t) {
       for (const q of W.irons) if (q.x < x + w + 20 && q.x + q.w > x - 20) iron(g, q, t);
       for (const q of W.gates) if (q.x > x - 420 && q.x < x + w + 60) gate(g, q, t);
-      for (const q of W.asts) if (q.crane && q.x > x - 120 && q.x < x + w + 120) crane(g, q, t);
+      for (const q of W.asts) if (q.crane && !q.path && q.x > x - 120 && q.x < x + w + 120) crane(g, q, t);
       for (const s of W.scraps) if (s.x > x - 20 && s.x < x + w + 20 && !(s.old < 60 && t % 6 < 3)) junk(g, s.v, s.x, s.y, 6, s.a);
     },
     drawFront(g, x, w, t) {
