@@ -4,7 +4,7 @@
 //   · 싸움터: 양쪽이 막히고, 나오는 적을 모두 물리치면 열린다 (마지막은 대장 적)
 //   · 탈것: 올라타면 출발해 넓은 구덩이를 건넌다
 // 조각 하나 = { w(폭), p(칠하기), e(놓을 것), way(테스트 로봇이 지나갈 자리), open(동굴 천장을 튼다) }. 좌표는 모두 조각 기준
-const FLOAT = new Set(['sparkBall', 'beamEye', 'whirlTop']), FLY = new Set(['moth', 'wingBird']);
+export const FLOAT = new Set(['sparkBall', 'beamEye', 'whirlTop']), FLY = new Set(['moth', 'wingBird']);
 const en = (k, x, y = 13) => ({ t: 'enemy', k, x, y: FLOAT.has(k) ? y - 4 : FLY.has(k) ? y - 5 : y });
 const spread = (ks, x0, x1, y = 13) => ks.map((k, i) => en(k, Math.round(x0 + (i + .5) * (x1 - x0) / ks.length), y));
 

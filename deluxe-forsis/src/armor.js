@@ -22,18 +22,28 @@ export const PARTS = [
   { id: '2-6', part: '위판', got: '위판을 되찾았어요!', who: '얼음 바다 고래 할아버지', say: '배 속을 간지럽힌 게 너였구나!', bg: ['#5a9ad8', '#a8dcf4', '#f0fcff', '#e8f6ff', '#9cc4e0'], pal: 'whale' },
   { id: '2-7', part: '테두리', got: '테두리를 되찾았어요!', who: '도시 순찰 상어', say: '태엽을 풀어 줘서 고마워.', bg: ['#2a4a6a', '#4a8a9a', '#a8dcc8', '#7a90a0', '#4a5a6a'], pal: 'shark' },
   { id: '2-8', part: '가운데 문양', got: '가운데 문양을 되찾았어요!', who: '용궁 수문장', say: '이 문은 너에게 늘 열려 있다.', bg: ['#1a4a8a', '#3a90b8', '#ffe0a0', '#e8c060', '#a87830'], pal: 'guard' },
-  { id: '2-9', part: '바다 보석', got: '바다 보석을 되찾았어요!', who: '파도지기 바다뱀', say: '폭풍이 그쳤구나. 고맙다.', bg: ['#2a2a5a', '#4a6aa0', '#ffd8a0', '#6a90b0', '#34506e'], pal: 'serpent' }
+  { id: '2-9', part: '바다 보석', got: '바다 보석을 되찾았어요!', who: '파도지기 바다뱀', say: '폭풍이 그쳤구나. 고맙다.', bg: ['#2a2a5a', '#4a6aa0', '#ffd8a0', '#6a90b0', '#34506e'], pal: 'serpent' },
+  { id: '3-1', part: '칼자루 끝', got: '칼자루 끝을 되찾았어요!', who: '운석 밭지기 두더지', say: '땅속이 캄캄했어. 별이 이렇게 예뻤구나!', bg: ['#1a1240', '#4a3a80', '#c8a0e0', '#a89cc8', '#5c5474'], pal: 'mole' },
+  { id: '3-2', part: '손잡이', got: '손잡이를 되찾았어요!', who: '고철 사막 고물장수', say: '쓸모없는 물건은 없어. 너도, 나도!', bg: ['#4a3a6a', '#a87a80', '#ffd0a0', '#c89a6a', '#7a5040'], pal: 'scorp' },
+  { id: '3-3', part: '손잡이 끈', got: '손잡이 끈을 되찾았어요!', who: '톱니 공장 공장장', say: '오늘은 모두 쉬는 날로 하자!', bg: ['#3a3a5a', '#7a7a90', '#ffe0a0', '#8a8aa0', '#4a4a60'], pal: 'boss33' },
+  { id: '3-4', part: '왼쪽 날밑', got: '왼쪽 날밑을 되찾았어요!', who: '네온 도시 배달부', say: '이제 급할 땐 나를 불러 줘!', bg: ['#1a1040', '#6a2a80', '#ff8ac8', '#4a3a70', '#2a2048'], pal: 'racer' },
+  { id: '3-5', part: '오른쪽 날밑', got: '오른쪽 날밑을 되찾았어요!', who: '정거장 안내 인공지능', say: '오류를 고쳤습니다. 고맙습니다, 친구.', bg: ['#0a1030', '#2a3a70', '#a0d0ff', '#8a9ab8', '#4a5670'], pal: 'core' },
+  { id: '3-6', part: '칼날 뿌리', got: '칼날 뿌리를 되찾았어요!', who: '거울 미로 요정', say: '거울 속 네가 먼저 웃던걸?', bg: ['#2a2a5a', '#7a8ac8', '#e8f0ff', '#a8b0d8', '#5a6090'], pal: 'witch' },
+  { id: '3-7', part: '칼날 가운데', got: '칼날 가운데를 되찾았어요!', who: '숲지기 하얀 늑대', say: '어둠 속에서도 길은 있단다.', bg: ['#0c1430', '#24405a', '#a0d8c0', '#3a5a5a', '#1e2e3a'], pal: 'wolf' },
+  { id: '3-8', part: '칼끝', got: '칼끝을 되찾았어요!', who: '옛 솔라 근위대장', say: '수호기사는 탑 꼭대기에 있다. 서둘러라.', bg: ['#1a1030', '#4a2a60', '#e0a0a0', '#6a5a80', '#3a2e50'], pal: 'guard38' },
+  { id: '3-9', part: '달빛 보석', got: '달빛 보석을 되찾았어요!', who: '또 하나의 나', say: '이제 같이 가자.', bg: ['#0a0820', '#2a2060', '#c0c8ff', '#5a5a90', '#2a2a50'], pal: 'shade' }
 ];
 
 /* ---------- 갑옷 조각 (한 벌로 맞췄을 때의 자리에 그린다. 가운데가 0,0, 높이 약 130) ---------- */
 /** 보물 묶음: 0 갑옷(1세계) · 1 방패(2세계). 번호 k의 묶음은 k/9, 그 안의 자리는 k%9 */
 export const KITS = [
   { name: '갑옷', title: '빛의 갑옷', done: '금 간 갑옷 완성!', say: '금이 가 있지만, 꽤 든든해요.', next: ['다음 목적지는', '바다의 위성 마레온'], perk: n => [`최대 체력 ${100 + 10 * Math.floor(n / 3)}`, n < 9 ? `${3 - n % 3}개 더 모으면 체력이 늘어요` : ''] },
-  { name: '방패', title: '빛의 방패', done: '금 간 방패 완성!', say: '막으면 날아온 것을 튕겨 내요.', next: ['다음 목적지는', '그림자의 위성 베리온'], perk: n => [n < 3 ? '아직 힘이 깨어나기 전' : n < 6 ? '막을 때 피해가 절반!' : n < 9 ? '작은 공격은 다 막아요!' : '막으면 되돌려 줘요!', n < 9 ? `${3 - n % 3}개 더 모으면 더 단단해져요` : ''] }
+  { name: '방패', title: '빛의 방패', done: '금 간 방패 완성!', say: '막으면 날아온 것을 튕겨 내요.', next: ['다음 목적지는', '그림자의 위성 베리온'], perk: n => [n < 3 ? '아직 힘이 깨어나기 전' : n < 6 ? '막을 때 피해가 절반!' : n < 9 ? '작은 공격은 다 막아요!' : '막으면 되돌려 줘요!', n < 9 ? `${3 - n % 3}개 더 모으면 더 단단해져요` : ''] },
+  { name: '검', title: '빛의 검', done: '금 간 검 완성!', say: '휘두르면 빛의 칼날이 날아가요.', next: ['다음 목적지는', '검은 구멍 녹스'], perk: n => [n < 3 ? '아직 힘이 깨어나기 전' : n < 6 ? '연속 공격 끝에 빛의 칼날!' : n < 9 ? '칼날이 멀리 날아가요!' : '칼날이 적을 뚫고 가요!', n < 9 ? `${3 - n % 3}개 더 모으면 더 날카로워져요` : ''] }
 ];
-const AT = [[0, 47], [0, 12], [0, 23], [27, -21], [-27, -21], [0, -8], [0, -47], [0, 0], [0, -4], [0, 6], [0, 6], [0, 44], [-20, 2], [20, 2], [0, -34], [0, 0], [0, -4], [0, -4]];
-const PIECE_S = [1.05, 1.15, 1.3, 1.6, 1.6, .7, 1.12, .92, 2.3, 1.6, 1.6, 1.5, 1.15, 1.15, 1.35, .82, 1.5, 2.6];
-const ORDER1 = [5, 0, 7, 2, 8, 1, 3, 4, 6], ORDER2 = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+const AT = [[0, 47], [0, 12], [0, 23], [27, -21], [-27, -21], [0, -8], [0, -47], [0, 0], [0, -4], [0, 6], [0, 6], [0, 44], [-20, 2], [20, 2], [0, -34], [0, 0], [0, -4], [0, -4], [0, 60], [0, 44], [8, 52], [-17, 28], [17, 28], [0, 13], [0, -14], [0, -48], [0, 29]];
+const PIECE_S = [1.05, 1.15, 1.3, 1.6, 1.6, .7, 1.12, .92, 2.3, 1.6, 1.6, 1.5, 1.15, 1.15, 1.35, .82, 1.5, 2.6, 2.3, 1.8, 1.5, 1.4, 1.4, 1.6, 1.25, 1.2, 2.5];
+const ORDER1 = [5, 0, 7, 2, 8, 1, 3, 4, 6], ORDER2 = [9, 10, 11, 12, 13, 14, 15, 16, 17], ORDER3 = [19, 20, 18, 23, 24, 25, 21, 22, 26];
 const blue = (g, y0, y1) => { const q = g.createLinearGradient(-30, y0, 20, y1); q.addColorStop(0, '#d8f8ff'); q.addColorStop(.45, '#6cc4ee'); q.addColorStop(1, '#2a72c0'); return q; };
 /** 방패 바깥선 */
 const shieldPath = (g, m = 0) => { g.beginPath(); g.moveTo(0, -56 + m); g.quadraticCurveTo(24, -46 + m, 46 - m, -48 + m); g.quadraticCurveTo(50 - m, 24, 0, 66 - m * 1.3); g.quadraticCurveTo(-50 + m, 24, -46 + m, -48 + m); g.quadraticCurveTo(-24, -46 + m, 0, -56 + m); g.closePath(); };
@@ -47,7 +57,18 @@ function shieldPiece(g, k) {
   else if (k === 7) { for (let i = 0; i < 8; i++) { g.save(); g.translate(0, -4); g.rotate(i * TAU / 8); g.beginPath(); g.moveTo(-4.5, -12); g.lineTo(0, -25); g.lineTo(4.5, -12); g.closePath(); fs(gold(g, -25, -10)); g.restore(); } g.beginPath(); g.arc(0, -4, 14, 0, TAU); fs(gold(g, -18, 10)); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.moveTo(-9, 1); g.quadraticCurveTo(-5, -4, 0, 1); g.quadraticCurveTo(5, 6, 9, 1); g.stroke(); }
   else { g.beginPath(); g.moveTo(0, -15); g.bezierCurveTo(12, -2, 8, 7, 0, 7); g.bezierCurveTo(-8, 7, -12, -2, 0, -15); g.closePath(); const q = g.createLinearGradient(0, -15, 0, 7); q.addColorStop(0, '#e8ffff'); q.addColorStop(.5, '#4ad4f8'); q.addColorStop(1, '#1a6ad0'); fs(q); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-3, -2, 1.8, 3, .3, 0, TAU); g.fill(); }
 }
+/** 검 조각: 위로 세운 칼 한 자루 (칼끝 -66, 칼자루 끝 66) */
+function swordPiece(g, k) {
+  g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = '#2a1a58'; g.lineWidth = 1.7; const fs = c => { g.fillStyle = c; g.fill(); g.stroke(); }, steel = (y0, y1) => { const q = g.createLinearGradient(-12, y0, 12, y0 + 4); q.addColorStop(0, '#f4f0ff'); q.addColorStop(.48, '#c8c4f0'); q.addColorStop(.52, '#9a94d8'); q.addColorStop(1, '#7a70c0'); return q; };
+  if (k === 0) { g.beginPath(); g.arc(0, 60, 8, 0, TAU); fs(gold(g, 52, 68)); g.beginPath(); g.arc(0, 60, 3.6, 0, TAU); fs('#8a6af0'); g.fillStyle = '#fff'; g.beginPath(); g.arc(-1.2, 58.6, 1.1, 0, TAU); g.fill(); }
+  else if (k === 1) { g.beginPath(); g.roundRect(-5, 33, 10, 22, 3); fs('#4a3a8a'); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(-3, 35, 2, 18); }
+  else if (k === 2) { for (const y of [37, 43, 49]) { g.beginPath(); g.moveTo(-6, y + 3); g.lineTo(6, y - 2); g.lineTo(6, y + 1.6); g.lineTo(-6, y + 6.6); g.closePath(); fs('#ff7ab0'); } g.beginPath(); g.moveTo(5, 50); g.quadraticCurveTo(18, 48, 16, 58); g.quadraticCurveTo(15, 64, 23, 66); g.lineTo(18, 70); g.quadraticCurveTo(9, 66, 11, 58); g.quadraticCurveTo(11, 53, 5, 54); g.closePath(); fs('#ff7ab0'); }
+  else if (k === 3 || k === 4) { const d = k === 3 ? -1 : 1; g.beginPath(); g.moveTo(0, 24); g.lineTo(d * 14, 24); g.quadraticCurveTo(d * 26, 24, d * 32, 13); g.quadraticCurveTo(d * 36, 28, d * 24, 34); g.quadraticCurveTo(d * 14, 38, 0, 35); g.closePath(); fs(gold(g, 14, 38)); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(d * 17, 27.4, 6, 1.5, d * -.1, 0, TAU); g.fill(); }
+  else if (k <= 7) { g.beginPath(); if (k === 5) { g.moveTo(-10, 25); g.lineTo(-11, 3); g.lineTo(-4, 0); g.lineTo(3, 4); g.lineTo(11, 0); g.lineTo(10, 25); } else if (k === 6) { g.moveTo(-11, 3); g.lineTo(-11, -29); g.lineTo(-3, -33); g.lineTo(4, -28); g.lineTo(11, -32); g.lineTo(11, 0); g.lineTo(3, 4); g.lineTo(-4, 0); } else { g.moveTo(-11, -29); g.lineTo(-10, -48); g.quadraticCurveTo(-7, -60, 0, -67); g.quadraticCurveTo(7, -60, 10, -48); g.lineTo(11, -32); g.lineTo(4, -28); g.lineTo(-3, -33); } g.closePath(); fs(steel(-66, 25)); g.save(); g.clip(); g.fillStyle = 'rgba(120,230,255,.55)'; g.fillRect(-1.6, -56, 3.2, 90); g.restore(); }
+  else { g.beginPath(); g.arc(0, 29, 7.6, 0, TAU); const q = g.createRadialGradient(-2, 26, 1, 0, 29, 8); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#b8c8ff'); q.addColorStop(1, '#5a5ae0'); fs(q); g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(.6, 29, 4.4, -1.9, 1.9); g.quadraticCurveTo(3, 29, -.8, 24.9); g.fill(); }
+}
 function piece(g, k, icon = false) {
+  if (k >= 18) return swordPiece(g, k - 18);
   if (k >= 9) return shieldPiece(g, k - 9);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.7;
   const fs = c => { g.fillStyle = c; g.fill(); g.stroke(); };
@@ -92,11 +113,12 @@ const GHOST = [];
 function ghost(k) { let c = GHOST[k]; if (c) return c; c = GHOST[k] = document.createElement('canvas'); c.width = 480; c.height = 600; const q = c.getContext('2d'); q.translate(240, 320); q.scale(4, 4); piece(q, k); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#5c6c98'; q.fillRect(0, 0, 480, 600); return c; }
 /** 갑옷 한 벌: mask에 든 조각만 색이 있다. hide = 아직 날아오는 조각 */
 export function drawSuit(g, mask, x, y, s, { hide = -1, crack = false, kit = 0 } = {}) {
-  const ORDER = kit ? ORDER2 : ORDER1; mask <<= kit * 9;
+  const ORDER = [ORDER1, ORDER2, ORDER3][kit]; mask <<= kit * 9;
   g.save(); g.translate(x, y); g.scale(s, s);
   g.globalAlpha = .3; for (const k of ORDER) if (!(mask >> k & 1) || k === hide) g.drawImage(ghost(k), -60, -80, 120, 150); g.globalAlpha = 1;
   for (const k of ORDER) if ((mask >> k & 1) && k !== hide) piece(g, k);
-  if (crack && kit) { g.strokeStyle = '#1a3a66'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[26, -40], [20, -28], [27, -18], [22, -6]], [[-32, 14], [-24, 20], [-27, 30], [-18, 40]], [[8, 58], [4, 48], [10, 40]]]) { g.beginPath(); L.forEach(([a, b]) => g.lineTo(a, b)); g.stroke(); } }
+  if (crack && kit === 2) { g.strokeStyle = '#4a3a90'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[-10, -20], [-4, -16], [-6, -8], [1, -3]], [[9, 14], [4, 10], [6, 4]], [[-7, -52], [-2, -48], [-3, -42]]]) { g.beginPath(); L.forEach(([a, b]) => g.lineTo(a, b)); g.stroke(); } }
+  else if (crack && kit) { g.strokeStyle = '#1a3a66'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[26, -40], [20, -28], [27, -18], [22, -6]], [[-32, 14], [-24, 20], [-27, 30], [-18, 40]], [[8, 58], [4, 48], [10, 40]]]) { g.beginPath(); L.forEach(([a, b]) => g.lineTo(a, b)); g.stroke(); } }
   else if (crack) { g.strokeStyle = '#6a4a2a'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[12, -14], [7, -6], [12, 0], [8, 9], [12, 17]], [[-14, 3], [-9, 8], [-12, 16]], [[8, -60], [5, -54], [9, -50]], [[-33, -28], [-29, -22], [-34, -17]], [[14, 36], [10, 43], [14, 50]]]) { g.beginPath(); L.forEach(p => g.lineTo(...p)); g.stroke(); } }
   g.restore();
 }
@@ -256,7 +278,7 @@ export function drawAlbum(g, { sel, t, mask, kit = 0, kits = 1 }, w, h, hero, hi
   const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#141c4c'); q.addColorStop(.6, '#30357a'); q.addColorStop(1, '#5c4a90'); g.fillStyle = q; g.fillRect(0, 0, w, h); stars(g, w, h * .9, t, 70, .7);
   const cells = albumCells(w, h), n = popcount(mask), sx = (cells[0].x) / 2; glow(g, sx, h * .5, 120, '255,232,150', .12 + n * .04);
   const KT = KITS[kit]; if (kits > 1) albumTabs(w, h, kits).forEach((q, i) => { g.fillStyle = i === kit ? '#ffcc33' : 'rgba(8,12,34,.6)'; g.beginPath(); g.roundRect(q.x, q.y, q.w, q.h, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; g.stroke(); g.font = '12px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = i === kit ? '#2a1a08' : '#ffffff'; g.fillText(KITS[i].name, q.x + q.w / 2, q.y + q.h / 2 + .5); });
-  label(g, KT.title, sx, 20, 17, '#ffcc33', cells[0].x - 14); drawSuit(g, mask, sx, h * .5, Math.min(1.32, h / 196, cells[0].x / 112), { crack: n === 9, kit }); label(g, n === 9 ? KT.done : `조각 ${n} / 9`, sx, h * .855, 12, '#ffffff', cells[0].x - 14); label(g, kit ? KT.perk(n)[0] : `최대 체력 ${hpOf(mask)}`, sx, h * .92, 11, '#ffb0bc', cells[0].x - 14);
+  label(g, KT.title, sx, 20, 17, '#ffcc33', cells[0].x - 14); drawSuit(g, mask, sx, h * (kit === 2 ? .475 : .5), Math.min(1.32, h / (kit === 2 ? 212 : 196), cells[0].x / 112), { crack: n === 9, kit }); label(g, n === 9 ? KT.done : `조각 ${n} / 9`, sx, h * .855, 12, '#ffffff', cells[0].x - 14); label(g, kit ? KT.perk(n)[0] : `최대 체력 ${hpOf(mask)}`, sx, h * .92, 11, '#ffb0bc', cells[0].x - 14);
   cells.forEach(({ x, y, s }, k) => { const have = mask >> k & 1, on = k === sel; g.fillStyle = have ? 'rgba(255,236,170,.2)' : 'rgba(8,12,34,.5)'; g.beginPath(); g.roundRect(x, y, s, s, 8); g.fill(); g.strokeStyle = on ? '#ffcc33' : have ? 'rgba(255,236,170,.6)' : 'rgba(255,255,255,.2)'; g.lineWidth = on ? 2.4 : 1.2; g.stroke();
     if (have) drawPart(g, k + kit * 9, x + s / 2, y + s * .44, s / 58); else { g.globalAlpha = .75; label(g, '?', x + s / 2, y + s * .44, s * .4, '#8a98c8'); g.globalAlpha = 1; } label(g, PARTS[k + kit * 9].id, x + s / 2, y + s * .87, s * .17, have ? '#ffffff' : '#8a98c8'); });
   const L = cells[0], R = cells[2], mid = (L.x + R.x + R.s) / 2, mw = Math.min((w - mid) * 2 - 8, 230), y = cells[8].y + cells[8].s + 15, P = PARTS[sel + kit * 9], have = mask >> sel & 1;
