@@ -14,6 +14,8 @@ import { MORE_AI } from './world3.js';
 import { jailProps, STAGE46 } from './jail.js';
 import { duskProps, STAGE47 } from './dusk.js';
 import { gateProps, STAGE48 } from './gate.js';
+import { heartProps, STAGE49 } from './heart.js';
+import { FIGHT2, FIGHT3, WORLD4, drawFight2, drawFight3, drawWorld4 } from './world4.js';
 import { starProps, STAGE45 } from './star.js';
 import { ruinProps, STAGE44 } from './ruin.js';
 import { orbProps, STAGE43 } from './orb.js';
@@ -210,6 +212,15 @@ const Sound = (() => {
     gate48: { bpm: 126,
       mel: [62,0,62,65,69,0,65,0, 70,0,69,0,65,0,62,0, 60,0,60,64,67,0,64,0, 69,0,67,65,64,0,61,0],
       bass: [38,50,38,50,38,50,38,50, 34,46,34,46,34,46,34,46, 36,48,36,48,36,48,36,48, 33,45,33,45,33,45,33,45] },
+    heart49: { bpm: 112,
+      mel: [67,0,0,72,0,71,68,0, 67,0,0,63,0,0,0,0, 65,0,0,68,0,67,65,0, 63,0,62,0,60,0,0,0],
+      bass: [36,0,43,0,48,0,43,0, 32,0,39,0,44,0,39,0, 29,0,36,0,41,0,36,0, 31,0,38,0,43,0,47,0] },
+    ecl1: { bpm: 138,
+      mel: [67,0,72,0,71,68,67,0, 63,0,67,0,65,63,62,0, 60,62,63,67,68,67,63,62, 60,0,0,59,60,0,0,0],
+      bass: [36,48,36,48,36,48,36,48, 32,44,32,44,31,43,31,43, 29,41,29,41,32,44,32,44, 31,43,31,43,36,48,36,48] },
+    ecl3: { bpm: 164,
+      mel: [79,0,84,0,83,81,79,0, 76,0,79,0,77,76,74,0, 72,74,76,79,81,79,76,79, 84,0,83,84,86,0,84,0],
+      bass: [48,60,48,60,48,60,48,60, 45,57,45,57,43,55,43,55, 41,53,41,53,45,57,45,57, 43,55,43,55,48,60,48,60] },
     star45: { bpm: 104,
       mel: [76,0,0,72,0,0,79,0, 77,0,0,74,0,0,71,0, 72,0,0,69,0,0,76,0, 74,0,71,0,67,0,0,0],
       bass: [48,0,55,0,52,0,55,0, 50,0,57,0,53,0,57,0, 45,0,52,0,48,0,52,0, 43,0,50,0,47,0,50,0] },
@@ -370,6 +381,9 @@ Save.load();
 // 갑옷 조각: 1세계 스테이지를 깬 만큼 가진다 (조각 k = 1-(k+1)). 세 개마다 최대 체력 +10
 const kitMask = w => PARTS.slice(w * 9, w * 9 + 9).reduce((m, q, k) => m | ((Save.data.stages[q.id] || {}).clear ? 1 << k : 0), 0);
 const armorOf = () => PARTS.slice(0, 9).reduce((m, q, k) => m | ((Save.data.stages[q.id] || {}).clear ? 1 << k : 0), 0);
+/** 진짜 빛의 무구: 마지막 싸움에서 깨어나고, 게임을 깬 뒤에는 모든 스테이지에서 쓸 수 있다 */
+const beaten = () => !!(Save.data.stages['4-9'] || {}).clear, trueOn = () => beaten() && Save.data.settings.light !== false, lit = () => W.lit || W.tru;
+const kitNow = w => lit() ? 511 : w > 0 && (W.brk || 0) >= (w === 2 ? 1 : 2) ? 0 : kitMask(w);   // 마지막 싸움에서는 검, 방패, 갑옷이 차례로 깨진다
 const hpOf = mask => 100 + 10 * Math.floor(popcount(mask) / 3), hpNow = () => hpOf(armorMask) + 5 * Math.floor(popcount(kitMask(3) & 255) / 2);   // 4세계: 빛 조각 두 개마다 +5
 let armorMask = armorOf();
 
@@ -936,7 +950,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42, STAGE43, STAGE44, STAGE45, STAGE46, STAGE47, STAGE48);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42, STAGE43, STAGE44, STAGE45, STAGE46, STAGE47, STAGE48, STAGE49);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -953,7 +967,7 @@ let fade = 0, fadeTo = null;
 function openLock(l) { for (let ty = 0; ty < W.fl; ty++) if (W.map.get(l.tx, ty) === 12) W.map.set(l.tx, ty, 0); }
 function loadArea(stageId, areaName, keepPlayer, cp = 0) {   // cp: 중간 저장 자리(칸)
   const st = STAGES[stageId], a = st.areas[areaName];
-  W.stage = st; W.areaName = areaName; W.area = a; W.map = buildMap(a);
+  W.stage = st; W.areaName = areaName; W.area = a; W.map = buildMap(a); W.lit = W.bare = false; W.brk = 0; W.tru = trueOn() && stageId !== '4-9'; armorMask = armorOf();
   W.enemies = []; W.shots = []; W.eshots = []; W.items = []; W.doors = []; W.signs = []; W.boss = null; W.winds = []; W.windT = 0; W.lavas = []; W.geysers = []; W.crust = []; W.hzT = 0; W.kos = []; W.plats = []; W.blinks = []; W.belts = []; W.springs = []; W.battles = []; W.locks = []; W.keys = 0; W.fight = null; W.stals = []; W.flows = []; W.ink = null; W.fl = a.floor || 14; W.sea = a.sea === undefined ? Infinity : a.sea * T;
   PROP.reset();
   const saved = Save.stage(stageId);
@@ -1129,7 +1143,7 @@ function updateEnemies() {
 }
 // 세게 칠수록 멀리 밀려나고, 쓰러진 적은 맞은 방향으로 빙글빙글 날아가다 펑! 터진다
 function damageEnemy(e, dmg, dir, quiet) {
-  if (e.dead) return; if (e.trap > 0) return popTrap(e);
+  if (e.dead) return; if (e.trap > 0) return popTrap(e); if (W.tru) dmg = Math.round(dmg * 1.5);
   if (e.big) { if (Loop.frame - (e.hitF ?? -99) < 9) return; e.hitF = Loop.frame; dmg = Math.min(dmg, 32); }
   e.hp -= dmg; e.flash = 8; if (!quiet) { Loop.hitstop = Math.max(Loop.hitstop, 3); sfx.hit(); }
   const kb = Math.min(3.6, 1 + dmg * .08);
@@ -1179,7 +1193,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 600, w: 56, h: 46 }, giant: { name: '옛 공장 거인', hp: 560, w: 46, h: 42 }, starking: { name: '작은 별의 왕', hp: 620, w: 40, h: 40 }, warden: { name: '시간의 간수', hp: 640, w: 42, h: 62 }, twins: { name: '어둠 쌍둥이', hp: 600, w: 34, h: 34 }, gatekeeper: { name: '문지기 거신', hp: 800, w: 62, h: 104 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 600, w: 56, h: 46 }, giant: { name: '옛 공장 거인', hp: 560, w: 46, h: 42 }, starking: { name: '작은 별의 왕', hp: 620, w: 40, h: 40 }, warden: { name: '시간의 간수', hp: 640, w: 42, h: 62 }, twins: { name: '어둠 쌍둥이', hp: 600, w: 34, h: 34 }, gatekeeper: { name: '문지기 거신', hp: 800, w: 62, h: 104 }, eclipse: { name: '그늘 마왕 이클립', hp: 420, w: 48, h: 64 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1936,10 +1950,10 @@ function icicles(n) {
     W.eshots.push({ k: 'icicle', x: x - 4, y: Math.max(0, Cam.y) - 18, w: 8, h: 16, vx: 0, vy: 0, g: .3, life: 240, dmg: 12, wait: 46 + i * 12 });
   }
 }
-const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY });
+const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY, setArmor: m => { armorMask = m; }, song: k => Sound.play(k), tale: (set, bgm, cb) => { if (scene !== 'play') return; startStory(set, () => { scene = 'play'; document.body.classList.remove('story'); bPause.textContent = '일시정지'; Sound.play(bgm); cb(); }); } });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, orbProps, ruinProps, starProps, jailProps, duskProps, gateProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, orbProps, ruinProps, starProps, jailProps, duskProps, gateProps, heartProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -1973,11 +1987,13 @@ function hitBoss(dmg, big = 1) {
   if (b.steel && !(b.dizzy > 0)) { b.hp = Math.max(1, b.hp - Math.max(1, Math.round(Math.min(dmg, 20) * .2))); b.flash = 8; sfx.guard(); FX.stars(cx(b), cy(b), 3, '#ffe066'); FX.text(cx(b), b.y - 12, '팅!', '#ffe9a0'); if (!b.told) { b.told = true; toast(b.steelMsg || '철갑이 단단해요. 켜진 기계 밑으로 불러들여요!', 2400); } return true; }
   if (b.roots && !(b.dizzy > 0)) { b.hp = Math.max(1, b.hp - Math.max(1, Math.round(dmg * .15))); b.flash = 8; sfx.flap(); FX.text(cx(b), b.y - 4, '사락…', '#c8f0a0'); if (!b.told) { b.told = true; toast('몸은 잎이 두꺼워요. 땅에 박힌 뿌리를 끊어요!', 2200); } return true; }
   if (b.guardF && !(b.dizzy > 0) && Math.sign(cx(P) - cx(b)) === b.face) { b.hp = Math.max(1, b.hp - Math.max(1, Math.round(dmg * .1))); b.flash = 8; sfx.guard(); Loop.hitstop = Math.max(Loop.hitstop, 2); FX.stars(cx(b) + b.face * 24, cy(b), 4, '#ffe066'); FX.text(cx(b), b.y - 12, '팅!', '#ffe9a0'); if (!b.told) { b.told = true; toast(b.guardMsg || '앞은 방패가 막아요. 등의 보석을 노려요!', 2200); } return true; }
-  if (b.cap) dmg = Math.min(dmg, (b.dizzy > 0 ? b.cap * 1.5 : b.cap) * big);   // 살가죽이 두꺼운 보스는 센 기술도 한 번에 크게 다치지 않는다
+  if (W.tru && !W.lit) dmg = Math.round(dmg * 1.3);
+  if (b.cap) dmg = Math.min(dmg, (b.dizzy > 0 ? b.cap * 1.5 : b.cap) * big * (W.tru && !W.lit ? 1.2 : 1));   // 살가죽이 두꺼운 보스는 센 기술도 한 번에 크게 다치지 않는다
   if ((b.dizzy > 0 || b.naked > 0) && SEA_DRAW[b.k]) dmg = Math.round(dmg * 1.5);   // 바다 보스는 어질어질할 때 더 아프다
   if (b.in) dmg = Math.min(b.hp - 1, dmg);   // 고래 배 속: 마지막 한 방은 밖에서
   b.hp -= dmg; b.flash = 10; sfx.hit();
   if (b.on && !b.keepVx && b.k !== 'thunder' && b.k !== 'ghost' && !SEA_DRAW[b.k] && dmg >= 10) { const v = b.vx; b.vx = (Math.sign(cx(b) - cx(P)) || 1) * Math.min(4, dmg * .15); moveX(W.map, b); b.vx = v; } Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(b), b.y - 6, String(dmg), '#ffe066');
+  if (b.hp <= 0 && b.onZero && b.onZero()) return true;
   if (b.hp <= 0) { b.hp = 0; b.dead = true; Loop.slowT = 90; sfx.boom(); toast('격파!'); W.eshots = []; }
   return true;
 }
@@ -2019,7 +2035,7 @@ function updateEShots() {
     else if (s.k === 'flame' || s.k === 'wave') { if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T)))) s.life = 0; }
     if (s.life > 0 && !s.stay && W.shots.some(u => u.k === 'umbrella' && overlap(u, s))) { s.life = 0; FX.stars(cx(s), cy(s), 4, '#ffd27a'); sfx.guard(); }
     if (s.life > 0 && P.mir > 0 && mirCatch(s)) continue;
-    if (s.life > 0 && P.state === 'guard' && !s.stay && s.vx !== undefined && overlap(P, s) && popcount(kitMask(1)) === 9) {   // 완성한 방패: 날아온 것을 되돌려 준다
+    if (s.life > 0 && P.state === 'guard' && !s.stay && s.vx !== undefined && overlap(P, s) && popcount(kitNow(1)) === 9) {   // 완성한 방패: 날아온 것을 되돌려 준다
       s.life = 0; sfx.guard(); FX.stars(cx(s), cy(s), 5, '#9fe8ff'); const v = Math.hypot(s.vx, s.vy) || 2; shot({ k: 'puff', x: cx(s) - 6, y: cy(s) - 5, w: 12, h: 10, vx: -s.vx / v * 4.4 || P.face * 4.4, vy: -s.vy / v * 4.4, life: 60, dmg: 18, breaks: [4] }); continue; }
     if (s.life > 0 && overlap(P, s)) { if (hurtPlayer(s.dmg, cx(s)) && !s.stay) s.life = 0; }
   }
@@ -2441,7 +2457,7 @@ function abilityPress() {
     else if (!p.on && Input.held.down) { p.state = 'plunge'; p.vy = 6; sfx.slash(); shot({ k: 'plunge', follow: { ox: 0, oy: 8 }, w: 12, h: 14, life: 240, dmg: 22, breaks: [4, 7], pierce: true, wallStop: false }); }
     else {
       p.combo = p.comboT > 0 ? p.combo % 3 + 1 : 1; p.comboT = 26; p.state = 'ability'; p.abT = 0;
-      const big = p.combo === 3; sfx.slash(); if (big) { p.vx = p.face * 2.2; Cam.shake(1.5, 5); swordBeam(); }
+      const big = p.combo === 3; sfx.slash(); if (big) { p.vx = p.face * 2.2; Cam.shake(1.5, 5); swordBeam(); } else if (lit()) swordBeam(false);
       shot({ k: 'slash', combo: p.combo, follow: { ox: big ? 12 : 10, oy: -3 }, w: big ? 24 : 18, h: big ? 20 : 16, life: 8, dmg: [10, 12, 20][p.combo - 1], breaks: [4, 7], pierce: true, wallStop: false });
     }
   }
@@ -2541,7 +2557,7 @@ function punch() {
   shot({ k: 'punch', combo: p.combo, el: p.ability, col: E.col, fx: E.fx, follow: { ox: 10 + reach / 2, oy: p.combo === 2 ? 2 : -2 }, w: 12 + reach, h: 10, life: 6,
     dmg: [8, 9, 15][p.combo - 1] + E.add, breaks: E.breaks, pierce: true, wallStop: false });
   sfx.punch(p.combo); p.sqx = 1.1; p.sqy = .95;
-  if (fin) swordBeam();
+  if (fin || lit()) swordBeam(fin);
   // 마무리 3타의 능력 효과
   if (fin && p.ability === 'bomb') setTimeout(() => { if (P.state === 'punch') explode({ x: cx(P) + P.face * 16 - 5, y: P.y, w: 10, h: 10, life: 1 }); }, 70);
   if (fin && p.ability === 'cutter' && !W.shots.some(s => s.k === 'boomerang')) shot({ k: 'boomerang', x: cx(p) + p.face * 6 - 6, y: p.y + 2, w: 12, h: 12, vx: p.face * 4.6, life: 90, dmg: 12, breaks: [4, 7], pierce: true });
@@ -2549,8 +2565,8 @@ function punch() {
   if (fin && p.ability === 'beam') for (let i = 1; i <= 5; i++) shot({ k: 'beamdot', x: cx(p) + p.face * (14 + i * 7) - 3, y: p.y + 2, w: 6, h: 6, life: 6, dmg: 6, breaks: [4, 8], pierce: true, wallStop: false });
 }
 /** 검 조각의 힘: 연속 공격의 끝에 빛의 칼날 (3개 짧게 · 6개 화면 절반 · 9개 적을 뚫음) */
-function swordBeam() {
-  const n = popcount(kitMask(2)); if (n < 3) return; const p = P; sfx.slash();
+function swordBeam(big = true) {
+  const n = popcount(kitNow(2)); if (n < 3) return; const p = P, L = lit(); sfx.slash(); if (L) { shot({ k: 'blade', gold: true, x: cx(p) + p.face * 14 - 11, y: p.y + p.h - 28, w: 22, h: 27, vx: p.face * 6, life: 44, dmg: big ? 14 : 7, breaks: [4], pierce: true }); return; }
   shot({ k: 'blade', x: cx(p) + p.face * 12 - 7, y: p.y + p.h - 21, w: 14, h: 19, vx: p.face * 5.2, life: n >= 6 ? 38 : 12, dmg: 10, breaks: [4], pierce: n >= 9 });
 }
 function special(kind) {
@@ -2689,7 +2705,7 @@ function hurtPlayer(dmg, fromX, force) {
   if (p.god) return false;
   if (!force && (p.inv > 0 || p.candy > 0 || ['roll', 'stone', 'burn', 'swallow', 'spin', 'plunge', 'dive', 'rush'].includes(p.state) || (p.state === 'dp' && p.abT > 14))) return false;
   if (!force && p.state === 'guard') {
-    const sh = popcount(kitMask(1)), d = sh >= 6 && dmg <= 10 ? 0 : Math.max(1, Math.ceil(dmg * (sh >= 3 ? .12 : .25))); p.hp -= d; p.inv = 24; sfx.guard(); FX.stars(cx(p), cy(p), 4, '#9fe8ff'); p.vx = Math.sign(cx(p) - fromX) * 1.2;
+    const sh = popcount(kitNow(1)), d = sh >= 6 && dmg <= 10 ? 0 : Math.max(1, Math.ceil(dmg * (sh >= 3 ? .12 : .25))); p.hp -= d; p.inv = 24; sfx.guard(); FX.stars(cx(p), cy(p), 4, '#9fe8ff'); p.vx = Math.sign(cx(p) - fromX) * 1.2;
     FX.text(cx(p), p.y - 4, '가드', '#9fe8ff');
   } else {
     p.hp -= dmg; p.inv = 90; p.state = 'hurt'; p.hurtT = 22;
@@ -2723,7 +2739,7 @@ function startRescue(k, before, fromAlbum) { Object.assign(rescue, { k, step: 0,
 function endRescue(tale = true) {   // tale: 갑옷을 완성했으면 1세계 마무리 이야기로 이어진다
   const id = PARTS[rescue.k].id, L = Save.data.rescued || (Save.data.rescued = []); if (!L.includes(id)) { L.push(id); Save.write(); }
   const go = rescue.album ? () => startAlbum(rescue.k) : showClear;
-  if (tale && rescue.k === 8 && armorMask === 511) startStory('w1', go); else if (tale && rescue.k === 17 && kitMask(1) === 511) startStory('w2', go); else if (tale && rescue.k === 26 && kitMask(2) === 511) startStory('w3', go); else if (rescue.album) startAlbum(rescue.k); else showClear();
+  if (tale && rescue.k === 8 && armorMask === 511) startStory('w1', go); else if (tale && rescue.k === 17 && kitMask(1) === 511) startStory('w2', go); else if (tale && rescue.k === 26 && kitMask(2) === 511) startStory('w3', go); else if (tale && rescue.k === 35 && kitMask(3) === 511) startStory('w4', go); else if (rescue.album) startAlbum(rescue.k); else showClear();
 }
 function nextRescue() {
   const len = rescueLen(rescue.k, rescue.step); if (rescue.t < len) { rescue.t = len; return; }
@@ -3844,7 +3860,7 @@ function drawShot(s) {
   else if (s.k === 'glint') drawGlint(g, s, X, Y, s.t);
   else if (s.k === 'scrap' && s.big) clump(g, X, Y, 13, s.t * .25 * Math.sign(s.vx || 1), 1);
   else if (s.k === 'scrap') junk(g, s.v, X, Y, 6.6, s.t * .3 * Math.sign(s.vx || 1));
-  else if (s.k === 'blade') { const a = Math.min(1, s.life / 5); g.save(); g.translate(X, Y); g.scale(Math.sign(s.vx) || 1, 1); g.globalAlpha = a; for (const [c, L, H] of [['rgba(150,200,255,.55)', 13, 14], ['#d8f0ff', 9, 11.5], ['#ffffff', 5, 9]]) { g.fillStyle = c; g.beginPath(); g.moveTo(-5, -H); g.quadraticCurveTo(L * 1.7, 0, -5, H); g.quadraticCurveTo(L * .35, 0, -5, -H); g.fill(); } g.restore(); }
+  else if (s.k === 'blade') { const a = Math.min(1, s.life / 5); g.save(); g.translate(X, Y); g.scale(Math.sign(s.vx) || 1, 1); g.globalAlpha = a; for (const [c, L, H] of s.gold ? [['rgba(255,220,90,.55)', 19, 19], ['#ffe88a', 13, 15.5], ['#ffffff', 7, 12]] : [['rgba(150,200,255,.55)', 13, 14], ['#d8f0ff', 9, 11.5], ['#ffffff', 5, 9]]) { g.fillStyle = c; g.beginPath(); g.moveTo(-5, -H); g.quadraticCurveTo(L * 1.7, 0, -5, H); g.quadraticCurveTo(L * .35, 0, -5, -H); g.fill(); } g.restore(); }
   else if (s.k === 'bubpop') { const k = 1 - s.life / 6; FA(); F.ring(X, Y, 10 + k * 18, 2.4 - k, 0xe8fcff, 1 - k * .6); }
   else if (s.k === 'puff') { FA(); F.circle(X, Y, 5 + s.t * .15, 0xe6faff, .85); }
   else if (s.k === 'flame') { FG(1.6); F.circle(X, Y, 3 + s.t * .25, s.t % 4 < 2 ? 0xff8a3a : 0xffd04a, .9); if (s.t % 3 === 0) lite(X, Y, 0xff8a3a, 30, .8, 'point', .5); }
@@ -4186,7 +4202,7 @@ function drawUI() {
   const hs = cv.height / (HDMODE ? 262 : 236), keep = { vw: view.vw, vh: view.vh }, ps = view.scale;
   view.vw = cv.width / hs; view.vh = cv.height / hs; G0.setTransform(hs, 0, 0, hs, 0, 0);
   if (scene === 'title') drawTitleUI();
-  if (scene === 'story') (story.set === 'w1' ? drawWorld1 : story.set === 'w2' ? drawWorld2 : story.set === 'w3' ? drawWorld3 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
+  if (scene === 'story') (story.set === 'w1' ? drawWorld1 : story.set === 'w2' ? drawWorld2 : story.set === 'w3' ? drawWorld3 : story.set === 'w4' ? drawWorld4 : story.set === 'f2' ? drawFight2 : story.set === 'f3' ? drawFight3 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
   const okText = Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요';
   if (scene === 'rescue') drawRescue(G0, rescue, view.vw, view.vh, drawArmored, okText, hpOf);
   if (scene === 'album') drawAlbum(G0, album, view.vw, view.vh, drawArmored, Input.device === 'keyboard' ? 'Space: 그때 이야기 다시 보기' : Input.device === 'pad' ? 'A: 그때 이야기 다시 보기' : '한 번 더 누르면 그때 이야기를 볼 수 있어요', hpOf);
@@ -4300,14 +4316,14 @@ const RUN_BODY = { n: 'run2', cut: [[24, 94, 32, 60], [0, 102, 24, 60], [56, 102
   hip: [[62, 96], [78, 98]], sho: [[48, 84], [90, 90]] };
 const LEGLESS = new Map();
 function leglessBody(ab, m = armorMask) {
-  const k = (ab || '-') + ':' + m; let c = LEGLESS.get(k); if (c) return c;
+  const k = (ab || '-') + ':' + m + (W.bare ? 'b' : ''); let c = LEGLESS.get(k); if (c) return c;
   const F = HERO_HD.frames[RUN_BODY.n]; c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d');
   const B = ab && heroBase0(RUN_BODY.n, ab); if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
   for (const r of RUN_BODY.cut) q.clearRect(r[0], r[1], r[2], r[3]);
   // 몸통 위에 걸쳐 있던 뒷팔 소매(흰 띠)를 몸 색으로 덮는다
   const im = q.getImageData(26, 62, 30, 40), d = im.data, body = ab && HD_TINT.has(ab) && AB_TINT[ab] ? hexRGB(AB_TINT[ab][2]) : [176, 242, 222];
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i] > 170 && d[i + 1] > 170 && d[i + 2] > 170 && Math.abs(d[i] - d[i + 1]) < 30) { d[i] = body[0]; d[i + 1] = body[1]; d[i + 2] = body[2]; }
-  q.putImageData(im, 26, 62); if (m) paintArmor(q, heroPixels(RUN_BODY.n), F, m, !ab, false);
+  q.putImageData(im, 26, 62); if (m) paintArmor(q, heroPixels(RUN_BODY.n), F, m, !ab, false); if (W.bare) bareFace(q, RUN_BODY.n);
   LEGLESS.set(k, c); return c;
 }
 // 팔: 다리와 반대로 앞뒤로 힘차게 흔든다 (팔꿈치는 직각으로 굽힘)
@@ -4365,6 +4381,10 @@ function drawHeroHD(p, scale = 1) {
   const q8 = Math.PI / 4, rot = p.state === 'roll' ? p.face * Math.round((18 - p.rollT) * .35 / q8) * q8 : p.state === 'spin' && (n === 'spin' || n === 'spin1') ? p.face * (Math.floor((30 - p.spinT) / 2) % 8) * q8 : flipRot(p);
   const fx = p.x + p.w / 2, fy = p.y + p.h + 1 + bob, wU = F.w / U, hU = F.h / U;
   const ab = p.ability;
+  if (lit() && p.state !== 'swallow') {   // 진짜 빛의 무구: 금빛 기운과 몸을 도는 여덟 빛
+    lite(fx, fy - 10, 0xffe28a, 44, .7, 'glow', .3); const A = G0.createRadialGradient(fx, fy - 11, 3, fx, fy - 11, 25); A.addColorStop(0, 'rgba(255,240,160,.6)'); A.addColorStop(1, 'rgba(255,220,110,0)'); G0.fillStyle = A; G0.beginPath(); G0.arc(fx, fy - 11, 25, 0, TAU); G0.fill();
+    for (let i = 0; i < 8; i++) { const a = t * .045 + i * TAU / 8; G0.fillStyle = i % 2 ? '#fff6c8' : '#ffd84a'; sparkle(G0, fx + Math.cos(a) * 18, fy - 11 + Math.sin(a) * 9, 1.5 + .7 * Math.sin(t * .1 + i)); }
+  }
   G0.save(); G0.translate(fx, fy);
   if (rot) { G0.translate(0, -hU * .45); G0.rotate(rot); G0.translate(0, hU * .45); }
   G0.scale((p.face < 0 ? -1 : 1) * sx * scale, sy * scale);
@@ -4403,7 +4423,7 @@ function drawHeroHD(p, scale = 1) {
     if (E.fx === 'pull' && t % 8 < 4) { G0.fillStyle = '#c9a0ff'; G0.beginPath(); G0.arc(X - 1.5, Y - 1.5, .8, 0, TAU); G0.arc(X + 2.5, Y + 2.5, .8, 0, TAU); G0.fill(); }
   }
   G0.restore();
-  if (p.state === 'guard') { const m = kitMask(1); if (m) drawSuit(G0, m, fx + p.face * 8, fy - 9, .17, { kit: 1 }); }
+  if (p.state === 'guard') { const m = kitNow(1); if (m) drawSuit(G0, m, fx + p.face * 8, fy - 9, .17, { kit: 1 }); }
   if (p.state === 'guard' || p.state === 'roll') { HDRR.fx.style({ blend: 'add' }); HDRR.fx.ring(fx, fy - 10, 13, 1, 0xa0e6ff, .8); HDRR.fx.style({}); lite(fx, fy - 10, 0xa0e6ff, 30, .6, 'glow', .3); }
   if (p.candy > 0) lite(fx, fy - 10, hslN(p.t * 12 % 360, .9, .7), 46, 1, 'point');
   if (p.state === 'swallow') lite(fx, fy - 10, 0xffffff, 50, 1.2, 'point');
@@ -4526,10 +4546,34 @@ function heroArmored(n, ab, m) {
   if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
   paintArmor(q, heroPixels(n), F, m, !ab); HARM.set(k, c); return c;
 }
-const heroBase = (n, ab) => armorMask && himgOK && !n.startsWith('fx_') ? heroArmored(n, ab, armorMask) : heroBase0(n, ab);
+/** 썬글라스를 벗은 얼굴(마지막 싸움에서 딱 한 번): 안경 자리를 몸 색으로 메우고 별빛 눈을 그린다 */
+const FACES = new Map();
+function faceOf(n) {
+  let f = FACES.get(n); if (f !== undefined) return f; const F = HERO_HD.frames[n], w = F.w, h = F.h; if (!F.gl) { FACES.set(n, null); return null; }
+  const d = heroPixels(n).data, [gx, gy, gw, gh] = F.gl, dk = (i, j) => { if (i < 0 || j < 0 || i >= w || j >= h) return false; const o = (j * w + i) * 4; return d[o + 3] > 100 && Math.max(d[o], d[o + 1], d[o + 2]) < 70; };
+  const gray = o => { const a = Math.max(d[o], d[o + 1], d[o + 2]), b = Math.min(d[o], d[o + 1], d[o + 2]); return d[o + 3] > 100 && (a - b < 46 && a < 215 || a < 64); }, set = new Set(); let x0 = 1e9, y0 = 1e9, x1 = 0;
+  for (let j = Math.max(2, Math.floor(gy - 3)); j < Math.min(h - 2, gy + gh * .75); j++) for (let i = Math.max(2, Math.floor(gx - gw / 2 - 4)); i < Math.min(w - 2, gx + gw / 2 + 4); i++) {
+    let ok = true; for (const a of [-2, 0, 2]) for (const b of [-2, 0, 2]) if (!dk(i + a, j + b)) ok = false; if (!ok) continue;
+    x0 = Math.min(x0, i); y0 = Math.min(y0, j); x1 = Math.max(x1, i); for (let a = -7; a < 8; a++) for (let b = -7; b < 8; b++) { const X = i + a, Y = j + b; if (X >= 0 && Y >= 0 && X < w && Y < h && gray((Y * w + X) * 4)) set.add(Y * w + X); }
+  }
+  f = set.size ? { set, x: x0 - 3, y: y0 - 3 } : null; FACES.set(n, f); return f;
+}
+function bareFace(q, n) {
+  const F = HERO_HD.frames[n], f = faceOf(n); if (!f) return; const im = q.getImageData(0, 0, F.w, F.h), d = im.data, at = (x, y) => { const o = (Math.round(y) * F.w + Math.round(x)) * 4; return [d[o], d[o + 1], d[o + 2]]; }; let c = at(f.x + 24, f.y - 7); if (Math.max(...c) < 110) c = [150, 244, 214];
+  for (const o of f.set) { const x = o % F.w, k = o * 4; if (x > f.x + 61) { d[k + 3] = 0; continue; } d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; } q.putImageData(im, 0, 0);
+  q.save(); q.lineJoin = q.lineCap = 'round'; q.strokeStyle = '#0c1a18'; q.lineWidth = 3; q.beginPath(); q.moveTo(f.x + 60, f.y - 3); q.quadraticCurveTo(f.x + 63, f.y + 14, f.x + 57, f.y + 32); q.stroke();
+  for (const [ex, ey, rx, ry] of [[20, 14, 11, 14.5], [46, 12.5, 9.4, 13.5]]) { const X = f.x + ex, Y = f.y + ey; q.fillStyle = '#ffffff'; q.lineWidth = 2.8; q.beginPath(); q.ellipse(X, Y, rx, ry, .06, 0, TAU); q.fill(); q.stroke(); q.save(); q.clip(); const G = q.createLinearGradient(0, Y - 10, 0, Y + 12); G.addColorStop(0, '#e07a1a'); G.addColorStop(.6, '#ffc83a'); G.addColorStop(1, '#fff2a0'); q.fillStyle = G; q.beginPath(); q.ellipse(X + 2.4, Y + 1.4, rx * .68, ry * .74, 0, 0, TAU); q.fill(); q.fillStyle = '#2a1408'; q.beginPath(); q.ellipse(X + 3, Y + 1, rx * .32, ry * .42, 0, 0, TAU); q.fill(); q.fillStyle = '#ffffff'; q.beginPath(); q.arc(X - .6, Y - 5, 3.3, 0, TAU); q.arc(X + 5, Y + 6, 1.7, 0, TAU); q.fill(); q.restore(); }
+  q.lineWidth = 4; q.beginPath(); q.moveTo(f.x + 6, f.y - 5); q.lineTo(f.x + 30, f.y + .5); q.moveTo(f.x + 58, f.y - 5); q.lineTo(f.x + 39, f.y - .5); q.stroke(); q.restore();
+}
+const HBARE = new Map();
+function bareHero(n, ab, m) {
+  const k = n + ':' + (ab || '-') + ':' + m; let c = HBARE.get(k); if (c) return c; if (HBARE.size > 160) HBARE.clear(); const F = HERO_HD.frames[n], B = m ? heroArmored(n, ab, m) : heroBase0(n, ab); c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d', { willReadFrequently: true });
+  if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h); bareFace(q, n); HBARE.set(k, c); return c;
+}
+const heroBase = (n, ab) => W.bare && himgOK && !n.startsWith('fx_') ? bareHero(n, ab, armorMask) : armorMask && himgOK && !n.startsWith('fx_') ? heroArmored(n, ab, armorMask) : heroBase0(n, ab);
 // 이야기 장면용: 조각을 입은 주인공을 발 위치에 맞춰 그린다
-function drawArmored(n, x, y, h, flip, m) {
-  const F = HERO_HD.frames[n]; if (!F || !himgOK) return; const s = h / 143, c = m ? heroArmored(n, null, m) : heroBase0(n, null);
+function drawArmored(n, x, y, h, flip, m, bare) {
+  const F = HERO_HD.frames[n]; if (!F || !himgOK) return; const s = h / 143, c = bare ? bareHero(n, null, m || 0) : m ? heroArmored(n, null, m) : heroBase0(n, null);
   G0.save(); G0.translate(x, y); G0.scale(flip ? -s : s, s); if (c) G0.drawImage(c, -F.cx, -F.h); else G0.drawImage(HIMG, F.x, F.y, F.w, F.h, -F.cx, -F.h, F.w, F.h); G0.restore();
 }
 function heroBase0(n, ab) {
@@ -4758,7 +4802,7 @@ function drawTitleUI() {
    14. 메인 루프 (60fps 고정 스텝 + 히트스톱 + 슬로모션)
    ========================================================= */
 // ── 시작 이야기: 처음 켰을 때 한 번 나오고, 제목 화면의 '이야기' 버튼으로 다시 볼 수 있다 ──
-const story = { i: 0, t: 0, set: 'intro', after: null }, SETS = { intro: INTRO, w1: WORLD1, w2: WORLD2T, w3: WORLD3T };
+const story = { i: 0, t: 0, set: 'intro', after: null }, SETS = { intro: INTRO, w1: WORLD1, w2: WORLD2T, w3: WORLD3T, w4: WORLD4, f2: FIGHT2, f3: FIGHT3 };
 function startStory(set = 'intro', after = null) { if (!after) toTitle(); scene = 'story'; document.body.classList.add('story'); Object.assign(story, { i: 0, t: 0, set, after }); bPause.textContent = '건너뛰기'; Sound.play(SETS[set][0].bgm); }
 function endStory() {
   if (story.set === 'intro') Save.data.introSeen = true; else (Save.data.tales || (Save.data.tales = {}))[story.set] = true; Save.write();
@@ -4812,7 +4856,7 @@ const unlockedStages = () => STAGE_ORDER.filter(id => Save.data.unlocked.include
 // 타이틀에서 처음 고른 스테이지: 열린 것 중 아직 못 깬 첫 스테이지(다 깼으면 마지막)
 let titleSel = (() => { const un = STAGE_ORDER.filter(id => Save.data.unlocked.includes(id)); const f = un.includes(Save.data.last) && runOf(Save.data.last) ? Save.data.last : un.find(id => !Save.stage(id).clear); return STAGE_ORDER.indexOf(f || un[un.length - 1] || '1-1'); })();
 function toTitle() {
-  armorButton();
+  W.lit = W.bare = W.tru = false; W.brk = 0; armorMask = armorOf(); armorButton(); lightButton();
   scene = 'title'; document.body.classList.add('title'); P = null; if (HDMODE && viewNeedW !== 256) { viewNeedW = 256; resize(); } W.boss = null; W.enemies = []; W.eshots = []; W.shots = []; W.items = [];
   const un = unlockedStages(), f = un.find(id => !Save.stage(id).clear); titleSel = STAGE_ORDER.indexOf(un.includes(Save.data.last) && runOf(Save.data.last) ? Save.data.last : f || un[un.length - 1]); titleOpt = 0;
   GFX.setArea({ map: TITLE_MAP, theme: 'meadow', signs: [], doors: [], seed: 3 }); Sound.play('title');
@@ -4863,6 +4907,10 @@ function setSpeed(v) { Loop.speed = v; Save.data.settings.speed = v; Save.write(
 setSpeed(Save.data.settings.speed || .8);
 Sound.setMuted(!!Save.data.settings.mute); bMute.textContent = Sound.muted ? '소리 꺼짐' : '소리 켜짐';
 document.getElementById('bArmor').addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); if (scene === 'title') { const w = kitCount() - 1; startAlbum(w * 9 + Math.max(0, popcount(kitMask(w)) - 1)); } });
+/** 게임을 깬 뒤: 제목 화면에서 진짜 빛의 무구를 켜고 끈다 */
+function lightButton() { const b = document.getElementById('bLight'); b.hidden = !beaten(); b.textContent = `빛의 무구 ${trueOn() ? '켜짐' : '꺼짐'}`; b.classList.toggle('new', trueOn()); }
+lightButton();
+document.getElementById('bLight').addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); if (scene !== 'title') return; Save.data.settings.light = !trueOn(); Save.write(); lightButton(); sfx.fanfare(); });
 document.getElementById('bStory').addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); if (scene === 'title') startStory(); });
 bMute.addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); toggleMute(); });
 function toggleFs() {
@@ -4894,7 +4942,7 @@ dbg.addEventListener('click', e => {
   if (c === 'heal') P.hp = P.maxHp;
   if (c === 'slow') { Loop.timeScale = Loop.timeScale < 1 ? 1 : .25; b.classList.toggle('on', Loop.timeScale < 1); }
   if (c === 'hit') { W.showHit = !W.showHit; b.classList.toggle('on', W.showHit); }
-  if (c === 'reset') { Save.data = Save.fresh(); Save.write(); armorMask = 0; armorButton(); toast('세이브를 초기화했어요'); }
+  if (c === 'reset') { Save.data = Save.fresh(); Save.write(); armorMask = 0; armorButton(); lightButton(); toast('세이브를 초기화했어요'); }
   if (['stage', 'door', 'boss'].includes(c)) dbg.classList.remove('show');
   if (scene === 'pause') setPause(false);
 });
@@ -4907,4 +4955,4 @@ armorButton();
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { playStage, runOf, doMenu, get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, startStory, story, startRescue, startAlbum, rescue, album, heroArmored, get armor() { return armorMask; }, set armor(m) { armorMask = m; }, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };
+window.__karbai = { playStage, runOf, doMenu, get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, startStory, story, startRescue, startAlbum, rescue, album, heroArmored, bareHero, endStory, get armor() { return armorMask; }, set armor(m) { armorMask = m; }, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };

@@ -125,7 +125,7 @@ export const bricks = (w, xs, o = {}) => ({ w: w + 12, open: true, p: [['rect', 
 /** 흔들리는 시계추 */
 export const pends = (w, xs, ks = [], s) => { const f = flat(w, ks); return { ...f, open: true, e: [...f.e, { t: 'tbell', x: 3, y: 10.2, dur: 260 }, ...xs.map((x, i) => ({ t: 'tpend', x, y: 4.4, L: 8.4, ph: i * 1.1 })), ...(s ? [{ t: 'sign', x: -3, y: 8.6, s }] : [])] }; };
 /** 날아가는 바늘을 밟고 위의 수정으로 */
-const needles = (id, ks = []) => { const f = flat(26, ks); return { ...f, open: true, e: [...f.e, { t: 'tbell', x: 3, y: 10.2, dur: 330 }, { t: 'tneed', x: 5, x1: 25, y: 11 }, { t: 'tneed', x: 5, x1: 25, y: 8, ph: 40 }, { t: 'tneed', x: 5, x1: 25, y: 5, ph: 85 }, cry(id, 15, 2)] }; };
+export const needles = (id, ks = []) => { const f = flat(26, ks); return { ...f, open: true, e: [...f.e, { t: 'tbell', x: 3, y: 10.2, dur: 330 }, { t: 'tneed', x: 5, x1: 25, y: 11 }, { t: 'tneed', x: 5, x1: 25, y: 8, ph: 40 }, { t: 'tneed', x: 5, x1: 25, y: 5, ph: 85 }, cry(id, 15, 2)] }; };
 export const STAGE46 = {
   '4-6': { id: '4-6', name: '멈춘 시간의 감옥', crystals: 5, areas: {
     main: area3('jail', 'jail46', '멈춘 시간의 감옥', [

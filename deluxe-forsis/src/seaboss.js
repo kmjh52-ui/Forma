@@ -2,6 +2,7 @@
 import { wardenBoss, drawWarden, drawJailShot } from './jail.js';
 import { twinsBoss, drawTwins, drawDuskShot } from './dusk.js';
 import { gatekeeperBoss, drawGatekeeper, drawGateShot } from './gate.js';
+import { eclipseBoss, drawEclipseBoss, drawHeartShot } from './heart.js';
 import { starkingBoss, drawStarking, drawStarShot } from './star.js';
 import { giantBoss, drawGiant, drawRuinShot } from './ruin.js';
 import { jellyqBoss, drawJellyq, drawOrbShot } from './orb.js';
@@ -68,7 +69,7 @@ export function seaBosses(C) {
   ];
   const H = { floor, glide, move, bubbles, ink, tent };
   return {
-    crab: crabBoss(C, H), kelp: kelpBoss(C, H), pearl: pearlBoss(C, H), angler: anglerBoss(C, H), whale: whaleBoss(C, H), shark: sharkBoss(C, H), guard: guardBoss(C, H), serpent: serpentBoss(C, H), mole: moleBoss(C, H), scorp: scorpBoss(C, H), foreman: foremanBoss(C, H), racer: racerBoss(C, H), core: coreBoss(C, H), witch: witchBoss(C, H), wolf: wolfBoss(C, H), guard38: guard38Boss(C, H), shade: shadeBoss(C, H), worm: wormBoss(C, H), crook: crookBoss(C, H), jellyq: jellyqBoss(C, H), giant: giantBoss(C, H), starking: starkingBoss(C, H), warden: wardenBoss(C, H), twins: twinsBoss(C, H), gatekeeper: gatekeeperBoss(C, H),
+    crab: crabBoss(C, H), kelp: kelpBoss(C, H), pearl: pearlBoss(C, H), angler: anglerBoss(C, H), whale: whaleBoss(C, H), shark: sharkBoss(C, H), guard: guardBoss(C, H), serpent: serpentBoss(C, H), mole: moleBoss(C, H), scorp: scorpBoss(C, H), foreman: foremanBoss(C, H), racer: racerBoss(C, H), core: coreBoss(C, H), witch: witchBoss(C, H), wolf: wolfBoss(C, H), guard38: guard38Boss(C, H), shade: shadeBoss(C, H), worm: wormBoss(C, H), crook: crookBoss(C, H), jellyq: jellyqBoss(C, H), giant: giantBoss(C, H), starking: starkingBoss(C, H), warden: wardenBoss(C, H), twins: twinsBoss(C, H), gatekeeper: gatekeeperBoss(C, H), eclipse: eclipseBoss(C, H),
     octo(b) {
       if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('문어 선장이 새빨개졌어요!'); sfx.boom(); }
       if (b.dizzy > 0) { b.dizzy--; b.lockFace = true; if (b.dizzy === 0) b.lockFace = false; }
@@ -92,6 +93,7 @@ function calmFace(g, x, y, d, r, t, mouth = 9) {
   g.fillStyle = '#a02a44'; g.lineWidth = 1; g.beginPath(); g.arc(x, y + mouth - 1.5, r * .6, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
 }
 export const SEA_DRAW = {
+  eclipse(g, b, t, W) { drawEclipseBoss(g, b, t, calmFace, W); },
   gatekeeper(g, b, t, W) { drawGatekeeper(g, b, t, calmFace, W); },
   twins(g, b, t, W) { drawTwins(g, b, t, calmFace, W); },
   warden(g, b, t, W) { drawWarden(g, b, t, calmFace, W); },
@@ -140,7 +142,7 @@ export const SEA_DRAW = {
 export function bubbleBall(g, x, y, r, t) { const q = g.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(.7, 'rgba(120,220,255,.22)'); q.addColorStop(1, 'rgba(90,190,255,.62)'); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, r * (1 + Math.sin(t * .2) * .05), r * (1 - Math.sin(t * .2) * .05), 0, 0, TAU); g.fill(); g.strokeStyle = '#eafcff'; g.lineWidth = 1.1; g.stroke(); g.strokeStyle = 'rgba(255,150,220,.8)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r * .74, .3, 1.5); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - r * .4, y - r * .45, r * .22, r * .14, -.7, 0, TAU); g.fill(); }
 /** 보스가 쏘는 것들. 그렸으면 true */
 export function drawSeaShot(g, s, t) {
-  if (drawCrabShot(g, s, t) || drawKelpShot(g, s, t) || drawPearlShot(g, s, t) || drawDeepShot(g, s, t) || drawIceShot(g, s, t) || drawCityShot(g, s, t) || drawPalaceShot(g, s, t) || drawStormShot(g, s, t) || drawMoonShot(g, s, t) || drawScrapShot(g, s, t) || drawGearShot(g, s, t) || drawNeonShot(g, s, t) || drawStationShot(g, s, t) || drawMirrorShot(g, s, t) || drawForestShot(g, s, t) || drawKeepShot(g, s, t) || drawThroneShot(g, s, t) || drawSkyShot(g, s, t) || drawFlipShot(g, s, t) || drawOrbShot(g, s, t) || drawRuinShot(g, s, t) || drawStarShot(g, s, t) || drawGateShot(g, s, t) || drawDuskShot(g, s, t) || drawJailShot(g, s, t)) return true;
+  if (drawCrabShot(g, s, t) || drawKelpShot(g, s, t) || drawPearlShot(g, s, t) || drawDeepShot(g, s, t) || drawIceShot(g, s, t) || drawCityShot(g, s, t) || drawPalaceShot(g, s, t) || drawStormShot(g, s, t) || drawMoonShot(g, s, t) || drawScrapShot(g, s, t) || drawGearShot(g, s, t) || drawNeonShot(g, s, t) || drawStationShot(g, s, t) || drawMirrorShot(g, s, t) || drawForestShot(g, s, t) || drawKeepShot(g, s, t) || drawThroneShot(g, s, t) || drawSkyShot(g, s, t) || drawFlipShot(g, s, t) || drawOrbShot(g, s, t) || drawRuinShot(g, s, t) || drawStarShot(g, s, t) || drawGateShot(g, s, t) || drawHeartShot(g, s, t) || drawDuskShot(g, s, t) || drawJailShot(g, s, t)) return true;
   if (s.k === 'ebub') { bubbleBall(g, s.x + s.w / 2, s.y + s.h / 2, 6, t); return true; }
   if (s.k === 'inkball') { g.fillStyle = 'rgba(60,30,110,.35)'; g.beginPath(); g.arc(s.x + 6, s.y + 6, 9 + Math.sin(t * .3), 0, TAU); g.fill(); const q = g.createRadialGradient(s.x + 3, s.y + 3, 1, s.x + 6, s.y + 6, 7); q.addColorStop(0, '#a88ae8'); q.addColorStop(1, '#241048'); g.fillStyle = q; g.beginPath(); g.arc(s.x + 6, s.y + 6, 6.4, 0, TAU); g.fill(); g.strokeStyle = '#e8d8ff'; g.lineWidth = .8; g.stroke(); return true; }
   if (s.k === 'tent') {
