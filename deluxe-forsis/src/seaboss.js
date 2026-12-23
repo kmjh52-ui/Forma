@@ -1,4 +1,5 @@
 // 2세계 보스들의 기술(두뇌)과 그림. C = 게임 쪽 도구 묶음
+import { kelpBoss, drawKelp, drawKelpShot } from './kelp.js';
 import { crabBoss, drawCrab, drawCrabShot } from './crab.js';
 const TAU = Math.PI * 2;
 export function seaBosses(C) {
@@ -44,7 +45,7 @@ export function seaBosses(C) {
   ];
   const H = { floor, glide, move, bubbles, ink, tent };
   return {
-    crab: crabBoss(C, H),
+    crab: crabBoss(C, H), kelp: kelpBoss(C, H),
     octo(b) {
       if (b.hp < b.max * .5 && b.phase === 1) { b.phase = 2; toast('문어 선장이 새빨개졌어요!'); sfx.boom(); }
       if (b.dizzy > 0) { b.dizzy--; b.lockFace = true; if (b.dizzy === 0) b.lockFace = false; }
@@ -68,6 +69,7 @@ function calmFace(g, x, y, d, r, t, mouth = 9) {
   g.fillStyle = '#a02a44'; g.lineWidth = 1; g.beginPath(); g.arc(x, y + mouth - 1.5, r * .6, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
 }
 export const SEA_DRAW = {
+  kelp(g, b, t) { drawKelp(g, b, t, calmFace); },
   crab(g, b, t) { drawCrab(g, b, t, calmFace); },
   octo(g, b, t) {
     const X = b.x + b.w / 2, Y = b.y + b.h / 2, f = b.face, mad = b.phase === 2, c = mad ? '#e8384a' : '#e0607a', lit = mad ? '#ff9a8a' : '#ffb0c0', ol = '#4a1024', tl = b.tele > 0;
@@ -92,11 +94,11 @@ export const SEA_DRAW = {
 export function bubbleBall(g, x, y, r, t) { const q = g.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(.7, 'rgba(120,220,255,.22)'); q.addColorStop(1, 'rgba(90,190,255,.62)'); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, r * (1 + Math.sin(t * .2) * .05), r * (1 - Math.sin(t * .2) * .05), 0, 0, TAU); g.fill(); g.strokeStyle = '#eafcff'; g.lineWidth = 1.1; g.stroke(); g.strokeStyle = 'rgba(255,150,220,.8)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r * .74, .3, 1.5); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - r * .4, y - r * .45, r * .22, r * .14, -.7, 0, TAU); g.fill(); }
 /** 보스가 쏘는 것들. 그렸으면 true */
 export function drawSeaShot(g, s, t) {
-  if (drawCrabShot(g, s, t)) return true;
+  if (drawCrabShot(g, s, t) || drawKelpShot(g, s, t)) return true;
   if (s.k === 'ebub') { bubbleBall(g, s.x + s.w / 2, s.y + s.h / 2, 6, t); return true; }
   if (s.k === 'inkball') { g.fillStyle = 'rgba(60,30,110,.35)'; g.beginPath(); g.arc(s.x + 6, s.y + 6, 9 + Math.sin(t * .3), 0, TAU); g.fill(); const q = g.createRadialGradient(s.x + 3, s.y + 3, 1, s.x + 6, s.y + 6, 7); q.addColorStop(0, '#a88ae8'); q.addColorStop(1, '#241048'); g.fillStyle = q; g.beginPath(); g.arc(s.x + 6, s.y + 6, 6.4, 0, TAU); g.fill(); g.strokeStyle = '#e8d8ff'; g.lineWidth = .8; g.stroke(); return true; }
   if (s.k === 'tent') {
-    const c = '#e0607a', lit = '#ffb0c0', ol = '#4a1024', out = s.wait > 0 ? 0 : Math.min(1, (s.life0 - s.life) / 7, s.life / 10);
+    const c = s.green ? '#4aa84e' : '#e0607a', lit = s.green ? '#c8f08a' : '#ffb0c0', ol = s.green ? '#0e3a22' : '#4a1024', out = s.wait > 0 ? 0 : Math.min(1, (s.life0 - s.life) / 7, s.life / 10);
     if (s.wait > 0) {   // 나올 자리 예고
       g.fillStyle = `rgba(255,80,90,${.16 + .12 * Math.sin(t * .5)})`; g.fillRect(s.x, s.y, s.w, s.h); g.fillStyle = 'rgba(255,255,255,.8)';
       for (let i = 0; i < 5; i++) { const u = ((t * .03 + i / 5) % 1); g.beginPath(); if (s.side) g.arc(s.side > 0 ? s.x + u * 70 : s.x + s.w - u * 70, s.y + 7 + Math.sin(i * 9) * 4, 1.6, 0, TAU); else g.arc(s.x + 7 + Math.sin(i * 9) * 5, s.base - u * 40, 1.6, 0, TAU); g.fill(); } return true; }

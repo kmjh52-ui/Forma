@@ -2,6 +2,7 @@ import { extendStages } from './zones.js';
 import { WORLD2, SEA_THEME, SEA_ALIAS, SEA_ENEMY, drawSeaBack, drawSeaFront, drawDecor } from './sea.js';
 import { seaBosses, SEA_DRAW, drawSeaShot, bubbleBall } from './seaboss.js';
 import { seaProps, STAGE22 } from './wreck.js';
+import { kelpProps, STAGE23 } from './kelp.js';
 import { INTRO, drawStory, storyLen } from './story.js';
 import { WORLD1, drawWorld1 } from './world1.js';
 import { PARTS, KITS, drawSuit, drawRescue, rescueLen, drawAlbum, albumCells, albumTabs, paintArmor, popcount } from './armor.js';
@@ -850,7 +851,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -985,7 +986,7 @@ function spawnEnemy(k, x, yBottom) {
 }
 // 바다 적의 움직임: 헤엄치는 물고기 · 오르내리는 해파리 · 부푸는 복어 · 칼치기 · 성게
 function seaEnemyAI(e, d) {
-  const dx = cx(P) - cx(e), dy = cy(P) - cy(e), free = (x, y) => !solidT(W.map.get(Math.floor(x / T), Math.floor(y / T))) && y > W.sea + 8;
+  const dx = P.hidden ? 9999 : cx(P) - cx(e), dy = cy(P) - cy(e), free = (x, y) => !solidT(W.map.get(Math.floor(x / T), Math.floor(y / T))) && y > W.sea + 8;
   const go = (vx, vy) => { const nx = e.x + vx, ny = e.y + vy; if (free(nx + (vx > 0 ? e.w : 0), e.y + 2) && free(nx + (vx > 0 ? e.w : 0), e.y + e.h - 2)) e.x = nx; else return false; if (free(e.x + 2, ny + (vy > 0 ? e.h : 0)) && free(e.x + e.w - 2, ny + (vy > 0 ? e.h : 0))) e.y = ny; return true; };
   if (d.bub && e.t % 150 === 0 && Math.hypot(dx, dy) < 150) { const a = Math.atan2(dy, dx); W.eshots.push({ k: 'ebub', x: cx(e) - 5, y: cy(e) - 5, w: 10, h: 10, vx: Math.cos(a) * 1.2, vy: Math.sin(a) * 1.2, life: 120, dmg: 6 }); sfx.puff(); }
   if (d.ai === 'tuck') {   // 통게: 걷다가 같은 높이면 통에 숨어 떨고 → 데굴데굴
@@ -993,14 +994,14 @@ function seaEnemyAI(e, d) {
     const v = e.vx; moveX(W.map, e); if (e.wall) { e.face = -e.wall; e.vx = -v; e.roll = 0; } moveY(W.map, e); if (e.on && !(e.roll > 0)) { const fx = e.face > 0 ? e.x + e.w + 1 : e.x - 1; if (!solidT(W.map.get(Math.floor(fx / T), Math.floor((e.y + e.h + 2) / T)))) e.face *= -1; }
   }
   else if (d.ai === 'swim') { if (!go(e.face * d.sp, Math.sin(e.t * .06) * .45) || Math.abs(e.x - e.x0) > 58 && Math.sign(e.x - e.x0) === e.face) e.face *= -1; }
-  else if (d.ai === 'jelly') { go(Math.sin(e.t * .02) * .25, Math.sin(e.t * .045) * .85); e.face = Math.sign(dx) || -1; if (e.zap > 0) { e.zap--; if (Math.hypot(dx, dy) < 24) hurtPlayer(10, cx(e)); } else if (e.t % 200 === 0 && Math.hypot(dx, dy) < 120) { e.zap = 40; sfx.spark(); } }
+  else if (d.ai === 'jelly') { go(Math.sin(e.t * .02) * .25, Math.sin(e.t * .045) * .85); e.face = Math.sign(dx) || -1; if (e.zap > 0) { e.zap--; if (d.shy) { if (e.zap === 1) { const a = Math.atan2(dy, dx); W.eshots.push({ k: 'leaf', x: cx(e) - 5, y: e.y, w: 10, h: 10, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, life: 90, dmg: 8 }); sfx.cutter(); } } else if (Math.hypot(dx, dy) < 24) hurtPlayer(10, cx(e)); } else if (e.t % 200 === 0 && Math.hypot(dx, dy) < 120) { e.zap = 40; sfx.spark(); } }
   else if (d.ai === 'puff') {   // 가까이 가면 부풀었다가 가시를 쏘고 쪼그라든다
     e.face = Math.sign(dx) || -1; if (e.rest > 0) e.rest--; const near = Math.hypot(dx, dy) < 74 && !(e.rest > 0); e.puff = clamp((e.puff || 0) + (near ? .022 : -.05), 0, 1); go(0, Math.sin(e.t * .05) * .3);
     if (e.puff >= 1) { e.puff = .6; e.rest = 150; sfx.puff(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .3; W.eshots.push({ k: 'needle', x: cx(e) - 3, y: cy(e) - 3, w: 6, h: 6, vx: Math.cos(a) * 1.9, vy: Math.sin(a) * 1.9, ang: a, life: 46, dmg: 8 }); } }
   } else if (d.ai === 'saw') {   // 같은 높이에 오면 떨다가 똑바로 돌진
-    if (e.dash > 0) { e.dash--; if (!go(e.face * 3.1, 0)) { e.dash = 0; e.rest = 60; } if (e.t % 4 === 0) FX.add({ x: cx(e) - e.face * 10, y: cy(e), life: 20, max: 20, r: 2, k: 'puff', c: 'rgba(230,250,255,.7)' }); }
+    if (e.dash > 0) { e.dash--; if (!(d.lurk ? go(Math.cos(e.da) * 3, Math.sin(e.da) * 3) : go(e.face * 3.1, 0))) { e.dash = 0; e.rest = 60; } if (e.t % 4 === 0) FX.add({ x: cx(e) - e.face * 10, y: cy(e), life: 20, max: 20, r: 2, k: 'puff', c: 'rgba(230,250,255,.7)' }); }
     else if (e.aim > 0) { if (--e.aim === 0) { e.dash = 34; e.rest = 110; sfx.dash(); } }
-    else { if (e.rest > 0) e.rest--; else if (Math.abs(dy) < 16 && Math.abs(dx) < 130) { e.aim = 26; e.face = Math.sign(dx) || 1; } if (!(e.aim > 0) && (!go(e.face * d.sp, Math.sin(e.t * .05) * .3) || Math.abs(e.x - e.x0) > 46 && Math.sign(e.x - e.x0) === e.face)) e.face *= -1; }
+    else { if (e.rest > 0) e.rest--; else if (d.lurk ? Math.hypot(dx, dy) < 88 : Math.abs(dy) < 16 && Math.abs(dx) < 130) { e.da = Math.atan2(dy, dx); e.aim = 26; e.face = Math.sign(dx) || 1; } if (!(e.aim > 0) && d.lurk) go(0, .5); else if (!(e.aim > 0) && (!go(e.face * d.sp, Math.sin(e.t * .05) * .3) || Math.abs(e.x - e.x0) > 46 && Math.sign(e.x - e.x0) === e.face)) e.face *= -1; }
   } else { e.face = Math.sign(dx) || -1; if (e.kbT > 0) go(e.vx || 0, 0); }
 }
 function updateEnemies() {
@@ -1088,7 +1089,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1845,8 +1846,10 @@ function icicles(n) {
     W.eshots.push({ k: 'icicle', x: x - 4, y: Math.max(0, Cam.y) - 18, w: 8, h: 16, vx: 0, vy: 0, g: .3, life: 240, dmg: 12, wait: 46 + i * 12 });
   }
 }
-const SEAB = seaBosses({ W, P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer });
-const PROP = seaProps({ W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) });
+const SEAB = seaBosses({ W, P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap });
+// 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
+const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), add: (...a) => L.some(q => q.add(...a)) }; };
+const PROP = propSet([seaProps, kelpProps].map(f => f({ toast, Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -1870,6 +1873,7 @@ function hitBoss(dmg) {
   if (b.shell > 0) {   // 껍데기를 쓰고 있으면 튕겨 낸다. 자꾸 때리면 껍데기가 벗겨진다
     b.shell -= dmg; b.hp = Math.max(1, b.hp - Math.max(1, Math.round(dmg * .15))); b.flash = 8; sfx.guard(); Loop.hitstop = Math.max(Loop.hitstop, 2); FX.stars(cx(b), b.y, 3, '#ffe066'); FX.text(cx(b), b.y - 12, '팅!', '#ffe9a0'); return true;
   }
+  if (b.roots && !(b.dizzy > 0)) { b.hp = Math.max(1, b.hp - Math.max(1, Math.round(dmg * .15))); b.flash = 8; sfx.flap(); FX.text(cx(b), b.y - 4, '사락…', '#c8f0a0'); if (!b.told) { b.told = true; toast('몸은 잎이 두꺼워요. 땅에 박힌 뿌리를 끊어요!', 2200); } return true; }
   if ((b.dizzy > 0 || b.naked > 0) && SEA_DRAW[b.k]) dmg = Math.round(dmg * 1.5);   // 바다 보스는 어질어질할 때 더 아프다
   b.hp -= dmg; b.flash = 10; sfx.hit();
   if (b.on && !b.keepVx && b.k !== 'thunder' && b.k !== 'ghost' && !SEA_DRAW[b.k] && dmg >= 10) { const v = b.vx; b.vx = (Math.sign(cx(b) - cx(P)) || 1) * Math.min(4, dmg * .15); moveX(W.map, b); b.vx = v; } Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(b), b.y - 6, String(dmg), '#ffe066');
@@ -1881,6 +1885,7 @@ function updateEShots() {
     if (s.wait > 0) { s.wait--; if (s.wait === 0 && s.onFire) s.onFire(s); continue; }
     s.life--; s.x += s.vx; s.y += s.vy; if (s.g) s.vy += s.g;
     if (s.k === 'inkball' && (s.life === 1 || solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T))))) { s.life = 0; FX.burst(cx(s), cy(s), '#a88ae8', 8, 1.6); if (s.bit && bitCount() < 6) W.items.push(item('bit', cx(s) - 5, cy(s) - 5, { vx: 0, vy: -1 })); }
+    if (s.k === 'seed' && s.life === 1) { sfx.puff(); FX.burst(cx(s), cy(s), '#c8f08a', 10, 2); const n = W.boss && W.boss.phase === 2 ? 6 : 4; for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + .4; W.eshots.push({ k: 'leaf', x: cx(s) - 5, y: cy(s) - 5, w: 10, h: 10, vx: Math.cos(a) * 2, vy: Math.sin(a) * 2, life: 46, dmg: 7 }); } if (bitCount() < 6) W.items.push(item('bit', cx(s) - 5, cy(s) - 5, { vx: 0, vy: -1 })); }
     if (s.k === 'coin' && s.vy > 0 && s.y + s.h > W.map.ph - 3 * T) { s.life = 0; FX.burst(cx(s), cy(s), '#ffe066', 5, 1.4); if (s.bit && bitCount() < 6) W.items.push(item('bit', cx(s) - 5, s.y - 4, { vx: 0, vy: -1.5 })); }
     if (s.k === 'icicle') {
       if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor((s.y + s.h) / T))) || s.y > W.map.ph) {
@@ -4028,6 +4033,7 @@ function render() {
     for (const s of W.eshots) drawEShot(s);
     drawGeysers();
     if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) drawKarbai(P);
+    PROP.drawFront(g, camX, vw, Loop.frame);
     drawHint();
     for (const s of W.shots) drawShot(s);
     drawFX();
@@ -4548,6 +4554,7 @@ function renderHD() {
     SO(); drawGeysers();
     G0.globalCompositeOperation = 'source-over';
     if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) drawKarbai(P);
+    PROP.drawFront(G0, camX, vw, Loop.frame);
     drawHint();
     for (const s of W.shots) { SO(); drawShot(s); }
     SO();
