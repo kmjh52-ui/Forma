@@ -283,7 +283,17 @@ function tree(g, x, gy, r, th, sd) {
 
 // ------------------------------------------------------------ 타일 조각
 const PAD = 5;   // 조각 둘레 여백(게임 단위): 풀잎·고드름·이웃과 겹치는 부분
+/** 배 판자: 가로 널빤지 · 못 · 드러난 면엔 테두리 나무 */
+function plankTile(g, th, m, tx, ty) {
+  const x0 = m.l ? -.6 : 0, x1 = m.r ? 16.6 : 16, y0 = m.u ? -.6 : 0, y1 = m.d ? 16.6 : 16;
+  g.fillStyle = th.dirt; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  for (let i = 0; i < 2; i++) { const y = i * 8; g.fillStyle = hashI(tx + i * 3, ty) < .5 ? rgba(th.pebbleLit, .16) : rgba(th.dirtDk, .14); g.fillRect(x0, y, x1 - x0, 8); g.fillStyle = rgba(th.pebbleLit, .3); g.fillRect(x0, y + .9, x1 - x0, .7); g.fillStyle = rgba(th.dirtDk, .75); g.fillRect(x0, y, x1 - x0, .8); const j = hashI(tx * 5 + i, ty + 3) * 13 + 1.5; if (hashI(tx + i, ty * 7) < .5) { g.fillRect(j, y, .8, 8); g.beginPath(); g.arc(j - 1.6, y + 4, .6, 0, TAU); g.arc(j + 2.4, y + 4, .6, 0, TAU); g.fill(); } }
+  g.fillStyle = rgba(th.dirtDk, .8); if (!m.l) g.fillRect(0, y0, 1, y1 - y0); if (!m.r) g.fillRect(15, y0, 1, y1 - y0);
+  if (!m.d) { g.fillStyle = th.grassDk; g.fillRect(x0, 12.6, x1 - x0, 3.4); g.fillStyle = rgba(th.dirtDk, .85); g.fillRect(x0, 15.2, x1 - x0, .8); }
+  if (!m.u) { g.fillStyle = th.grass; g.fillRect(x0 - (m.l ? 0 : 1.2), -.8, x1 - x0 + (m.l ? 0 : 1.2) + (m.r ? 0 : 1.2), 5); g.fillStyle = th.grassLit; g.fillRect(x0 - (m.l ? 0 : 1.2), -.8, x1 - x0 + (m.l ? 0 : 1.2) + (m.r ? 0 : 1.2), 1.5); g.fillStyle = rgba(th.dirtDk, .8); g.fillRect(x0 - (m.l ? 0 : 1.2), 4, x1 - x0 + (m.l ? 0 : 1.2) + (m.r ? 0 : 1.2), .9); g.fillStyle = rgba(th.dirtDk, .5); g.fillRect(8, .6, .8, 3.4); }
+}
 function groundTile(g, th, m, depth, v, tx, ty) {
+  if (th.plank) return plankTile(g, th, m, tx, ty);
   const k = 0;
   const OV = .6, x0 = m.l ? -OV : 0, x1 = m.r ? 16 + OV : 16, y0 = m.u ? -OV : 0, y1 = m.d ? 16 + OV : 16;
   const rTL = !m.u && !m.l ? 4 : 0, rTR = !m.u && !m.r ? 4 : 0, rBL = !m.d && !m.l ? 3 : 0, rBR = !m.d && !m.r ? 3 : 0;
@@ -350,7 +360,8 @@ function block(g, base, lit, dark, r = 2.2) {
   g.strokeStyle = rgba('#ffffff', .45); g.lineWidth = .6; g.beginPath(); g.moveTo(1.6, 13.5); g.lineTo(1.6, 1.6); g.lineTo(13.5, 1.6); g.stroke();
 }
 function star5Path(g, x, y, r, rot = 0) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
-function specialTile(g, v, tx, ty) {
+function specialTile(g, v, tx, ty, th) {
+  if (v === 2 && th && th.plank) { g.fillStyle = '#3e2010'; g.fillRect(-.3, .2, 16.6, 6.4); g.fillStyle = '#b87a42'; g.fillRect(-.3, 1, 16.6, 4.8); g.fillStyle = '#eebf84'; g.fillRect(-.3, 1, 16.6, 1.4); g.fillStyle = '#ffcc33'; g.fillRect(6.6, .2, 2.8, 6.4); return; }
   if (v === 2) {   // 구름 발판
     g.fillStyle = '#c8d8ec'; for (const [x, y, r] of [[3.5, 6.5, 3.6], [8.5, 5.6, 4.4], [13, 6.8, 3.4]]) { g.beginPath(); g.arc(x, y + 1.2, r, 0, TAU); g.fill(); }
     g.fillStyle = '#ffffff'; for (const [x, y, r] of [[3.5, 6.5, 3.6], [8.5, 5.6, 4.4], [13, 6.8, 3.4]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
@@ -448,9 +459,9 @@ export function createHD() {
           if (pass === 0 && isG(v)) {
             const m = { u: isG(map.get(tx, ty - 1)) || ty === 0, d: isG(map.get(tx, ty + 1)) || ty === map.h - 1, l: isG(map.get(tx - 1, ty)), r: isG(map.get(tx + 1, ty)) };
             const depth = ground[ty * map.w + tx] - 1, vv = (tx * 7 + ty * 3) % 3;
-            const key = `g${m.u | 0}${m.d | 0}${m.l | 0}${m.r | 0}:${vv}:${m.u ? 0 : tx % 4}`;
-            const hx = m.u ? vv : tx % 4; g.drawImage(tileImg(key, c => groundTile(c, th, m, depth, vv, hx, vv)), tx * 16 - PAD, ty * 16 - PAD, D, D);
-          } else if (pass === 1 && !isG(v)) g.drawImage(tileImg('s' + v, c => specialTile(c, v, tx, ty)), tx * 16 - PAD, ty * 16 - PAD, D, D);
+            const TH = th.plank && map.floor && ty >= map.floor ? HD_THEME.reef : th, key = `${TH === th ? 'g' : 'b'}${m.u | 0}${m.d | 0}${m.l | 0}${m.r | 0}:${vv}:${m.u ? 0 : tx % 4}`;
+            const hx = m.u ? vv : tx % 4; g.drawImage(tileImg(key, c => groundTile(c, TH, m, depth, vv, hx, vv)), tx * 16 - PAD, ty * 16 - PAD, D, D);
+          } else if (pass === 1 && !isG(v)) g.drawImage(tileImg('s' + v, c => specialTile(c, v, tx, ty, th)), tx * 16 - PAD, ty * 16 - PAD, D, D);
         }
     },
     drawTint(g) { const th = HD_THEME[theme]; if (th && th.tint) { g.fillStyle = th.tint; g.fillRect(0, 0, g.canvas.width, g.canvas.height); } }
