@@ -11,6 +11,7 @@ import { palaceProps, STAGE28 } from './palace.js';
 import { stormProps, STAGE29 } from './storm.js';
 import { moonProps, drawHoles, STAGE31 } from './moon.js';
 import { MORE_AI } from './world3.js';
+import { orbProps, STAGE43 } from './orb.js';
 import { flipProps, STAGE42 } from './flip.js';
 import { skyProps, STAGE41 } from './sky.js';
 import { throneProps, SHADE, STAGE39 } from './throne.js';
@@ -195,6 +196,9 @@ const Sound = (() => {
     mirror: { bpm: 126,
       mel: [72,76,79,0,83,0,79,0, 71,74,79,0,81,79,78,0, 69,72,76,0,81,0,76,0, 77,76,74,72,71,0,67,0],
       bass: [48,0,55,48,0,55,48,0, 43,0,50,43,0,50,43,0, 45,0,52,45,0,52,45,0, 41,0,48,41,43,0,50,43] },
+    orb43: { bpm: 108,
+      mel: [69,0,76,0,81,0,79,76, 74,0,76,0,72,0,69,0, 65,0,72,0,77,0,76,72, 71,0,74,0,76,0,0,0],
+      bass: [45,0,52,57,45,0,52,57, 41,0,48,53,41,0,48,53, 38,0,45,50,38,0,45,50, 40,0,47,52,40,0,47,52] },
     flip42: { bpm: 126,
       mel: [76,0,72,0,69,0,72,74, 76,0,79,0,74,0,0,0, 72,0,69,0,65,0,69,71, 72,0,67,0,64,0,67,0],
       bass: [45,52,57,52,45,52,57,52, 43,50,55,50,43,50,55,50, 41,48,53,48,41,48,53,48, 40,47,52,47,40,47,52,47] },
@@ -912,7 +916,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42, STAGE43);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -1154,7 +1158,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 480, w: 56, h: 46 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1914,7 +1918,7 @@ function icicles(n) {
 const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, orbProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -2117,7 +2121,8 @@ function swim(p, inp, dir) {
   p.stroke = (p.stroke || 0) + .05 + v * .07;
   if (p.t % (v > 1 ? 9 : 40) === 0) FX.add({ x: cx(p) - Math.sign(p.vx || p.face) * 6, y: cy(p) + rnd(-4, 4), vx: rnd(-.2, .2), vy: -rnd(.3, .7), life: 34, max: 34, r: rnd(1, 2), k: 'puff', c: 'rgba(230,250,255,.7)' });
   if (inp.pressed('a')) {
-    p.buf = 0; if (p.y < W.sea + 8) { p.vy = full() ? PH.jumpFull : PH.jump; p.leap = 24; sfx.jump(); splash(cx(p), W.sea, 3); }
+    p.buf = 0; if (p.orb) { const L = Math.hypot(dir, dv) || 1; p.vx = dir / L * 4.2; p.vy = (dir || dv ? dv / L : -1) * 4.4; p.sqx = .84; p.sqy = 1.18; sfx.flap(); FX.burst(cx(p), cy(p), '#e6faff', 6, 1.4); }
+    else if (p.y < W.sea + 8) { p.vy = full() ? PH.jumpFull : PH.jump; p.leap = 24; sfx.jump(); splash(cx(p), W.sea, 3); }
     else { p.vy = Math.min(p.vy, full() ? -2.4 : -3.5); p.sqx = .84; p.sqy = 1.18; sfx.flap(); for (let i = 0; i < 4; i++) FX.add({ x: cx(p) + rnd(-6, 6), y: p.y + p.h, vx: rnd(-.5, .5), vy: rnd(.2, .8), life: 24, max: 24, r: rnd(1.4, 2.6), k: 'puff', c: 'rgba(230,250,255,.8)' }); }
   } else if (inp.pressed('b')) { if (full()) spit(); else startAttack(); }
   else if (inp.pressed('x') && p.ability) dropAbility(-p.face * 1.6);
@@ -2142,9 +2147,11 @@ function updatePlayer() {
   const jump = (v = PH.jump) => { p.vy = full() ? PH.jumpFull : v; p.buf = 0; p.coy = 0; p.on = false; p.sqx = .72; p.sqy = 1.3; FX.dust(cx(p), p.y + p.h, 3); sfx.jump(); };
 
   // 물속인가: 머리가 잠기면 헤엄친다
-  const top = W.sea, was = p.swim; p.swim = p.y + 6 > top;
+  const top = W.sea, was = p.swim, orb0 = p.orb; p.orb = W.orbs && W.orbs.length ? W.orbs.find(q => q.r > 6 && Math.hypot(cx(p) - q.x, cy(p) - q.y) < q.r) || null : null; p.swim = p.y + 6 > top || !!p.orb;
+  if (p.orb && !orb0) { sfx.splash(); FX.burst(cx(p), cy(p), '#c8f4ff', 10, 1.8); p.topY = p.y; } else if (orb0 && !p.orb) {   // 물방울 밖으로 튀어 나간다
+    sfx.splash(); FX.burst(cx(p), cy(p), '#c8f4ff', 12, 2.2); p.airJ = Math.max(p.airJ, 1); p.leap = 26; p.vx = clamp(p.vx * 1.4, -3.2, 3.2); if (p.vy < 1) p.vy = p.vy < -1.2 ? -6.1 : -3.6; p.topY = p.y; }
   if (p.swim !== was && was !== undefined) splash(cx(p), top, p.swim ? Math.abs(p.vy) : 2.4); if (p.swim && !was && p.vy > 1.6) p.vy *= .35;
-  if (p.leap > 0) p.leap--; if (p.swim) { grav = .03; maxFall = 1.1; }
+  if (p.leap > 0) p.leap--; if (p.swim) { grav = .03; maxFall = 1.1; } if (p.orb) { grav = 0; if (!dir && !inp.held.up && !inp.held.down) { p.vx += (p.orb.x - cx(p)) * .0016; p.vy += (p.orb.y - cy(p)) * .0016; } if (p.inv === 0) p.safe = { x: p.orb.x0 - 7, y: p.orb.y0 - 7, flip: false }; }
   switch (p.state) {
     case 'hurt': ctrl = false; p.vx *= .95; if (--p.hurtT <= 0) p.state = 'normal'; break;
     case 'swallow':
@@ -2279,8 +2286,8 @@ function updatePlayer() {
   p.vy = Math.min(maxFall, p.vy + grav);
   moveX(map, p); moveY(map, p, p.drop > 0 || p.swim && inp.held.down);
   if (W.irons.length) magCling(p, dir);
-  if (p.swim && !(p.leap > 0) && p.vy <= 0 && p.y + 7 < top) { p.y = top - 5.9; p.vy = 0; p.face_ = 1; }   // 물 위로는 얼굴만 내민다
-  if (p.swim && p.wall && dir === p.wall && p.y < top + 6 && p.state === 'normal') { p.vy = PH.jump; p.leap = 24; sfx.jump(); }   // 물가에서 앞으로 밀면 저절로 올라선다
+  if (p.swim && !p.orb && !(p.leap > 0) && p.vy <= 0 && p.y + 7 < top) { p.y = top - 5.9; p.vy = 0; p.face_ = 1; }   // 물 위로는 얼굴만 내민다
+  if (p.swim && !p.orb && p.wall && dir === p.wall && p.y < top + 6 && p.state === 'normal') { p.vy = PH.jump; p.leap = 24; sfx.jump(); }   // 물가에서 앞으로 밀면 저절로 올라선다
 
   if (!p.on) p.topY = Math.min(p.topY, p.y);
   if (p.on && !wasOn) {
