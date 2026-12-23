@@ -1,4 +1,5 @@
 // 가라앉은 보물선(2-2)의 장치: 기울어지는 갑판 · 굴러다니는 통과 짐 · 보물상자 · 흔들리는 등불, 그리고 구역
+import { art, newBG } from './scene.js';
 import { composeSea, Q, arena, en, food, cr } from './sea.js';
 const TAU = Math.PI * 2;
 
@@ -102,6 +103,10 @@ export function seaProps(C) {
 }
 /** 보물상자. (x, 바닥 y) */
 export function chest(g, x, y, open, mimic, wake, t) {
+  if (newBG()) {   // 새 그림: 보물 상자와 입 벌린 상자 괴물
+    const X = x + (wake ? Math.sin(t * 2) * 1.4 : 0); if (!wake) { const G = g.createRadialGradient(X, y - 8, 2, X, y - 8, 22); G.addColorStop(0, `rgba(255,224,102,${open ? .8 : .34 + .1 * Math.sin(t * .08)})`); G.addColorStop(1, 'rgba(255,224,102,0)'); g.fillStyle = G; g.fillRect(X - 22, y - 30, 44, 44); }
+    if (wake) art(g, 'mimicbox.i34', X, y, { foot: true, i: (t >> 2) % 6 }); else art(g, 'treasurechest.i30', X, y, { foot: true, i: open ? 5 : mimic && t % 170 < 14 ? 4 : 0 }); if (open) for (let i = 0; i < 5; i++) { const u = (t * .03 + i * .2) % 1; g.fillStyle = `rgba(255,236,140,${1 - u})`; g.fillRect(X - 8 + i * 4, y - 12 - u * 16, 1.5, 1.5); } return;
+  }
   g.save(); g.translate(x + (wake ? Math.sin(t * 2) * 1.4 : 0), y); const lift = open ? Math.min(1, open / 10) : wake ? .3 + .25 * Math.sin(t * .9) : mimic && t % 170 < 14 ? .16 : 0;
   if (!open && !mimic || !open && !wake) { const G = g.createRadialGradient(0, -8, 2, 0, -8, 20); G.addColorStop(0, `rgba(255,224,102,${.28 + .1 * Math.sin(t * .08)})`); G.addColorStop(1, 'rgba(255,224,102,0)'); g.fillStyle = G; g.fillRect(-20, -28, 40, 40); }
   g.strokeStyle = '#3e2010'; g.lineWidth = 1.2; g.fillStyle = wake || mimic && lift ? '#3a1030' : '#2a140c'; if (lift) { g.beginPath(); g.rect(-8.4, -12 - lift * 5, 16.8, 6 + lift * 5); g.fill(); }

@@ -1,4 +1,5 @@
 // 갑옷 조각 모으기: 제 모습을 찾은 보스 아홉, 갑옷 조각 아홉, 구해 주는 장면과 모음 화면 (모두 Canvas2D)
+import { view, PLACE } from './scene.js';
 import { friend } from './bossart.js';
 import { SEA_DRAW } from './seaboss.js';
 import { rnd, clamp, glow, stars, gold, silver } from './story.js';
@@ -251,9 +252,9 @@ export function drawRescue(g, { k, step, t, mask, before }, w, h, hero, ok, hpOf
   g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); const X = w / 2, kit = Math.floor(k / 9), KT = KITS[kit], arm = kit ? 511 : mask;
   if (step === 0) {
     const H = h * .76, gy = H * .86, B = PARTS[k].bg, D = Math.min(w * .2, 100), fx = X + D, hx = X - D, s = 1.18, sh = 1 - ease((t - 34) / 26);
-    const q = g.createLinearGradient(0, 0, 0, gy); q.addColorStop(0, B[0]); q.addColorStop(.6, B[1]); q.addColorStop(1, B[2]); g.fillStyle = q; g.fillRect(0, 0, w, H); if (k > 5 && k < 9) stars(g, w, H * .6, t, 46, .8);
+    const q = g.createLinearGradient(0, 0, 0, gy); q.addColorStop(0, B[0]); q.addColorStop(.6, B[1]); q.addColorStop(1, B[2]); const seen = PLACE[k] && view(g, PLACE[k], w, h * .955, 300 + k * 37, t / 60); if (!seen) { g.fillStyle = q; g.fillRect(0, 0, w, H); if (k > 5 && k < 9) stars(g, w, H * .6, t, 46, .8); }
     if (sh < 1) { g.globalAlpha = 1 - sh; rays(g, fx, gy - 44, w, t, 'rgba(255,255,255,.13)'); g.globalAlpha = 1; }
-    for (const [off, a, c] of [[30, .35, 1], [14, .6, 2]]) { g.globalAlpha = a; g.fillStyle = B[3]; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, gy - off + Math.sin(x * .016 * c + k + c) * 9); g.lineTo(w, H); g.fill(); } g.globalAlpha = 1;
+    if (!seen) for (const [off, a, c] of [[30, .35, 1], [14, .6, 2]]) { g.globalAlpha = a; g.fillStyle = B[3]; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, gy - off + Math.sin(x * .016 * c + k + c) * 9); g.lineTo(w, H); g.fill(); } g.globalAlpha = 1;
     g.fillStyle = B[4]; g.fillRect(0, gy, w, H); g.fillStyle = B[3]; g.fillRect(0, gy, w, 7); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, gy, w, 1.6);
     g.fillStyle = 'rgba(0,0,0,.2)'; for (const x of [hx, fx]) { g.beginPath(); g.ellipse(x, gy + 3, 32, 4, 0, 0, TAU); g.fill(); }
     if (sh > 0) glow(g, fx, gy - 44, 90, '120,50,190', .6 * sh);

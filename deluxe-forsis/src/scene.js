@@ -1,6 +1,6 @@
 // 배경 그리기: scenes.js 의 짜임대로 자유 그림 모음(hd/scenery.webp, CC0-1.0)을 점 크기에 맞춰 겹겹이 놓는다
 import { Dots, H2, col, M, mod, wave, noise, dith, RPX } from './retro.js';
-import { SCN, GTEX, DECOR, SEADECOR, TEX } from './scenes.js';
+import { SCN, GTEX, DECOR, SEADECOR, ITEM, AB_ART } from './scenes.js';
 import SHEET from './hd/scenery.json';
 import URL_ from './hd/scenery.webp';
 const IMG = new Image(); let ok = false; IMG.onload = () => { ok = true; }; IMG.src = URL_;
@@ -66,8 +66,8 @@ export function scene(name, H, S) {
 }
 let LIVE = false; export const newBG = () => LIVE;   // 새 배경이 깔렸으면 스테이지가 따로 칠하던 옛 배경은 쉰다
 let SHIFT = 0; export const sceneShift = v => { SHIFT = v; };   // 달리는 싸움터에서 더 흘러간 거리
-export function drawScene(g, L, camX, camY, maxCamY, t) {
-  const W = g.canvas.width, H = g.canvas.height, k = L.k, s = L.s, sm = g.imageSmoothingEnabled, cx = camX + SHIFT; SHIFT = 0; LIVE = true; g.imageSmoothingEnabled = false; const T = L.W * k;
+export function drawScene(g, L, camX, camY, maxCamY, t, W = g.canvas.width, H = g.canvas.height) {
+  const k = L.k, s = L.s, sm = g.imageSmoothingEnabled, cx = camX + SHIFT; SHIFT = 0; LIVE = true; g.imageSmoothingEnabled = false; const T = L.W * k;
   const row = (img, off, y, hh) => { let ox = -mod(Math.round(off), L.W) * k; for (let x = ox; x < W; x += T) g.drawImage(img, Math.round(x), Math.round(y), Math.ceil(T), Math.ceil(hh * k)); return ox; };
   g.drawImage(L.sky, 0, 0, T, H); const put = (n, x, y, u, hz, a = 1) => { const q = spr(n, u, hz, frames(n) > 1 ? Math.floor(t * 5) % frames(n) : 0); if (!q) return; g.globalAlpha = a; g.drawImage(q, Math.round((x * W - q.width * k / 2) / k) * k, Math.round((y * H - q.height * k / 2) / k) * k, q.width * k, q.height * k); g.globalAlpha = 1; };
   if (s.st) for (let i = 0; i < 26; i++) { const a = Math.sin(t * 2 + i * 1.7); if (a < .2) continue; const x = Math.round(H2(i, 1) * W / k) * k, y = Math.round(H2(i, 2) * H * .5 / k) * k; g.fillStyle = 'rgba(255,248,224,.95)'; g.fillRect(x, y, k, k); if (a > .8) { g.fillStyle = 'rgba(255,248,224,.45)'; g.fillRect(x - k, y, k * 3, k); g.fillRect(x, y - k, k, k * 3); } }
@@ -102,3 +102,20 @@ export function groundTex(name, th) {
 }
 /** 색을 어둡게 */
 export const shadeDot = (c, k) => (255 << 24 | Math.round((c >> 16 & 255) * k) << 16 | Math.round((c >> 8 & 255) * k) << 8 | Math.round((c & 255) * k)) >>> 0;
+
+/* ---------- 물건 · 능력 아이콘 · 블록 · 문 · 폭발 ---------- */
+/** 그림을 (X, Y) 가운데에. px = 점 하나의 크기 */
+export function art(g, n, X, Y, o = {}) {
+  if (!ok || !SHEET[n]) return false; const q = spr(n, 1, o.hz || null, o.i || 0), z = (o.px || RPX) * (o.z || 1), w = q.width * z, h = q.height * z, sm = g.imageSmoothingEnabled, r = v => o.free ? v : Math.round(v / RPX) * RPX; g.imageSmoothingEnabled = !!o.soft; if (o.sx !== undefined || o.f < 0) { g.save(); g.translate(r(X), 0); g.scale((o.f || 1) * (o.sx === undefined ? 1 : o.sx), 1); g.drawImage(q, -w / 2, r(o.foot ? Y - h : Y - h / 2), w, h); g.restore(); } else g.drawImage(q, r(X - w / 2), r(o.foot ? Y - h : Y - h / 2), w, h); g.imageSmoothingEnabled = sm; return true;
+}
+export const artFrames = frames;
+export const itemArt = (g, kind, X, Y, o) => ITEM[kind] ? art(g, ITEM[kind], X, Y, o) : false;
+export const abArt = (g, ab, X, Y, small, o) => AB_ART[ab] ? art(g, `${AB_ART[ab]}.i${small ? 16 : 22}`, X, Y, o) : false;
+/** 블록 바탕 (16×16 칸) */
+export function blockArt(g, n) { if (!ok) return false; const S = SHEET['#' + n], sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(IMG, S[0], S[1], S[2], S[3], 0, 0, 16, 16); g.imageSmoothingEnabled = sm; return true; }
+export function plankArt(g, x, y, w, h) { if (!ok) return false; const S = SHEET['#plank'], sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; for (let X = 0; X < w; X += S[2] / 2) { const q = Math.min(S[2] / 2, w - X); g.drawImage(IMG, S[0], S[1], q * 2, S[3], x + X, y, q, h); } g.imageSmoothingEnabled = sm; return true; }
+
+/** 이야기·구출 장면 뒤에 스테이지 풍경을 깐다 (좌표 = 게임 단위, 그리는 곳은 작은 점 종이) */
+export function view(g, name, w, h, cam, t) { const L = scene(name, Math.round(h / RPX), 1 / RPX); if (!L) return false; const f = SHIFT; g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.scale(RPX, RPX); SHIFT = 0; drawScene(g, L, cam, 0, 0, t, Math.ceil(w / RPX), Math.round(h / RPX)); SHIFT = f; g.restore(); return true; }
+/** 구출 장면 차례대로의 풍경 */
+export const PLACE = 'meadow snow desert volcano forest sky haunt castle cave reef reef kelp pearl deep ice city palace storm moon scrap factory neon station mirror shade keep throne nox meadow skysea ruinfac starfield jail gloom gate starfield'.split(' ');

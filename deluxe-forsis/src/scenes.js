@@ -7,7 +7,9 @@ const T = (s, x, y, w, h, W, H, m) => ({ s, r: [x, y, w, h], W, H, m });
 export const TEX = {   // [x, y, w, h] = 그림이 시작되는 모서리에서 잰 자리
   brick: T('stonewall', 1, 1, 130, 101, 128, 96), dirt: T('grassblock', 14, 84, 112, 27, 128, 32, 'y'), sand: T('sand_ripple_tile', 14, 24, 110, 70, 128, 64, 'xy'),
   slate: T('mossy_brick_wall', 3, 46, 126, 62, 128, 64), crack: T('crumbling_floor', 14, 8, 104, 70, 128, 64, 'xy'), ice: T('ice_floor', 42, 14, 74, 40, 96, 64, 'xy'),
-  checker: T('checker_tile_floor', 26, 30, 62, 41, 64, 64), hex: T('hexmesh', 0, 0, 110, 110, 128, 128, 'xy')
+  checker: T('checker_tile_floor', 26, 30, 62, 41, 64, 64), plank: T('signpost', 14, 12, 106, 48, 96, 32, 'x'),
+  // 한 칸짜리 블록 (곱게 줄인다)
+  bCrate: T('crate', 1, 16, 95, 95, 32, 32), bGold: T('questionblock', 0, 0, 101, 96, 32, 32), bIce: T('ice_floor', 44, 14, 50, 44, 32, 32), bIron: T('crumbling_floor', 10, 4, 112, 80, 32, 32), hex: T('hexmesh', 0, 0, 110, 110, 128, 128, 'xy')
 };
 const SKYB = ['#2f86e0', '#4aa0ec', '#6cbcf6', '#92d4fb', '#bfeafd', '#e4f8ff'], NIGHT = ['#080a24', '#0e1238', '#181c50', '#262a68', '#3a3a80', '#544c92'], VOID = ['#04040e', '#090b22', '#101436', '#1c1f50', '#2e2a68', '#443a7e'];
 const GRN = ['#c4ec7c', '#93d45c', '#66b950', '#479f4c', '#2f8048'], GRF = ['#c8ecb4', '#aedfa2', '#96d196', '#80c18c', '#6fb283'];
@@ -26,7 +28,7 @@ export const SCN = {
   snow: { sky: ['#4a80cc', '#6a9cdc', '#8cb8ea', '#b0d2f4', '#d2e8fa', '#eef8ff'], orb: ['sun', .7, .17, 1, '#ffffff', ['#ffffff', .4]], cl: [['cloud', 'cloud.s'], 9, .05, .4], L: [
     { f: .1, fy: .1, b: .44, a: .04, hz: ['#c0daf2', .42], h: ['#f4faff', '#e2eefa', '#d0e2f4', '#c0d6ee', '#b2cbe8'], p: [[['mountain', 'alpine_scree_ridge', 'mountain', 'glacier_ice_arch'], 118, .95, { back: 1, sink: 16 }]] },
     { f: .24, fy: .2, b: .39, a: .055, hz: ['#c8def4', .2], h: ['#ffffff', '#eef6ff', '#dbe9f8', '#c8dbf0', '#b6cde8'], p: [[['lodge.s', 'igloo.s', 'alpine_chalet.s', 'lodge.s'], 150, .85], [['firtree.s'], 46, .8]] },
-    { f: .45, fy: .34, b: .335, a: .04, hz: ['#d8ecff', .27], h: ['#ffffff', '#f6fbff', '#e4effb', '#cfe0f4', '#b8cfea'], p: [[['firtree', 'firtree', 'snowbridge', 'iceberg', 'firtree'], 150, .85], [['firtree.s', 'icefloe.s', 'rock.s', 'snow_rabbit.s'], 90, .6, { down: 6 }]] }] },
+    { f: .45, fy: .34, b: .335, a: .04, hz: ['#d8ecff', .27], h: ['#ffffff', '#f6fbff', '#e4effb', '#cfe0f4', '#b8cfea'], p: [[['firtree', 'firtree', 'snowbridge', 'iceberg', 'firtree'], 150, .85], [['firtree.s', 'icefloe.s', 'rock.s'], 90, .6, { down: 6 }]] }] },
   desert: { sky: ['#2f80d4', '#52a0e2', '#84c0ea', '#b8d8e4', '#e8e4c8', '#fbecc0'], orb: ['sun', .78, .17, 1, '#ffe9a8'], cl: [['cloud', 'cloud.s'], 5, .05, .32], L: [
     { f: .1, fy: .1, b: .44, a: .02, hz: ['#f0d0a0', .4], h: ['#f8dcae', '#f0cc98', '#e8be88', '#dfb07a', '#d6a46e'], p: [[['red_mesa_butte', 'desert_rock_arch', 'red_mesa_butte', 'pyramid'], 126, .95, { back: 1, sink: 8 }]] },
     { f: .24, fy: .2, b: .39, a: .05, hz: ['#f4d49c', .2], h: ['#fbe2aa', '#f2cf8c', '#e6bb74', '#d8a862', '#ca9654'], p: [[['pyramid', 'desert_caravanserai.s', 'desert_oasis_house.s', 'pyramid.s', 'moroccan_riad_gate.s', 'nomad_yurt.s'], 140, .85], [['coconuttree.s', 'cactus_plain.s', 'dune.s'], 60, .6]] },
@@ -189,5 +191,11 @@ export const DECOR = {
 /** 물속 바닥 장식 */
 export const SEADECOR = { branch: ['branchcoral.t', 'coral.t'], tube: ['anemone.t', 'moss.t'], fan: ['seashell.t', 'coral.t'], weed: ['seaweed.t'], star: ['conch.t', 'seashell.t', 'rock.t'] };
 export const ANIM = ['windmill', 'windmill.s', 'volcano', 'volcano.s', 'sky_waterfall_isle', 'smelter', 'hydrothermal_vent', 'gas_lamp', 'neon_signboard', 'holo_billboard_pole', 'space_warp_gate', 'blackhole', 'lighthouse', 'wave', 'hourglass'];
+/** 능력마다 그림 하나 */
+export const AB_ART = { fire: 'flame', cutter: 'boomerang', stone: 'rock', spark: 'lightning', beam: 'magicwand', sword: 'ironsword', ice: 'snowflake', bomb: 'explosive', wing: 'feather', hammer: 'hammer', fighter: 'boxingglove', tornado: 'tornado', ninja: 'shuriken', gravity: 'blackhole', parasol: 'umbrella', bubble: 'raindrop', mirror: 'mirror', magnet: 'magnet', cook: 'fryingpan' };
+/** 물건: 이름.i높이 = 큰 그림을 곱게 줄이고 어두운 테두리를 두른 것 */
+export const ITEM = { food: 'apple.i24', tomato: 'tomato.i28', candy: 'lollipop.i32', key: 'key.i28', crystal: 'diamond.i22', bit: 'star.i20', star: 'star.i20' };
+export const THINGS = [...new Set(Object.values(ITEM)), 'star.i32', 'diamond.i14', 'treasurechest.i30', 'mimicbox.i34', 'mysterydoor.s', 'explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', ...Object.values(AB_ART).flatMap(n => [n + '.i22', n + '.i16'])];
+ANIM.push('explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', 'treasurechest.i30', 'mimicbox.i34');
 /** 쓰는 그림 이름 모두 (모음 만들 때) */
-export const used = () => { const S = new Set(); for (const k in SCN) { const c = SCN[k]; if (c.orb) S.add(c.orb[0]); for (const m of c.more || []) S.add(m[0]); for (const m of c.cl ? c.cl[0] : []) S.add(m); for (const m of c.top || []) S.add(m); for (const l of c.L) for (const p of l.p) for (const n of p[0]) S.add(n); } for (const k in DECOR) for (const n of DECOR[k][0]) S.add(n); for (const k in SEADECOR) for (const n of SEADECOR[k]) S.add(n); return [...S]; };
+export const used = () => { const S = new Set(THINGS); for (const k in SCN) { const c = SCN[k]; if (c.orb) S.add(c.orb[0]); for (const m of c.more || []) S.add(m[0]); for (const m of c.cl ? c.cl[0] : []) S.add(m); for (const m of c.top || []) S.add(m); for (const l of c.L) for (const p of l.p) for (const n of p[0]) S.add(n); } for (const k in DECOR) for (const n of DECOR[k][0]) S.add(n); for (const k in SEADECOR) for (const n of SEADECOR[k]) S.add(n); return [...S]; };

@@ -1,4 +1,5 @@
 // 시작 이야기: 장면 여섯 개. 그림은 모두 Canvas2D로 그린다 (좌표: 가로 vw, 세로 vh ≈ 262)
+import { view, art } from './scene.js';
 import { eclipseArt } from './bossart.js';
 const TAU = Math.PI * 2;
 export const INTRO = [
@@ -14,7 +15,7 @@ export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k 
 export function glow(g, x, y, r, c, a = 1) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.4, `rgba(${c},${a * .35})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
 export function sky(g, w, h, a, b, c) { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, a); q.addColorStop(.6, b); q.addColorStop(1, c); g.fillStyle = q; g.fillRect(0, 0, w, h); }
 export function stars(g, w, h, t, n = 90, a = 1) { for (let i = 0; i < n; i++) { const r = .4 + rnd(i) * .9; g.globalAlpha = a * (.35 + .55 * Math.abs(Math.sin(t * .02 + i * 1.7))); g.fillStyle = i % 7 ? '#ffffff' : '#ffe9a0'; g.beginPath(); g.arc(rnd(i + 200) * w, rnd(i + 400) * h, r, 0, TAU); g.fill(); } g.globalAlpha = 1; }
-export function space(g, w, h, t, dark = 0) { sky(g, w, h, dark ? '#07060f' : '#0d1238', dark ? '#120c26' : '#231f5c', dark ? '#1c1030' : '#4a3178'); glow(g, w * .2, h * .3, h * .6, dark ? '60,30,90' : '90,90,220', .28); glow(g, w * .85, h * .55, h * .55, dark ? '70,20,80' : '200,90,190', .2); stars(g, w, h, t); }
+export function space(g, w, h, t, dark = 0) { sky(g, w, h, dark ? '#07060f' : '#0d1238', dark ? '#120c26' : '#231f5c', dark ? '#1c1030' : '#4a3178'); glow(g, w * .2, h * .3, h * .6, dark ? '60,30,90' : '90,90,220', .28); glow(g, w * .85, h * .55, h * .55, dark ? '70,20,80' : '200,90,190', .2); stars(g, w, h, t);  if (!dark) art(g, 'glowing_nebula', w * .07, h * .14, { hz: ['#1c1a50', .6] }); art(g, 'spiralgalaxy.s', w * .9, h * .16, { hz: ['#1c1a50', dark ? .6 : .25] }); }
 // 별 솔라 (k: 밝기)
 export function sola(g, x, y, r, t, k = 1) {
   glow(g, x, y, r * 4.2, '255,214,110', .75 * k);
@@ -115,17 +116,17 @@ export function drawStory(g, i, t, w, h, hero, ok) {
       const z = 5 - u * 2; g.save(); g.translate(x, y); g.rotate(j + t * .09 * (1 - u)); g.fillStyle = k === 0 ? '#eef6ff' : k === 1 ? '#7fd8ff' : '#ffd86a'; g.beginPath(); g.moveTo(0, -z); g.lineTo(z * .8, z * .6); g.lineTo(-z * .7, z * .4); g.closePath(); g.fill(); g.restore(); if (u >= 1 && (t + j * 9) % 60 < 14) glow(g, x, y, 9, '255,255,210', .9); }
     if (t >= 28) { const u = ease((t - 40) / 100); if (u < 1) { core(g, ox + (X + D * .86 - ox) * u, oy + (Y - 34 - oy) * u, 5 * (1 - u * .6), t); } }
   } else if (i === 4) {
-    sky(g, w, h, '#0c1030', '#26306a', '#4a4a80'); stars(g, w, H * .7, t, 60, .8);
+    const seen = view(g, 'dusk', w, h * .95, 60, t / 60); if (!seen) { sky(g, w, h, '#0c1030', '#26306a', '#4a4a80'); stars(g, w, H * .7, t, 60, .8); }
     const gy = H * .8, land = (y0, amp, c, sd) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, y0 + Math.sin(x * .012 + sd) * amp + Math.sin(x * .03 + sd * 2) * amp * .3); g.lineTo(w, h); g.fill(); };
-    land(gy - 34, 16, '#1f3a5a', 1); land(gy - 14, 10, '#1f5258', 3); const k = ease((t - 20) / 34), y1 = gy;
+    if (!seen) { land(gy - 34, 16, '#1f3a5a', 1); land(gy - 14, 10, '#1f5258', 3); } const k = ease((t - 20) / 34), y1 = gy;
     if (k > 0) { const q = g.createLinearGradient(X - 34, 0, X + 34, 0); q.addColorStop(0, 'rgba(255,236,160,0)'); q.addColorStop(.5, `rgba(255,246,206,${.75 * (1 - ease((t - 110) / 90) * .55)})`); q.addColorStop(1, 'rgba(255,236,160,0)'); g.fillStyle = q; g.fillRect(X - 34, 0, 68, y1 * k); }
     g.fillStyle = '#2f7a4e'; g.fillRect(0, gy, w, h); g.fillStyle = '#58b466'; g.fillRect(0, gy, w, 4);
     if (t > 54) { glow(g, X, gy - 24, 100 + Math.sin(t * .06) * 6, '255,232,150', .6); const a = ease((t - 60) / 40); g.globalAlpha = a; hero(t > 150 ? 'taunt' : 'idle', X, gy + 2, 68, false); g.globalAlpha = 1; if (t < 96) { g.globalAlpha = 1 - ease((t - 60) / 36); glow(g, X, gy - 32, 60, '255,255,240', 1); g.globalAlpha = 1; } }
     if (t > 60) for (let j = 0; j < 16; j++) { const u = (t * .006 + rnd(j)) % 1; g.globalAlpha = (1 - u) * .9; g.fillStyle = '#fff0b0'; g.beginPath(); g.arc(X + (rnd(j + 30) - .5) * 120, gy - u * 96, 1.3, 0, TAU); g.fill(); } g.globalAlpha = 1;
   } else {
-    sky(g, w, h, '#4aa8f0', '#a8dcff', '#fff0c0'); sola(g, w * .8, H * .3, 17, t, .72); const gy = H * .86, hill = (y0, amp, c, sp, f) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, y0 + Math.sin((x + t * sp) * f) * amp); g.lineTo(w, h); g.fill(); };
-    g.fillStyle = 'rgba(255,255,255,.9)'; for (let j = 0; j < 5; j++) { const x = ((rnd(j) * (w + 160) - t * (.25 + rnd(j + 5) * .2)) % (w + 160) + w + 160) % (w + 160) - 80, y = 22 + rnd(j + 11) * H * .32; for (const [dx, r] of [[-16, 8], [-4, 12], [9, 10], [20, 6]]) { g.beginPath(); g.arc(x + dx, y, r, 0, TAU); g.fill(); } g.fillRect(x - 18, y, 40, 7); }
-    hill(gy - 44, 16, '#8ac8b0', .4, .012); hill(gy - 20, 11, '#5cb47a', 1, .018); g.fillStyle = '#9a6236'; g.fillRect(0, gy, w, h); g.fillStyle = '#5ac45c'; g.fillRect(0, gy, w, 7);
+    const seen = view(g, 'meadow', w, h * .96, t * 3.2, t / 60); if (!seen) { sky(g, w, h, '#4aa8f0', '#a8dcff', '#fff0c0'); sola(g, w * .8, H * .3, 17, t, .72); } const gy = H * .86, hill = (y0, amp, c, sp, f) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, y0 + Math.sin((x + t * sp) * f) * amp); g.lineTo(w, h); g.fill(); };
+    g.fillStyle = 'rgba(255,255,255,.9)'; if (!seen) for (let j = 0; j < 5; j++) { const x = ((rnd(j) * (w + 160) - t * (.25 + rnd(j + 5) * .2)) % (w + 160) + w + 160) % (w + 160) - 80, y = 22 + rnd(j + 11) * H * .32; for (const [dx, r] of [[-16, 8], [-4, 12], [9, 10], [20, 6]]) { g.beginPath(); g.arc(x + dx, y, r, 0, TAU); g.fill(); } g.fillRect(x - 18, y, 40, 7); }
+    if (!seen) { hill(gy - 44, 16, '#8ac8b0', .4, .012); hill(gy - 20, 11, '#5cb47a', 1, .018); } g.fillStyle = '#9a6236'; g.fillRect(0, gy, w, h); g.fillStyle = '#5ac45c'; g.fillRect(0, gy, w, 7);
     g.fillStyle = '#3a9a48'; for (let x = -(t * 3.2 % 22); x < w; x += 22) { g.beginPath(); g.moveTo(x, gy + 7); g.lineTo(x + 5, gy + 11); g.lineTo(x + 10, gy + 7); g.fill(); }
     const hx = X - 26 + Math.sin(t * .02) * 8; hero('run' + Math.floor(t / 5) % 4, hx, gy + 2 - Math.abs(Math.sin(t * .314)) * 2, 70, false);
     for (let j = 0; j < 5; j++) { const u = (t * .03 + j / 5) % 1; g.globalAlpha = (1 - u) * .6; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(hx - 28 - u * 40, gy - 2 - u * 6, 3 + u * 5, 0, TAU); g.fill(); } g.globalAlpha = 1;

@@ -42,7 +42,8 @@ import { RETRO, HD_THEME, createHD, drawSignHD, drawDoorHD, drawEnemyHD, drawIte
 import { crisp, RPX } from './retro.js';
 import HERO_HD from './hd/hero.json';
 import heroURL from './hd/hero.webp';
-import { drawLand } from './scene.js';
+import { drawLand, art, abArt, newBG } from './scene.js';
+import { SCN } from './scenes.js';
 // 그래픽 모드: 기본은 HD(1080p 기준 벡터·고해상도 그림), 주소에 ?gfx=pixel 을 붙이면 예전 도트 그래픽
 const HDMODE = !/[?&]gfx=pixel\b/.test(location.search);
 const HDR = createHD();
@@ -3665,14 +3666,17 @@ function drawHUD() {
   g.fillStyle = 'rgba(255,255,255,.45)'; rrect(g, 14, 12, Math.max(2, (112 + xw) * hp), 2.5, 1.5); g.fill();
   // 능력 배지
   const ab = p.ability ? ABILITY[p.ability] : null;
+  if (ab && RETRO && abArt(g, p.ability, 19, 28, false, { free: true, soft: true, px: .6 })) { /* 그림 아이콘 */ } else {
   g.fillStyle = ab ? ab.cap : (full() ? '#ffb0b8' : '#7fe0c3'); g.beginPath(); g.arc(19, 28.5, 5, 0, 7); g.fill();
   g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke();
   if (ab) { g.fillStyle = ab.trim; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 1.2 : 2.6; g.lineTo(19 + Math.cos(a) * rr, 28.5 + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+  }
   txt(ab ? ab.name : (full() ? `머금기 ×${Math.min(5, P.mouth.length)}` : '노멀'), 28, 28.5, 9, full() ? STAR_LV[Math.min(5, P.mouth.length)].col : '#ffffff', 'left');
   // 크리스탈
   const sv = Save.stage(W.stage.id);
   for (let i = 0; i < W.stage.crystals; i++) {
     const got = W.crystals.has(i) || sv.crystals.includes(i), x = 125 - (W.stage.crystals - 1 - i) * 9.5, y = 28.5;
+    if (RETRO && art(g, 'diamond.i14', x, y, got ? { free: true, soft: true, px: .66 } : { free: true, soft: true, px: .62, hz: ['#56657e', .88] })) continue;
     if (got) { g.fillStyle = 'rgba(143,240,255,.3)'; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); }
     g.fillStyle = got ? '#8ff0ff' : 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 3.5, y); g.lineTo(x, y + 5); g.lineTo(x - 3.5, y); g.fill();
     if (got) { g.fillStyle = '#fff'; g.fillRect(x - 1, y - 2.5, 1, 2.5); }
@@ -4339,6 +4343,7 @@ function drawAtlas(n, x, y, w, flip, alpha = 1, rot = 0) {
 // 섬광탄 대폭발: 폭발 직전 그림 → 하얀 섬광
 function drawBangHD(q) {
   const k = 1 - q.life / q.max, r = Math.max(8, q.r);
+  if (RETRO && newBG()) { const big = r > 12, fl = q.life > q.max - 3; if (fl) { G0.fillStyle = 'rgba(255,255,255,.8)'; G0.beginPath(); G0.arc(q.x, q.y, r * 1.5, 0, TAU); G0.fill(); } if (k < .75) art(G0, big ? 'explosion' : 'explosion.s', q.x, q.y, { i: Math.min(3, Math.floor(k * 5.4)) }); else { G0.globalAlpha = (1 - k) * 3; art(G0, 'smokepuff.s', q.x, q.y - k * 6, { i: Math.floor(k * 6) % 6, z: 1 }); G0.globalAlpha = 1; } return; }
   if (k < .45) drawAtlas('fx_det', q.x, q.y, r * (2.6 + k * 2), false, 1, k * .6);
   const R = r * (1.2 + k * 3.2), a = k < .3 ? k / .3 : 1 - (k - .3) / .7;
   const gr = G0.createRadialGradient(q.x, q.y, 0, q.x, q.y, R); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(.35, `rgba(255,246,200,${a * .8})`); gr.addColorStop(1, 'rgba(255,230,150,0)');
@@ -4738,7 +4743,7 @@ function drawItemHDw(it) {
   if (it.life > 0 && it.life < 90 && it.t % 6 < 3) return;
   const bob = it.phys ? 0 : Math.sin(it.t * .1) * 1.5, x = it.x, y = it.y + bob;
   if (it.kind === 'abStar' && it.pedestal) drawPedestalHD(G0, x, it.y + 14);
-  drawItemHD(G0, it.kind, x, y, it.t, it.kind === 'abStar' ? ABILITY[it.content].cap : null);
+  drawItemHD(G0, it.kind, x, y, it.t, it.kind === 'abStar' ? ABILITY[it.content].cap : null, it.content);
   if (it.kind === 'crystal') lite(x + 6, y + 6, 0x8ff0ff, 30, .7, 'point', .5);
   if (it.kind === 'key') lite(x + 6, y + 6, 0xffe066, 30, .7, 'point', .5);
 }
@@ -4777,6 +4782,7 @@ function renderHD() {
   const camX = Math.round(camX0 * S) / S, camY = Math.round(camY0 * S) / S;
   g = G0; RR = HDRR; TQ.length = 0;
   G0.setTransform(1, 0, 0, 1, 0, 0); G0.globalAlpha = 1; G0.globalCompositeOperation = 'source-over'; G0.imageSmoothingEnabled = true; G0.imageSmoothingQuality = 'high';
+  if (title && RETRO) titleView();
   HDR.drawBackground(G0, camX, camY, Math.max(0, map.ph - vh), Loop.frame / 60);
   G0.setTransform(S, 0, 0, S, -camX * S, -camY * S);
   const lay = (i, f) => RETRO ? onPaper(i, camX, camY, S, vw, vh, f) : f();
@@ -4799,7 +4805,7 @@ function renderHD() {
   if (SEA) { drawSeaBack(G0, SEA, camX, camY, vw, vh, W.sea, map.ph, Loop.frame); for (const sg of W.signs) if (sg.y > W.sea && Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s))); drawDecor(G0, SEA, map, camX, vw, camY, vh, W.sea, Loop.frame); }
   if (!title && SEA) PROP.drawBack(G0, camX, camY, vw, vh, Loop.frame);
   if (!title) { FA(); drawLava(); G0.globalCompositeOperation = 'source-over'; }
-  HDR.drawTiles(G0, camX, camY, vw, vh); if (RETRO) drawLand(G0, title ? 'meadow' : W.area.theme, map, camX, camY, vw, vh);
+  HDR.drawTiles(G0, camX, camY, vw, vh); if (RETRO) drawLand(G0, title ? titleTh : W.area.theme, map, camX, camY, vw, vh);
   if (!title) { drawVents(); drawDevices(); G0.globalCompositeOperation = 'source-over'; PROP.draw(G0, camX, vw, Loop.frame); }
   if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSign(sg);
   if (!title && !sgn) actors();
@@ -4841,6 +4847,12 @@ const CONTROLS = {
 function drawControls(y, more) { const L = (CONTROLS[Input.device] || CONTROLS.touch).slice(0, Input.device === 'touch' || !CONTROLS[Input.device] ? 2 : 1);
   if (more) L.push(...(Input.device === 'touch' || !CONTROLS[Input.device] ? CONTROLS.touchMore : CONTROLS[Input.device].slice(1)));
   L.forEach((l, i) => txt(l, view.vw / 2, y + i * 13, 8.5, '#e8fbff')); }
+// 제목 화면 뒤 풍경은 고른 스테이지를 따라간다 (고르기를 멈추면 바뀐다)
+let titleTh = 'meadow', titleWait = 0, titleId = '';
+function titleView() {
+  const id = scene === 'title' ? PAGES[titleSel] : ''; if (id !== titleId) { titleId = id; titleWait = 10; } if (titleWait > 0 && --titleWait > 0) return; if (titleWait < 0) return; titleWait = -1;
+  const st = STAGES[id && id[0] === 'r' ? `${id[1]}-9` : id], th = st ? Object.values(st.areas)[0].theme : 'meadow', use = SCN[th] ? th : th === 'heart' ? 'nox' : 'meadow'; if (use !== titleTh) { titleTh = use; GFX.setArea({ map: TITLE_MAP, theme: use, signs: [], doors: [], seed: 3 }); }
+}
 function drawTitle() {
   const t = Loop.frame, gx = TITLE_MAP.pw / 2 + (HDMODE ? view.vw * .3 : 0), gy = 14 * T;
   const air = Math.abs(Math.sin(t * .05)) * 14, fakeP = { x: gx - 6, y: gy - 14 - air, w: 12, h: 14, face: 1, sqx: 1, sqy: 1, anim: t * .1, on: air < 1, vx: 0, vy: Math.cos(t * .05) * -2, state: 'normal', ability: null, mouth: [] };
@@ -4936,7 +4948,7 @@ function toTitle() {
   W.lit = W.bare = W.tru = false; W.brk = 0; armorMask = armorOf(); armorButton(); lightButton();
   scene = 'title'; document.body.classList.add('title'); P = null; if (HDMODE && viewNeedW !== 256) { viewNeedW = 256; resize(); } W.boss = null; W.enemies = []; W.eshots = []; W.shots = []; W.items = [];
   const un = unlockedStages(), f = un.find(id => !Save.stage(id).clear); titleSel = STAGE_ORDER.indexOf(un.includes(Save.data.last) && runOf(Save.data.last) ? Save.data.last : f || (W.stage && beaten() && un.includes(W.stage.id) ? W.stage.id : un[un.length - 1])); if (W.rush) { titleSel = PAGES.indexOf('r' + W.rush.w); W.rush = null; } titleOpt = 0;
-  GFX.setArea({ map: TITLE_MAP, theme: 'meadow', signs: [], doors: [], seed: 3 }); Sound.play('title');
+  titleTh = 'meadow'; titleId = '-'; GFX.setArea({ map: TITLE_MAP, theme: 'meadow', signs: [], doors: [], seed: 3 }); Sound.play('title');
 }
 let acc = 0, last = performance.now(), fc = 0, ft = 0;
 function frame(now) {

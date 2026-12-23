@@ -12,7 +12,7 @@ const rgba = (h, a) => { const [r, g, b] = hex(h); return `rgba(${r},${g},${b},$
 
 import { drawSeaEnemy } from './sea.js';
 import { bakeRetro, drawRetro, groundDots, toDots } from './retro.js';
-import { scene, drawScene, sceneOK, groundTex, shadeDot } from './scene.js';
+import { scene, drawScene, sceneOK, groundTex, shadeDot, art, itemArt, abArt, blockArt, plankArt } from './scene.js';
 /** 레트로(점) 그림이 기본. 주소에 look=smooth 를 붙이면 예전의 매끈한 그림 */
 export const RETRO = !(typeof location !== 'undefined' && /[?&](look=smooth|gfx=pixel)\b/.test(location.search));
 export const HD_THEME = {
@@ -375,9 +375,15 @@ function block(g, base, lit, dark, r = 2.2) {
 }
 function star5Path(g, x, y, r, rot = 0) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
 function specialTile(g, v, tx, ty, th) {
+  const rim = c => { g.strokeStyle = c; g.lineWidth = 1; g.strokeRect(.5, .5, 15, 15); };
+  if (RETRO && v === 4 && blockArt(g, 'bGold')) { rim('#6a3208'); art(g, 'star.i20', 8, 8); return; }
+  if (RETRO && v === 7 && blockArt(g, 'bCrate')) { rim('#3e2010'); return; }
+  if (RETRO && v === 5 && blockArt(g, 'bIce')) { rim('#2f7ab8'); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(1, 1, 14, 1); g.fillRect(1, 1, 1, 14); return; }
+  if (RETRO && v === 10 && blockArt(g, 'bIron')) { rim('#20242c'); g.fillStyle = '#ffcc33'; for (const [x, y] of [[2, 2], [12.5, 2], [2, 12.5], [12.5, 12.5]]) g.fillRect(x, y, 1.5, 1.5); return; }
   if (v === 2 && th && th.plank) { g.fillStyle = '#3e2010'; g.fillRect(-.3, .2, 16.6, 6.4); g.fillStyle = '#b87a42'; g.fillRect(-.3, 1, 16.6, 4.8); g.fillStyle = '#eebf84'; g.fillRect(-.3, 1, 16.6, 1.4); g.fillStyle = '#ffcc33'; g.fillRect(6.6, .2, 2.8, 6.4); return; }
   if (v === 2 && th && th.panel) { g.fillStyle = th.dirtDk; g.fillRect(-.3, .2, 16.6, 6.6); g.fillStyle = th.grass; g.fillRect(-.3, .8, 16.6, 5); g.fillStyle = th.grassLit; g.fillRect(-.3, .8, 16.6, 1.3); g.fillStyle = th.dirtDk; for (let i = 0; i < 4; i++) g.fillRect(1.4 + i * 4, 3, 1.8, 2); }
   else if (v === 2) {   // 구름 발판
+    if (RETRO) { g.fillStyle = '#3f6aa0'; for (const [x, y, r] of [[3.5, 6.5, 4.2], [8.5, 5.6, 5], [13, 6.8, 4]]) { g.beginPath(); g.arc(x, y + .8, r, 0, TAU); g.fill(); } g.fillRect(-.3, 6, 16.6, 4); }
     g.fillStyle = '#c8d8ec'; for (const [x, y, r] of [[3.5, 6.5, 3.6], [8.5, 5.6, 4.4], [13, 6.8, 3.4]]) { g.beginPath(); g.arc(x, y + 1.2, r, 0, TAU); g.fill(); }
     g.fillStyle = '#ffffff'; for (const [x, y, r] of [[3.5, 6.5, 3.6], [8.5, 5.6, 4.4], [13, 6.8, 3.4]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
     g.fillStyle = '#eef6ff'; g.fillRect(1, 6.5, 14, 2.8);
@@ -406,6 +412,7 @@ function specialTile(g, v, tx, ty, th) {
     g.fillStyle = '#5a5a66'; for (const [x, y] of [[3, 2.8], [13, 2.8], [3, 13.2], [13, 13.2]]) { g.beginPath(); g.arc(x, y, .7, 0, TAU); g.fill(); }
   } else if (v === 8) {   // 전기 블록
     block(g, '#6a48c0', '#b49cff', '#2a1868');
+    if (RETRO && art(g, 'lightning.i22', 8, 8)) return;
     g.fillStyle = '#ffe14d'; g.beginPath(); g.moveTo(9.5, 2.5); g.lineTo(4.5, 9); g.lineTo(7.8, 9); g.lineTo(6, 14); g.lineTo(11.8, 7); g.lineTo(8.5, 7); g.closePath(); g.fill();
     g.strokeStyle = '#fffbd0'; g.lineWidth = .4; g.stroke();
   } else if (v === 10) {   // 균열 철벽
@@ -497,11 +504,17 @@ export function drawSignHD(g, sg, w) {
   const gr = g.createLinearGradient(0, y - 1, 0, y + 15); gr.addColorStop(0, '#e0b07a'); gr.addColorStop(1, '#b07a44');
   g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(x - 1, y - 1, w + 2, 16, 2.5) : g.rect(x - 1, y - 1, w + 2, 16); g.fill();
   g.strokeStyle = '#5a3a1e'; g.lineWidth = .8; g.stroke();
+  if (RETRO && plankArt(g, x, y, w, 14)) { g.fillStyle = 'rgba(255,226,170,.42)'; g.fillRect(x, y, w, 14); g.strokeStyle = '#3e2010'; g.lineWidth = 1; g.strokeRect(x - .5, y - .5, w + 1, 15); g.fillStyle = '#8a92a4'; for (const nx of [x + 1, x + w - 2.5]) g.fillRect(nx, y + 6, 1.5, 1.5); return; }
   g.strokeStyle = 'rgba(90,58,30,.35)'; g.lineWidth = .5; g.beginPath(); g.moveTo(x, y + 7); g.lineTo(x + w, y + 7); g.stroke();
   g.fillStyle = '#5a3a1e'; for (const nx of [x + 1.5, x + w - 1.5]) { g.beginPath(); g.arc(nx, y + 1.5, .6, 0, TAU); g.fill(); }
 }
 export function drawDoorHD(g, d, t) {
   const x = d.x, y = d.y, cxd = x + 9;
+  if (RETRO && sceneOK()) {
+    const by = y + d.h, k = .85 + Math.sin(t * .08) * .15, gl = g.createRadialGradient(cxd, by - 16, 3, cxd, by - 16, 32); gl.addColorStop(0, `rgba(255,230,130,${.6 * k})`); gl.addColorStop(1, 'rgba(255,230,130,0)'); g.fillStyle = gl; g.fillRect(cxd - 32, by - 48, 64, 48);
+    art(g, 'mysterydoor.s', cxd, by, { foot: true }); for (let i = 0; i < 6; i++) { const u = (t * .012 + i / 6) % 1, a = i * 2.4 + t * .02; g.fillStyle = `rgba(255,244,180,${1 - u})`; g.fillRect(cxd + Math.sin(a) * 7, by - 5 - u * 24, 1, 1); }
+    art(g, 'star.i32', cxd, by - 37 + Math.sin(t * .06) * 1.5); return;
+  }
   g.fillStyle = '#5a6072'; g.beginPath(); g.ellipse(cxd, y + 12, 13, 14, 0, Math.PI, TAU); g.rect(x - 4, y + 12, 26, d.h - 12); g.fill();
   const gr = g.createLinearGradient(x - 4, 0, x + 22, 0); gr.addColorStop(0, '#c6ccd8'); gr.addColorStop(1, '#7a8294');
   g.fillStyle = gr; g.beginPath(); g.ellipse(cxd, y + 12, 12, 13, 0, Math.PI, TAU); g.rect(x - 3, y + 12, 24, d.h - 12); g.fill();
@@ -666,15 +679,23 @@ export function drawEnemyHD(g, e, t, ab) {
     default: ell(g, 0, -6, 6, 6, '#c0c0c0', '#ffffff');
   } }
   g.restore();
-  if (ab) { // 능력 표시: 작은 별 배지
+  if (ab && RETRO && sceneOK()) {   // 능력 표시: 무슨 능력을 얻는지 그림으로
+    const X = e.x + e.w + 4, Y = Math.min(e.y - 3, e.y + e.h - mobTop(e) + 1) - 3 + Math.sin(t * .08); g.fillStyle = 'rgba(255,250,234,.92)'; g.beginPath(); g.arc(X, Y, 6, 0, TAU); g.fill(); g.strokeStyle = ab; g.lineWidth = 1; g.stroke(); abArt(g, e.d.ab, X, Y, true);
+  } else if (ab) { // 능력 표시: 작은 별 배지
     const mx = e.x + e.w + 1, my = Math.min(e.y - 3, e.y + e.h - mobTop(e) + 1);
     g.fillStyle = '#ffffff'; star5Path(g, mx, my, 3.2, 0); g.fill(); g.fillStyle = ab; star5Path(g, mx, my, 2.2, 0); g.fill();
   }
 }
 
 // ------------------------------------------------------------ 아이템 (왼쪽 위 기준 12×12)
-export function drawItemHD(g, kind, x, y, t, abCol) {
+export function drawItemHD(g, kind, x, y, t, abCol, ab) {
   const X = x + 6, Y = y + 6;
+  if (RETRO && sceneOK()) {   // 새 그림: 빛무리 + 점 그림
+    const G = { key: '255,224,102', crystal: '140,240,255', bit: '255,230,110', star: '255,230,110', candy: '255,170,210' }[kind]; if (G) { const gl = g.createRadialGradient(X, Y, 1, X, Y, 12); gl.addColorStop(0, `rgba(${G},.55)`); gl.addColorStop(1, `rgba(${G},0)`); g.fillStyle = gl; g.fillRect(X - 12, Y - 12, 24, 24); }
+    if (itemArt(g, kind, X, Y, kind === 'bit' ? { sx: Math.cos(t * .08) < 0 ? -1 : 1 } : {})) { if (G && t % 40 < 8) { g.fillStyle = '#ffffff'; sparkle(g, X - 3, Y - 5, 2.5); } return; }
+    if (kind === 'abStar' && ab) { const gl = g.createRadialGradient(X, Y, 2, X, Y, 14); gl.addColorStop(0, abCol + 'cc'); gl.addColorStop(1, abCol + '00'); g.fillStyle = gl; g.fillRect(X - 14, Y - 14, 28, 28); art(g, 'star.i32', X, Y - .5, { hz: ['#fff6d0', .35] }); abArt(g, ab, X, Y, true); if (t % 30 < 6) { g.fillStyle = '#ffffff'; sparkle(g, X - 6, Y - 6, 2.4); } return; }
+    if (kind === 'block') { g.save(); g.translate(x - 2, y - 2); blockArt(g, 'bGold'); g.strokeStyle = '#6a3208'; g.lineWidth = 1; g.strokeRect(.5, .5, 15, 15); art(g, 'star.i20', 8, 8, { free: true }); g.restore(); return; }
+  }
   if (kind === 'food') {
     ell(g, X, Y + 1, 5, 4.6, '#e03a3a', '#ff9a8a', '#6a1010', .6);
     g.strokeStyle = '#6a3a1a'; g.lineWidth = .7; g.beginPath(); g.moveTo(X, Y - 3); g.lineTo(X + .6, Y - 5.5); g.stroke();
