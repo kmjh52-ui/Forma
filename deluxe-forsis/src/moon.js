@@ -10,7 +10,7 @@ export function moonProps(C) {
   const solid = v => v === 1 || (v >= 4 && v <= 8), ground = x => { const tx = Math.floor(x / T); let y = 0; while (y < W.map.h && !solid(W.map.get(tx, y))) y++; return y * T; };
   const meteor = (x, o = {}) => { const y1 = ground(x); if (y1 >= W.map.ph) return; W.mets.push({ x, y1, t: 0, wait: o.wait || MW, r: o.r || 1, d: o.d || (HS(Math.floor(x), W.mets.length) < .5 ? -1 : 1), bit: o.bit !== false }); };
   return {
-    reset() { W.mets = []; W.mzone = []; W.asts = []; W.scars = []; W.meteor = meteor; W.gk = W.area && W.area.gk || 1; const p = P(); if (p) p.ast = null; },
+    reset() { W.holes = null; W.mets = []; W.mzone = []; W.asts = []; W.scars = []; W.meteor = meteor; W.gk = W.area && W.area.gk || 1; const p = P(); if (p) p.ast = null; },
     add(e, x, y) {
       if (e.t === 'mzone') W.mzone.push({ x0: x, x1: e.x1 * T, every: e.every || 110, t: 40 });
       else if (e.t === 'mfix') W.mzone.push({ fix: x + T / 2, tx: Math.floor(e.x), every: 170, t: 90 });

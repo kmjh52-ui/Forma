@@ -1,7 +1,7 @@
 // 뒤집힌 초원(4-2): 뛰어들면 위아래가 바뀌는 하늘 연못 · 천장에 매달린 1-1의 초원 · 보스 뒤틀린 허수아비(첫 보스의 공격이 거꾸로), 그리고 구역
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, flies, HS } from './world3.js';
-import { ell, eye, star5Path } from './hd.js';
+import { RETRO, ell, eye, star5Path } from './hd.js';
 const TAU = Math.PI * 2, OL = '#2a1a30';
 flies('seedPuff');
 theme3('flipmead', 'meadow', { sky: ['#ffe2b0', '#8ac0f0', '#2c3a90'], noSun: true, far: '#5a6ac0', farLit: '#7a8ad8', mid: '#4a58a8', midLit: '#6a7ac8', near: '#3c4a94', nearLit: '#5464b4', cloud: 'rgba(0,0,0,0)', cloudShade: 'rgba(0,0,0,0)', dirt: '#9a6a5a', dirtDk: '#4a2c3a', pebble: '#7a5048', pebbleLit: '#c89880', grass: '#5bc4a0', grassLit: '#b8f8d0', grassDk: '#2a7a70', flowers: ['#ffffff', '#ffd84a', '#ff8ac0'] });
@@ -15,7 +15,7 @@ export function flipProps(C) {
       const p = P(); for (const q of W.pools) { if (q.rip > 0) q.rip--; if (cx(p) < q.x + 2 || cx(p) > q.x1 - 2) continue; if (q.c ? p.flip && p.y < q.y - 14 : !p.flip && p.y + p.h > q.y + 14) { W.turn(!q.c); p.vy = 3.2; p.airJ = Math.max(p.airJ, 1); q.rip = 40; sfx.flap(); FX.burst(cx(p), q.y, '#c8f4ff', 16, 2.6); p.safe = { x: q.x1 + 14, y: q.c ? q.y + 2 : q.y - p.h, flip: q.c }; p.safeT = -30; } }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'flipmead') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#ffe6b8'); G.addColorStop(.3, '#a8d4f6'); G.addColorStop(.65, '#5a86dc'); G.addColorStop(1, '#2a3488'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+      if (RETRO || !W.area || W.area.theme !== 'flipmead') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#ffe6b8'); G.addColorStop(.3, '#a8d4f6'); G.addColorStop(.65, '#5a86dc'); G.addColorStop(1, '#2a3488'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
       for (let i = 0; i < 26; i++) { g.globalAlpha = .35 + .5 * Math.abs(Math.sin(t * .02 + i)); g.fillStyle = '#ffffff'; g.fillRect(x + ((HS(i, 1) * w - x * .04) % w + w) % w, y + h * (.72 + HS(i, 2) * .28), 1.3, 1.3); } g.globalAlpha = 1;
       const X = x + w * .24, Y = y + h * .74, R = 20; const L = g.createRadialGradient(X, Y, 4, X, Y, R * 3); L.addColorStop(0, 'rgba(255,240,180,.8)'); L.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = L; g.fillRect(X - R * 3, Y - R * 3, R * 6, R * 6); g.fillStyle = '#fff6cc'; g.beginPath(); g.arc(X, Y, R, 0, TAU); g.fill();
       const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };

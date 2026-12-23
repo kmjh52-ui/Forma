@@ -37,7 +37,8 @@ import { INTRO, drawStory, storyLen } from './story.js';
 import { WORLD1, drawWorld1 } from './world1.js';
 import { PARTS, KITS, drawSuit, drawRescue, rescueLen, drawAlbum, albumCells, albumTabs, paintArmor, popcount } from './armor.js';
 import { createGfx, Z, makeStyle, hexToLinear, materialId } from './px.js';
-import { HD_THEME, createHD, drawSignHD, drawDoorHD, drawEnemyHD, drawItemHD, drawPedestalHD, star5Path, sparkle } from './hd.js';
+import { RETRO, HD_THEME, createHD, drawSignHD, drawDoorHD, drawEnemyHD, drawItemHD, drawPedestalHD, star5Path, sparkle } from './hd.js';
+import { crisp, RPX } from './retro.js';
 import HERO_HD from './hd/hero.json';
 import heroURL from './hd/hero.webp';
 // 그래픽 모드: 기본은 HD(1080p 기준 벡터·고해상도 그림), 주소에 ?gfx=pixel 을 붙이면 예전 도트 그래픽
@@ -4229,9 +4230,10 @@ function drawUI() {
   const hs = cv.height / (HDMODE ? 262 : 236), keep = { vw: view.vw, vh: view.vh }, ps = view.scale;
   view.vw = cv.width / hs; view.vh = cv.height / hs; G0.setTransform(hs, 0, 0, hs, 0, 0);
   if (scene === 'title') drawTitleUI();
-  if (scene === 'story') (story.set === 'w1' ? drawWorld1 : story.set === 'w2' ? drawWorld2 : story.set === 'w3' ? drawWorld3 : story.set === 'w4' ? drawWorld4 : story.set === 'f2' ? drawFight2 : story.set === 'f3' ? drawFight3 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
+  const pic = f => RETRO ? onPaper(3, 0, 0, hs, view.vw, view.vh, f) : f();   // 이야기 그림도 점 그림으로
+  if (scene === 'story') pic(() => (story.set === 'w1' ? drawWorld1 : story.set === 'w2' ? drawWorld2 : story.set === 'w3' ? drawWorld3 : story.set === 'w4' ? drawWorld4 : story.set === 'f2' ? drawFight2 : story.set === 'f3' ? drawFight3 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요'));
   const okText = Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요';
-  if (scene === 'rescue') drawRescue(G0, rescue, view.vw, view.vh, drawArmored, okText, hpOf);
+  if (scene === 'rescue') pic(() => drawRescue(G0, rescue, view.vw, view.vh, drawArmored, okText, hpOf));
   if (scene === 'album' && album.kit === album.kits - 1) drawGlassAlbum(G0, { sel: album.sel, t: album.t, kits: album.kits, own: glassOwn(), total: crystalSum(), wear: WEAR.k }, view.vw, view.vh, (k, x, y, h) => drawArmored('taunt', x, y, h, false, armorMask, false, k), Input.device === 'keyboard' ? 'Space를 누르면' : Input.device === 'pad' ? 'A를 누르면' : '한 번 더 누르면');
   else if (scene === 'album') drawAlbum(G0, album, view.vw, view.vh, drawArmored, Input.device === 'keyboard' ? 'Space: 그때 이야기 다시 보기' : Input.device === 'pad' ? 'A: 그때 이야기 다시 보기' : '한 번 더 누르면 그때 이야기를 볼 수 있어요', hpOf);
   if (!isMenu()) {
@@ -4276,7 +4278,7 @@ function glowHD(x, y, c, radius, intensity) {
 const HDRR = {
   fx: {
     // 더하기 합성은 밝은 하늘에서 하얗게 타 버리므로 HD에선 보통 합성 + 빛 번짐(glowHD)으로 나눈다
-    style(o) { G0.globalCompositeOperation = o && o.blend === 'add' && W.area && W.area.theme === 'dusk' ? 'lighter' : 'source-over'; },
+    style(o) { G0.globalCompositeOperation = o && o.blend === 'add' && W.area && /^(dusk|gloom)$/.test(W.area.theme) ? 'lighter' : 'source-over'; },
     circle(x, y, r, c, a = 1) { G0.fillStyle = cssOf(c, a); G0.beginPath(); G0.arc(x, y, Math.max(0, r), 0, TAU); G0.fill(); },
     ring(x, y, r, w, c, a = 1) { G0.strokeStyle = cssOf(c, a); G0.lineWidth = w; G0.beginPath(); G0.arc(x, y, Math.max(0, r), 0, TAU); G0.stroke(); },
     line(x1, y1, x2, y2, w, c, a = 1) { G0.strokeStyle = cssOf(c, a); G0.lineWidth = w; G0.lineCap = 'round'; G0.beginPath(); G0.moveTo(x1, y1); G0.lineTo(x2, y2); G0.stroke(); },
@@ -4745,6 +4747,24 @@ function drawBossHD(b) {
   if (b.dead && b.deadT % 8 < 4) lite(cx(b), cy(b), 0xffb347, 90, 2, 'point');
   drawBossMarks(b);
 }
+// ---- 레트로: 세상을 점 하나 = 게임 반 칸인 작은 종이에 그린 뒤 크게 펼친다. 글자는 모아 두었다가 선명하게 따로 쓴다 ----
+const PAPER = [], SHARP = { on: true, ms: 0, n: 0 };
+function paper(i) {
+  if (PAPER[i]) return PAPER[i]; const c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }), L = PAPER[i] = { c, q, tx: [] }, sb = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+  for (const k of ['fillText', 'strokeText']) q[k] = (s, x, y, mw) => { L.tx.push([k, s, x, y, mw, q.getTransform(), q.font, q.textAlign, q.textBaseline, q.fillStyle, q.strokeStyle, q.lineWidth, q.lineJoin, q.globalAlpha]); };
+  if (sb) Object.defineProperty(q, 'shadowBlur', { get: () => sb.get.call(q), set: v => sb.set.call(q, v * .35) });
+  return L;
+}
+/** (ox, oy) = 화면 왼쪽 위의 좌표, S = 좌표 1의 화면 점 수. draw 안에서는 G0·g 가 작은 종이를 가리킨다 */
+function onPaper(i, ox, oy, S, vw, vh, draw) {
+  const L = paper(i), q = L.q, w = Math.ceil(vw / RPX) + 2, h = Math.ceil(vh / RPX) + 2, X = Math.floor(ox / RPX) * RPX, Y = Math.floor(oy / RPX) * RPX, G = G0, g1 = g, kk = S * RPX, dx = Math.round((X - ox) * S), dy = Math.round((Y - oy) * S);
+  if (L.c.width !== w || L.c.height !== h) { L.c.width = w; L.c.height = h; } q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.imageSmoothingEnabled = true; q.setTransform(1 / RPX, 0, 0, 1 / RPX, -X / RPX, -Y / RPX); L.tx.length = 0;
+  q.save(); G0 = g = q; try { draw(q); } finally { G0 = G; g = g1; } q.restore();
+  if (SHARP.on) { const t0 = performance.now(); crisp(q, w, h); SHARP.ms += performance.now() - t0; if (i === 0 && ++SHARP.n >= 90) { if (SHARP.ms / SHARP.n > 7) SHARP.on = false; SHARP.ms = SHARP.n = 0; } }   // 느린 기기에서는 가장자리 다듬기를 건너뛴다
+  G.save(); G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1; G.globalCompositeOperation = 'source-over'; G.imageSmoothingEnabled = false; G.drawImage(L.c, dx, dy, w * kk, h * kk); G.imageSmoothingEnabled = true;
+  for (const [k, s, x, y, mw, m, f, al, bl, fs, ss, lw, lj, ga] of L.tx) { G.setTransform(m.a * kk, m.b * kk, m.c * kk, m.d * kk, m.e * kk + dx, m.f * kk + dy); G.font = f; G.textAlign = al; G.textBaseline = bl; G.fillStyle = fs; G.strokeStyle = ss; G.lineWidth = lw; G.lineJoin = lj; G.globalAlpha = ga; mw === undefined ? G[k](s, x, y) : G[k](s, x, y, mw); }
+  G.restore();
+}
 function renderHD() {
   const { vw, vh, scale: S } = view;
   const title = isMenu(), map = title ? TITLE_MAP : W.map;
@@ -4754,18 +4774,10 @@ function renderHD() {
   G0.setTransform(1, 0, 0, 1, 0, 0); G0.globalAlpha = 1; G0.globalCompositeOperation = 'source-over'; G0.imageSmoothingEnabled = true; G0.imageSmoothingQuality = 'high';
   HDR.drawBackground(G0, camX, camY, Math.max(0, map.ph - vh), Loop.frame / 60);
   G0.setTransform(S, 0, 0, S, -camX * S, -camY * S);
+  const lay = (i, f) => RETRO ? onPaper(i, camX, camY, S, vw, vh, f) : f();
   const SEA = !title && W.sea < Infinity && SEA_THEME[W.area.theme] ? SEA_THEME[W.area.theme].sea : null;
-  if (!title && !SEA) PROP.drawBack(G0, camX, camY, vw, vh, Loop.frame);
-  if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s)));   // 팻말 판자는 지형 뒤
-  if (SEA) { drawSeaBack(G0, SEA, camX, camY, vw, vh, W.sea, map.ph, Loop.frame); for (const sg of W.signs) if (sg.y > W.sea && Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s))); drawDecor(G0, SEA, map, camX, vw, camY, vh, W.sea, Loop.frame); }
-  if (!title && SEA) PROP.drawBack(G0, camX, camY, vw, vh, Loop.frame);
-  if (!title) { FA(); drawLava(); G0.globalCompositeOperation = 'source-over'; }
-  HDR.drawTiles(G0, camX, camY, vw, vh);
-  if (!title) { drawVents(); drawDevices(); G0.globalCompositeOperation = 'source-over'; PROP.draw(G0, camX, vw, Loop.frame); }
-  if (title) { drawTitle(); drawAmbient(THEMES.meadow, camX, camY); }
-  else {
-    const th = (THEMES[W.area.theme] || THEMES.sky);
-    for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSign(sg);
+  const sgn = !title && W.signs.some(sg => Math.abs(sg.x - Cam.x - vw / 2) < vw);   // 팻말 글자는 배경 종이 위, 적은 그 앞에
+  const actors = () => {
     for (const d of W.doors) { drawDoorHD(G0, d, Loop.frame); drawDoor(d); G0.globalCompositeOperation = 'source-over'; }
     const vis = o => Math.abs(cx(o) - Cam.x - vw / 2) < vw * .7;
     const SO = () => { G0.globalCompositeOperation = 'source-over'; };
@@ -4775,14 +4787,33 @@ function renderHD() {
     SO(); if (W.boss) drawBossHD(W.boss);
     for (const s of W.eshots) { SO(); drawEShot(s); }
     SO(); drawGeysers();
+    };
+  lay(0, () => {
+  if (!title && !SEA) PROP.drawBack(G0, camX, camY, vw, vh, Loop.frame);
+  if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s)));   // 팻말 판자는 지형 뒤
+  if (SEA) { drawSeaBack(G0, SEA, camX, camY, vw, vh, W.sea, map.ph, Loop.frame); for (const sg of W.signs) if (sg.y > W.sea && Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s))); drawDecor(G0, SEA, map, camX, vw, camY, vh, W.sea, Loop.frame); }
+  if (!title && SEA) PROP.drawBack(G0, camX, camY, vw, vh, Loop.frame);
+  if (!title) { FA(); drawLava(); G0.globalCompositeOperation = 'source-over'; }
+  HDR.drawTiles(G0, camX, camY, vw, vh);
+  if (!title) { drawVents(); drawDevices(); G0.globalCompositeOperation = 'source-over'; PROP.draw(G0, camX, vw, Loop.frame); }
+  if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSign(sg);
+  if (!title && !sgn) actors();
+  });
+  if (!title && sgn) lay(1, actors);
+  if (title) { drawTitle(); lay(1, () => drawAmbient(THEMES.meadow, camX, camY)); }
+  else {
+    const th = (THEMES[W.area.theme] || THEMES.sky);
     G0.globalCompositeOperation = 'source-over';
     if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) { const f = P.fs === undefined || P.fs > .98 ? 1 : Math.abs(P.fs) < .12 ? .12 : P.fs; if (f !== 1) { G0.save(); G0.translate(0, cy(P)); G0.scale(1, f); G0.translate(0, -cy(P)); drawKarbai(P); G0.restore(); } else drawKarbai(P); }
+    const SO = () => { G0.globalCompositeOperation = 'source-over'; };
+    lay(2, () => {
     PROP.drawFront(G0, camX, vw, Loop.frame);
     drawHint();
     for (const s of W.shots) { SO(); if (s.ra) { G0.save(); G0.translate(cx(s), cy(s)); G0.rotate(s.ra); G0.translate(-cx(s), -cy(s)); drawShot(s); G0.restore(); } else drawShot(s); }
     SO();
     drawFX();
     if (SEA) { G0.globalCompositeOperation = 'source-over'; drawFlows(); drawSeaFront(G0, SEA, camX, camY, vw, vh, W.sea, Loop.frame); drawInk(camX, camY, vw, vh); PROP.drawDark(G0, camX, camY, vw, vh, Loop.frame); } else { drawAmbient(th, camX, camY); if (W.area.dark) PROP.drawDark(G0, camX, camY, vw, vh, Loop.frame); }
+    });
     G0.globalCompositeOperation = 'source-over';
     if (W.showHit) {
       g.lineWidth = .5; g.strokeStyle = '#00ff9c'; g.strokeRect(P.x, P.y, P.w, P.h);

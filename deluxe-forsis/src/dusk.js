@@ -5,10 +5,10 @@ import { noxSky } from './sky.js';
 import { ell, eye } from './hd.js';
 const TAU = Math.PI * 2, OL = '#0e0c22', R = 156, WR = 100, WT = 560;
 floats('darkEye');
-theme3('dusk', 'castle', { sky: ['#05060f', '#14183a', '#2c2c5c'], stars: true, noSun: true, far: '#10142c', farLit: '#1c2244', mid: '#0e1228', midLit: '#1a2040', near: '#0a0e20', nearLit: '#141a34', cloud: 'rgba(0,0,0,0)', cloudShade: 'rgba(0,0,0,0)', dirt: '#5a5890', dirtDk: '#1a1838', pebble: '#45437a', pebbleLit: '#a8a4e0', grass: '#8a9af0', grassLit: '#dce4ff', grassDk: '#3a3a80' });
+theme3('gloom', 'castle', { sky: ['#05060f', '#14183a', '#2c2c5c'], stars: true, noSun: true, far: '#10142c', farLit: '#1c2244', mid: '#0e1228', midLit: '#1a2040', near: '#0a0e20', nearLit: '#141a34', cloud: 'rgba(0,0,0,0)', cloudShade: 'rgba(0,0,0,0)', dirt: '#5a5890', dirtDk: '#1a1838', pebble: '#45437a', pebbleLit: '#a8a4e0', grass: '#8a9af0', grassLit: '#dce4ff', grassDk: '#3a3a80' });
 const star5 = (g, x, y, r, a = 0, k = .5) => { g.beginPath(); for (let i = 0; i < 10; i++) { const b = a - Math.PI / 2 + i * TAU / 10, q = i % 2 ? r * k : r; g.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); } g.closePath(); };
 export function duskProps(C) {
-  const { W, T, cx, cy, sfx, FX, overlap, rnd } = C, P = () => C.P(), here = () => W.area && W.area.theme === 'dusk';
+  const { W, T, cx, cy, sfx, FX, overlap, rnd } = C, P = () => C.P(), here = () => W.area && W.area.theme === 'gloom';
   const lit = (x, y) => W.slamps.some(q => q.on && Math.hypot(q.x - x, q.y - y) < R) || W.wT > 0 && Math.hypot(cx(P()) - x, cy(P()) - y) < WR;
   return {
     reset() { W.slamps = []; W.wisps = []; W.dths = []; W.wT = 0; W.twin = null; W.litAt = lit; },
@@ -126,15 +126,15 @@ export const climb = (id, ks = []) => { const f = flat(24, ks); return { ...f, o
 const D = { night: true, dark: .9 };
 export const STAGE47 = {
   '4-7': { id: '4-7', name: '빛이 사라진 길', crystals: 5, areas: {
-    main: area3('dusk', 'dusk47', '빛이 사라진 길', [
+    main: area3('gloom', 'dusk47', '빛이 사라진 길', [
       flat(12, ['lampMoth']), bridge(15, [[3, 13], [7.5, 12.4], [12, 13]], [[7.5, 10.4]], { s: '별 등을 켜면 길이 보여요' }), thorns(30, [[9, 14], [20, 26]], [[6, 10.6], [17, 10.6]], ['inkCat'], '그늘 가시는 빛을 싫어해요'), litUp(battle(['inkCat', 'inkCat'], ['darkEye', 'inkCat', 'darkEye']), [5, 9.6], [17, 9.6]), climb(0, ['inkCat', 'lampMoth']), carry(26, [[3, 13], [8, 12], [13, 12.6], [18, 11.6], [23, 12.8]], [], { s: '꼬마 별빛과 함께 건너요' }), hill([10, 6, 10], ['lampMoth', 'inkCat'], 1), bridge(29, [[3, 12.6], [7.5, 11.4], [12, 12.6], [16.5, 11.6], [21, 12.8], [25.6, 12.6]], [[7.5, 9.4], [16.5, 9.6]], { en: [['darkEye', 14.5, 5]] }), litUp(vault(['inkCat', 'lampMoth', 'inkCat'], 'spike'), [4, 10], [14, 10]), litUp(battle(['inkCat', 'lampMoth', 'inkCat'], ['*inkCat', 'darkEye']), [5, 9.6], [17, 9.6]), end('a2', ['ninja', 'beam', 'fire'], '능력을 골라 다음 구역으로!')
     ], D),
-    a2: area3('dusk', 'dusk47', '눈을 뜬 어둠', [
+    a2: area3('gloom', 'dusk47', '눈을 뜬 어둠', [
       litUp(flat(12, ['inkCat']), [5, 10]), carry(38, [[3, 13], [8, 12], [13, 12.6], [18, 11.4], [23, 12.6], [28, 11.6], [34, 12.8]], [[18, 9.4]], { en: [['darkEye', 10, 5], ['darkEye', 26, 5]] }), litUp(battle(['darkEye', 'inkCat', 'darkEye'], ['lampMoth', 'inkCat', 'inkCat']), [5, 9.6], [17, 9.6]), litUp(secret(1), [3, 10]), thorns(40, [[8, 15], [19, 26], [30, 36]], [[5, 10.6], [17, 10.6], [28, 10.6]], ['inkCat', 'lampMoth']), litUp(towers(['inkCat', 'lampMoth', 'inkCat'], { spike: true }), [3, 9], [13, 6]), climb(2, ['inkCat', 'inkCat']), bridge(34, [[3, 12.6], [7.5, 11], [12, 9.6], [16.5, 11], [21, 12.4], [25.5, 11.2], [30.4, 12.6]], [[7.5, 9], [16.5, 9], [25.5, 9.2]], { en: [['darkEye', 14.5, 4.6]] }), litUp(attic(['inkCat', 'lampMoth', 'inkCat'], 'spike'), [4, 10], [14, 10]), litUp(battle(['inkCat', 'inkCat', 'lampMoth'], ['*inkCat', 'darkEye', 'darkEye']), [5, 9.6], [17, 9.6]), S.door('a3')
     ], D),
-    a3: area3('dusk', 'dusk47', '쌍둥이의 놀이터', [
+    a3: area3('gloom', 'dusk47', '쌍둥이의 놀이터', [
       thorns(34, [[8, 14], [18, 31]], [[5, 10.6], [16, 10.6], [25, 10.6]], ['inkCat', 'lampMoth']), carry(43, [[3, 13], [8, 11.8], [13, 10.6], [18, 12], [23, 12.8], [28, 11.4], [33, 12.2], [38.6, 12.8]], [[18, 9.8], [28, 9.2]], { en: [['darkEye', 11, 4.6], ['darkEye', 31, 5]] }), litUp(battle(['inkCat', 'darkEye', 'inkCat'], ['lampMoth', 'inkCat', 'lampMoth']), [5, 9.6], [17, 9.6]), litUp(box('I', 'lampMoth', 3, '얼음 상자: 불로 녹여요'), [6, 9.6]), litUp(vault(['inkCat', 'lampMoth', 'inkCat'], 'spike'), [4, 10], [14, 10]), climb(4, ['inkCat', 'lampMoth']), bridge(29, [[3, 12.6], [7.5, 11.2], [12, 12.6], [17, 11.4], [23, 12.8]], [[7.5, 9.2], [17, 9.4]], { en: [['darkEye', 15, 4.6]] }), litUp(star(3, ['inkCat', 'lampMoth']), [4, 10]), litUp(hill([11, 7, 4, 7, 11], ['inkCat', 'lampMoth', 'inkCat'], 2), [6, 9]), litUp(battle(['*inkCat', '*lampMoth']), [5, 9.6], [17, 9.6]), end('boss', ['ninja', 'beam', 'fire', 'sword', 'wing'], '둘을 비슷하게 쓰러뜨려요')
     ], D),
-    boss: arena3('dusk', 'twins', 9, { o: { night: true, dark: .5, midY: 150 } })
+    boss: arena3('gloom', 'twins', 9, { o: { night: true, dark: .5, midY: 150 } })
   } }
 };

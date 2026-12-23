@@ -11,8 +11,8 @@ const rgba = (h, a) => { const [r, g, b] = hex(h); return `rgba(${r},${g},${b},$
 
 import { drawSeaEnemy } from './sea.js';
 import { bakeRetro, drawRetro, groundDots, toDots } from './retro.js';
-/** 레트로 그림 미리보기: 주소에 look=retro 가 있을 때만 초원에 쓴다 */
-const RETRO = typeof location !== 'undefined' && /look=retro/.test(location.search);
+/** 레트로(점) 그림이 기본. 주소에 look=smooth 를 붙이면 예전의 매끈한 그림 */
+export const RETRO = !(typeof location !== 'undefined' && /[?&](look=smooth|gfx=pixel)\b/.test(location.search));
 export const HD_THEME = {
   meadow: {
     sky: ['#2f86d8', '#6db8ee', '#c9ecff'], sun: { x: .74, y: .2, r: .055, c: '#fff8d8', glow: '#fff2b0' },
@@ -415,7 +415,7 @@ function specialTile(g, v, tx, ty, th) {
 
 // ------------------------------------------------------------ 렌더러
 export function createHD() {
-  let S = 1, H = 0, theme = null, BG = null, map = null, tileCache = new Map(), ground = null;
+  let S = 1, H = 0, theme = null, BG = null, map = null, BGS = new Map(), tileCache = new Map(), ground = null;
   const isG = v => v === 1 || v === 9;
   function tileImg(key, draw) {
     let c = tileCache.get(key);
@@ -438,7 +438,7 @@ export function createHD() {
     /** 배경: 화면 좌표로 그린다 */
     drawBackground(g, camX, camY, maxCamY, t) {
       const th = HD_THEME[theme] || HD_THEME.meadow;
-      if (RETRO && th === HD_THEME.meadow) { if (!BG) BG = bakeRetro(H, S); drawRetro(g, BG, camX, camY, maxCamY, t); return; }
+      if (RETRO) { const flip = theme === 'flipmead', nm = !flip && HD_THEME[theme] ? theme : 'meadow', th = HD_THEME[nm]; if (!BG) { BG = BGS.get(nm + H + ':' + S); if (!BG) { if (BGS.size > 2) BGS.clear(); BGS.set(nm + H + ':' + S, BG = bakeRetro(th, nm, H, S)); } } if (flip) { g.save(); g.translate(0, H); g.scale(1, -1); drawRetro(g, BG, th, camX, maxCamY - camY, maxCamY, t); g.restore(); g.fillStyle = 'rgba(150,200,240,.2)'; g.fillRect(0, 0, g.canvas.width, H); } else drawRetro(g, BG, th, camX, camY, maxCamY, t); return; }
       if (!BG) BG = bakeBackground(th, H, 7);
       const W = g.canvas.width, Hs = g.canvas.height;
       g.drawImage(BG.sky, 0, 0, W, Hs);
@@ -465,7 +465,7 @@ export function createHD() {
       const th = HD_THEME[theme] || HD_THEME.meadow;
       const x0 = Math.max(0, Math.floor(camX / 16) - 1), x1 = Math.min(map.w - 1, Math.ceil((camX + vw) / 16) + 1);
       const y0 = Math.max(0, Math.floor(camY / 16) - 1), y1 = Math.min(map.h - 1, Math.ceil((camY + vh) / 16) + 1);
-      const D = 16 + PAD * 2, RT = RETRO && th === HD_THEME.meadow, sm = g.imageSmoothingEnabled; if (RT) g.imageSmoothingEnabled = false;
+      const D = 16 + PAD * 2, RT = RETRO, nm = HD_THEME[theme] ? theme : 'meadow', sm = g.imageSmoothingEnabled; if (RT) g.imageSmoothingEnabled = false;
       const dots = (key, make) => { let c = tileCache.get(key); if (!c) { c = make(); tileCache.set(key, c); } return c; };
       // 1) 땅 2) 특수 타일 (특수 타일이 땅 위에 겹쳐 보이도록)
       for (let pass = 0; pass < 2; pass++)
@@ -474,9 +474,10 @@ export function createHD() {
           if (pass === 0 && isG(v)) {
             const m = { u: isG(map.get(tx, ty - 1)) || ty === 0, d: isG(map.get(tx, ty + 1)) || ty === map.h - 1, l: isG(map.get(tx - 1, ty)), r: isG(map.get(tx + 1, ty)) };
             const depth = ground[ty * map.w + tx] - 1, vv = (tx * 7 + ty * 3) % 3;
-            if (RT) { g.drawImage(dots(`r${m.u | 0}${m.d | 0}${m.l | 0}${m.r | 0}:${tx % 8}:${ty % 4}`, () => groundDots(m, tx % 8, ty % 4)), tx * 16 - PAD, ty * 16 - PAD, D, D); continue; }
+            const TH2 = th.plank && map.floor && ty >= map.floor ? HD_THEME.reef : th, n2 = TH2 === th ? nm : 'reef';
+            if (RT && !(TH2.panel || TH2.plank)) { g.drawImage(dots(`r${n2}${m.u | 0}${m.d | 0}${m.l | 0}${m.r | 0}:${tx % 8}:${ty % 4}`, () => groundDots(m, tx % 8, ty % 4, TH2, n2)), tx * 16 - PAD, ty * 16 - PAD, D, D); continue; }
             const TH = th.plank && map.floor && ty >= map.floor ? HD_THEME.reef : th, key = `${TH === th ? 'g' : 'b'}${m.u | 0}${m.d | 0}${m.l | 0}${m.r | 0}:${vv}:${m.u ? 0 : tx % 4}`;
-            const hx = m.u ? vv : tx % 4; g.drawImage(tileImg(key, c => groundTile(c, TH, m, depth, vv, hx, vv)), tx * 16 - PAD, ty * 16 - PAD, D, D);
+            const hx = m.u ? vv : tx % 4; g.drawImage(RT ? dots('p' + key, () => toDots(c => groundTile(c, TH, m, depth, vv, hx, vv))) : tileImg(key, c => groundTile(c, TH, m, depth, vv, hx, vv)), tx * 16 - PAD, ty * 16 - PAD, D, D);
           } else if (pass === 1 && !isG(v)) g.drawImage(RT ? dots('q' + v, () => toDots(c => specialTile(c, v, tx, ty, th))) : tileImg('s' + v, c => specialTile(c, v, tx, ty, th)), tx * 16 - PAD, ty * 16 - PAD, D, D);
         }
       g.imageSmoothingEnabled = sm;
