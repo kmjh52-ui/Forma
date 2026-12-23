@@ -8,6 +8,8 @@ import { deepProps, STAGE25 } from './deep.js';
 import { iceProps, STAGE26 } from './ice.js';
 import { cityProps, STAGE27 } from './city.js';
 import { palaceProps, STAGE28 } from './palace.js';
+import { stormProps, STAGE29 } from './storm.js';
+import { WORLD2T, drawWorld2 } from './world2.js';
 import { INTRO, drawStory, storyLen } from './story.js';
 import { WORLD1, drawWorld1 } from './world1.js';
 import { PARTS, KITS, drawSuit, drawRescue, rescueLen, drawAlbum, albumCells, albumTabs, paintArmor, popcount } from './armor.js';
@@ -337,7 +339,7 @@ function moveY(map, o, drop = false) {
   const l = Math.floor(o.x / T), r = Math.floor((o.x + o.w - .01) / T);
   if (o.vy > 0) { const ty = Math.floor((o.y + o.h) / T); for (let tx = l; tx <= r; tx++) { const v = map.get(tx, ty); if (solidT(v) || (v === 2 && !drop && pb <= ty * T + .01)) { o.y = ty * T - o.h; o.vy = 0; o.on = true; o.ground = v; break; } } }
   else if (o.vy < 0) { const ty = Math.floor(o.y / T); for (let tx = l; tx <= r; tx++) if (solidT(map.get(tx, ty))) { o.y = (ty + 1) * T; o.vy = 0; o.bonk = true; break; } }
-  if (o === P && W.decks && (W.decks.length || W.clams.length || W.bergs.length || W.pils.length)) PROP.land(o, pb, drop);
+  if (o === P && W.decks && (W.decks.length || W.clams.length || W.bergs.length || W.pils.length || W.coils.length)) PROP.land(o, pb, drop);
   if (o === P) { o.plat = null; if (!o.on && o.vy >= 0 && W.plats && W.plats.length) for (const q of W.plats) {
     if (o.x + o.w > q.x + 1 && o.x < q.x + q.w - 1 && pb <= q.y + 1 + Math.max(0, q.dy) && o.y + o.h >= q.y) { o.y = q.y - o.h; o.vy = 0; o.on = true; o.ground = 2; o.plat = q; break; }
   } }
@@ -856,7 +858,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -1096,7 +1098,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1856,7 +1858,7 @@ function icicles(n) {
 const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps].map(f => f({ toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps].map(f => f({ toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -2612,8 +2614,8 @@ const rescue = { k: 0, step: 0, t: 0, mask: 0, before: 0, album: false }, album 
 function startRescue(k, before, fromAlbum) { Object.assign(rescue, { k, step: 0, t: 0, mask: fromAlbum ? (2 << k % 9) - 1 : kitMask(Math.floor(k / 9)), before: fromAlbum ? (1 << k % 9) - 1 : before, album: fromAlbum }); scene = 'rescue'; document.body.classList.add('story'); bPause.textContent = '건너뛰기'; Sound.play('title'); }
 function endRescue(tale = true) {   // tale: 갑옷을 완성했으면 1세계 마무리 이야기로 이어진다
   const id = PARTS[rescue.k].id, L = Save.data.rescued || (Save.data.rescued = []); if (!L.includes(id)) { L.push(id); Save.write(); }
-  const go = rescue.album ? () => startAlbum(8) : showClear;
-  if (tale && rescue.k === 8 && armorMask === 511) startStory('w1', go); else if (rescue.album) startAlbum(rescue.k); else showClear();
+  const go = rescue.album ? () => startAlbum(rescue.k) : showClear;
+  if (tale && rescue.k === 8 && armorMask === 511) startStory('w1', go); else if (tale && rescue.k === 17 && kitMask(1) === 511) startStory('w2', go); else if (rescue.album) startAlbum(rescue.k); else showClear();
 }
 function nextRescue() {
   const len = rescueLen(rescue.k, rescue.step); if (rescue.t < len) { rescue.t = len; return; }
@@ -4072,7 +4074,7 @@ function drawUI() {
   const hs = cv.height / (HDMODE ? 262 : 236), keep = { vw: view.vw, vh: view.vh }, ps = view.scale;
   view.vw = cv.width / hs; view.vh = cv.height / hs; G0.setTransform(hs, 0, 0, hs, 0, 0);
   if (scene === 'title') drawTitleUI();
-  if (scene === 'story') (story.set === 'w1' ? drawWorld1 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
+  if (scene === 'story') (story.set === 'w1' ? drawWorld1 : story.set === 'w2' ? drawWorld2 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
   const okText = Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요';
   if (scene === 'rescue') drawRescue(G0, rescue, view.vw, view.vh, drawArmored, okText, hpOf);
   if (scene === 'album') drawAlbum(G0, album, view.vw, view.vh, drawArmored, Input.device === 'keyboard' ? 'Space: 그때 이야기 다시 보기' : Input.device === 'pad' ? 'A: 그때 이야기 다시 보기' : '한 번 더 누르면 그때 이야기를 볼 수 있어요', hpOf);
@@ -4624,7 +4626,7 @@ function drawTitleUI() {
    14. 메인 루프 (60fps 고정 스텝 + 히트스톱 + 슬로모션)
    ========================================================= */
 // ── 시작 이야기: 처음 켰을 때 한 번 나오고, 제목 화면의 '이야기' 버튼으로 다시 볼 수 있다 ──
-const story = { i: 0, t: 0, set: 'intro', after: null }, SETS = { intro: INTRO, w1: WORLD1 };
+const story = { i: 0, t: 0, set: 'intro', after: null }, SETS = { intro: INTRO, w1: WORLD1, w2: WORLD2T };
 function startStory(set = 'intro', after = null) { if (!after) toTitle(); scene = 'story'; document.body.classList.add('story'); Object.assign(story, { i: 0, t: 0, set, after }); bPause.textContent = '건너뛰기'; Sound.play(SETS[set][0].bgm); }
 function endStory() {
   if (story.set === 'intro') Save.data.introSeen = true; else (Save.data.tales || (Save.data.tales = {}))[story.set] = true; Save.write();

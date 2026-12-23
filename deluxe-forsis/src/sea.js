@@ -17,8 +17,9 @@ SEA_THEME.deep = { ...SEA_THEME.reef, dirt: '#4a5a92', dirtDk: '#151a3a', pebble
 SEA_THEME.ice = { ...SEA_THEME.reef, sky: ['#4a7cc0', '#8fbce6', '#e8f4fd'], far: '#8ea4c4', farLit: '#c4d4e8', farSnow: '#ffffff', mid: '#c8d8ea', midLit: '#eaf2fa', dirt: '#94c4ea', dirtDk: '#2e5a8c', pebble: '#7ab0dc', pebbleLit: '#e8f8ff', grass: '#f4fbff', grassLit: '#ffffff', grassDk: '#b8dcf4', sea: { c: ['#9ae4f4', '#4aa4d8', '#2a62a8'], hill: ['rgba(120,180,220,.5)', 'rgba(70,130,190,.6)'], tint: '110,190,240', decor: ['star', 'weed', 'tube', 'star'], ray: .2 } };
 SEA_THEME.city = { ...SEA_THEME.reef, sky: ['#5a6ab0', '#a894c8', '#ffd8b8'], sun: { x: .7, y: .2, r: .05, c: '#fff2c8', glow: '#ffd890' }, far: '#8a84b4', farLit: '#b8a8cc', mid: '#7a86b0', midLit: '#a0a8cc', dirt: '#8c9ab4', dirtDk: '#2e3850', pebble: '#6e7c98', pebbleLit: '#c8d4e4', grass: '#9ac8a4', grassLit: '#d4f0cc', grassDk: '#5a8a74', sea: { c: ['#6ad0d8', '#3a8ab0', '#1e4c80'], hill: ['rgba(40,90,130,.28)', 'rgba(24,60,104,.34)'], tint: '70,160,200', decor: ['weed', 'tube', 'star', 'weed'], ray: .16 } };
 SEA_THEME.palace = { ...SEA_THEME.reef, sky: ['#3a7ac8', '#8ad0e8', '#fff0c8'], sun: { x: .74, y: .2, r: .05, c: '#fff8d8', glow: '#ffe6a0' }, far: '#8ab8d0', farLit: '#c0dce4', mid: '#7ab4b0', midLit: '#b0dcc8', dirt: '#e0c8a0', dirtDk: '#6a4a30', pebble: '#c8a878', pebbleLit: '#fff0d0', grass: '#3ab8a0', grassLit: '#a0f0d8', grassDk: '#1e7a70', sea: { c: ['#7ae4e0', '#38a4c8', '#1e5a9a'], hill: ['rgba(60,130,150,.35)', 'rgba(34,90,130,.42)'], tint: '80,190,220', decor: ['tube', 'star', 'weed', 'tube'], ray: .2 } };
+SEA_THEME.storm = { ...SEA_THEME.reef, sky: ['#2c3060', '#4a5488', '#8a8cb0'], sun: { x: .62, y: .13, r: .001, c: '#fff2c8', glow: '#ffe0a0' }, far: '#3e4674', farLit: '#5a6494', mid: '#38406a', midLit: '#4c5686', cloud: '#8088b0', dirt: '#5a5e7e', dirtDk: '#20223c', pebble: '#484c6a', pebbleLit: '#9096b8', grass: '#5a9a8c', grassLit: '#a4dcc4', grassDk: '#2e5e60', sea: { c: ['#4a86b8', '#2c5490', '#182c5e'], hill: ['rgba(30,50,100,.45)', 'rgba(18,30,72,.55)'], tint: '50,90,160', decor: ['weed', 'tube', 'weed', 'star'], ray: .07 } };
 /** 도트 모드에서는 가까운 색의 옛 테마를 빌려 쓴다 */
-export const SEA_ALIAS = { reef: 'desert', wreck: 'desert', kelp: 'meadow', pearl: 'dusk', deep: 'cave', ice: 'snow', city: 'castle', palace: 'castle' };
+export const SEA_ALIAS = { reef: 'desert', wreck: 'desert', kelp: 'meadow', pearl: 'dusk', deep: 'cave', ice: 'snow', city: 'castle', palace: 'castle', storm: 'haunt' };
 
 /* ---------- 물속 배경 ---------- */
 export function drawSeaBack(g, S, x, y, w, h, top, ph, t) {   // S = 테마.sea, (x,y,w,h) = 보이는 곳, top = 물 높이
@@ -90,6 +91,8 @@ export const SEA_ENEMY = {
   gearCrab: { name: '톱니 방게', hp: 18, ab: 'hammer', w: 16, h: 14, ai: 'tuck', sp: .55, col: '#c87a3a' },
   spearFish: { name: '창 든 금붕어', hp: 16, ab: 'sword', w: 18, h: 13, ai: 'saw', sp: .6, col: '#ff8a4a' },
   drumSnail: { name: '북 치는 소라', hp: 18, ab: 'hammer', w: 18, h: 18, ai: 'spit', col: '#d84a4a' },
+  boltRay: { name: '번개 가오리', hp: 16, ab: 'spark', w: 20, h: 12, ai: 'saw', sp: .7, col: '#7a7ae0' },
+  zapCrab: { name: '번개 집게', hp: 18, ab: 'spark', w: 16, h: 14, ai: 'tuck', sp: .55, col: '#8a6ae0' },
   boneFish: { name: '뼈다귀 물고기', hp: 12, ab: 'cutter', w: 18, h: 10, ai: 'swim', sp: 1.15, col: '#e8f0f4' },
   bubbleShrimp: { name: '방울새우', hp: 12, ab: 'bubble', w: 14, h: 12, ai: 'swim', sp: .45, bub: true, col: '#ff9ab0' },
   barrelCrab: { name: '통게', hp: 18, ab: 'hammer', w: 16, h: 14, ai: 'tuck', sp: .5, col: '#c08a4c' },
