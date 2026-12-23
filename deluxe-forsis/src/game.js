@@ -15,6 +15,8 @@ import { jailProps, STAGE46 } from './jail.js';
 import { duskProps, STAGE47 } from './dusk.js';
 import { gateProps, STAGE48 } from './gate.js';
 import { heartProps, STAGE49 } from './heart.js';
+import { GLASS, WEAR, PER, drawGlasses, drawGlassAlbum } from './glasses.js';
+import { GOAL } from './extra.js';
 import { FIGHT2, FIGHT3, WORLD4, drawFight2, drawFight3, drawWorld4 } from './world4.js';
 import { starProps, STAGE45 } from './star.js';
 import { ruinProps, STAGE44 } from './ruin.js';
@@ -382,6 +384,8 @@ Save.load();
 const kitMask = w => PARTS.slice(w * 9, w * 9 + 9).reduce((m, q, k) => m | ((Save.data.stages[q.id] || {}).clear ? 1 << k : 0), 0);
 const armorOf = () => PARTS.slice(0, 9).reduce((m, q, k) => m | ((Save.data.stages[q.id] || {}).clear ? 1 << k : 0), 0);
 /** 진짜 빛의 무구: 마지막 싸움에서 깨어나고, 게임을 깬 뒤에는 모든 스테이지에서 쓸 수 있다 */
+/** 시간 도전: 게임을 깨면 스테이지마다 목표 시간이 보이고, 그 안에 깨면 시간의 별을 받는다 */
+const goalMet = id => { const s = Save.data.stages[id]; return !!(s && s.clear && s.best && s.best <= GOAL[id] * 60); };
 const beaten = () => !!(Save.data.stages['4-9'] || {}).clear, trueOn = () => beaten() && Save.data.settings.light !== false, lit = () => W.lit || W.tru;
 const kitNow = w => lit() ? 511 : w > 0 && (W.brk || 0) >= (w === 2 ? 1 : 2) ? 0 : kitMask(w);   // 마지막 싸움에서는 검, 방패, 갑옷이 차례로 깨진다
 const hpOf = mask => 100 + 10 * Math.floor(popcount(mask) / 3), hpNow = () => hpOf(armorMask) + 5 * Math.floor(popcount(kitMask(3) & 255) / 2);   // 4세계: 빛 조각 두 개마다 +5
@@ -952,6 +956,7 @@ const STAGES = {
 extendStages(STAGES);
 Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42, STAGE43, STAGE44, STAGE45, STAGE46, STAGE47, STAGE48, STAGE49);
 const STAGE_ORDER = Object.keys(STAGES);
+for (const id of STAGE_ORDER) STAGES[id].crystals = 5;   // 모두 180개
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
 /* =========================================================
@@ -1015,26 +1020,39 @@ function loadArea(stageId, areaName, keepPlayer, cp = 0) {   // cp: 중간 저�
   Cam.snap(P, W.map);
   GFX.setArea({ map: W.map, theme: HDMODE ? a.theme : SEA_ALIAS[a.theme] || a.theme, signs: W.signs.map(sg => ({ x: sg.x, y: sg.y, w: signW(sg.s) })), doors: W.doors, seed: 7 });
   Sound.play(a.bgm);
-  saveRun();
+  saveRun(); if (W.rush) { rushStars(); toast(`${W.rush.i + 1}번째 보스 · ${W.boss.name}`, 2000); }
   if (a.way && !cp) toast(`${{ main: 1, a2: 2 }[areaName] || 3}구역 · ${a.name}`, 2200);
 }
 // ── 이어서 하기: 스테이지마다 마지막 구역과 중간 저장 자리를 기억한다 (깨거나 처음부터 하면 지운다) ──
 const runOf = id => { const q = (Save.data.runs || {})[id], a = q && STAGES[id] && STAGES[id].areas[q.area]; return a ? q : null; };
 function saveRun() {
+  if (W.rush) return;
   const R = Save.data.runs || (Save.data.runs = {}), id = W.stage.id;
   if (W.areaName !== 'main' || W.cp || W.crystals.size) R[id] = { area: W.areaName, cp: W.cp || 0, time: W.time, crystals: [...W.crystals], ability: P ? P.ability : null }; else delete R[id];
   Save.data.last = id; Save.write();
 }
-function saveRunTime() { if (scene !== 'play' && scene !== 'pause') return; const q = runOf(W.stage.id); if (q) { q.time = W.time; Save.write(); } }
+function saveRunTime() { if (W.rush || scene !== 'play' && scene !== 'pause') return; const q = runOf(W.stage.id); if (q) { q.time = W.time; Save.write(); } }
 const areaLabel = q => ({ main: '1구역', a2: '2구역', a3: '3구역', boss: '보스' })[q.area] + (q.cp ? ' 중간' : '');
 /** 저장된 곳이 있으면 거기서, 없으면 처음부터 */
 function playStage(id) {
+  W.rush = null;
   const q = runOf(id); if (!q) return startStage(id);
   const { time, ability, crystals } = q, cp = q.cp < STAGES[id].areas[q.area].w - 2 ? q.cp : 0;
   document.body.classList.remove('title', 'story'); W.time = time || 0; W.crystals = new Set(crystals || []); W.cleared = 0; P = null;
   loadArea(id, q.area, false, cp); P.ability = ability && ABILITY[ability] ? ability : null; saveRun(); scene = 'play'; toast(`이어서 시작해요 · ${areaLabel(q)}`);
 }
-function startStage(id) { document.body.classList.remove('title', 'story'); W.time = 0; W.crystals = new Set(); W.cleared = 0; P = null; loadArea(id, 'main'); scene = 'play'; }
+/** 보스 이어하기: 한 세계의 보스 아홉과 쉬지 않고 싸운다. 쓰러지면 그 보스부터 다시 */
+function startRush(w) { document.body.classList.remove('title', 'story'); W.time = 0; W.crystals = new Set(); W.cleared = 0; P = null; W.rush = { w, i: 0 }; loadArea(`${w}-1`, 'boss'); scene = 'play'; }
+function rushNext() {
+  const r = W.rush; r.i++; if (r.i < 9) { fade = 1; fadeTo = () => { P.hp = Math.min(P.maxHp, P.hp + 50); loadArea(`${r.w}-${r.i + 1}`, 'boss', true); sfx.door(); }; return; }
+  const R = Save.data.rush || (Save.data.rush = {}); r.first = !R[r.w]; r.rec = !R[r.w] || W.time < R[r.w]; if (r.rec) R[r.w] = W.time; Save.write(); showClear();
+}
+/** 보스 앞에 능력 별 세 개: 그 보스 앞 구역에서 고르던 것과 같다 */
+function rushStars() {
+  const st = W.stage, L = Object.entries(st.areas).filter(([k]) => k !== 'boss').flatMap(([, a]) => a.ents.filter(e => e.t === 'abStar').map(e => e.ab)), set = [...new Set(L.reverse())].slice(0, 3);
+  set.forEach((ab, i) => W.items.push(item('abStar', P.x + 26 + i * 24, P.y - 2, { content: ab, life: -1, phys: true, bounce: false })));
+}
+function startStage(id) { W.rush = null; document.body.classList.remove('title', 'story'); W.time = 0; W.crystals = new Set(); W.cleared = 0; P = null; loadArea(id, 'main'); scene = 'play'; }
 function goDoor(to) { fade = 1; fadeTo = () => { loadArea(W.stage.id, to, true); sfx.door(); }; }
 
 /* =========================================================
@@ -1193,7 +1211,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 600, w: 56, h: 46 }, giant: { name: '옛 공장 거인', hp: 560, w: 46, h: 42 }, starking: { name: '작은 별의 왕', hp: 620, w: 40, h: 40 }, warden: { name: '시간의 간수', hp: 640, w: 42, h: 62 }, twins: { name: '어둠 쌍둥이', hp: 600, w: 34, h: 34 }, gatekeeper: { name: '문지기 거신', hp: 800, w: 62, h: 104 }, eclipse: { name: '그늘 마왕 이클립', hp: 420, w: 48, h: 64 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 600, w: 56, h: 46 }, giant: { name: '옛 공장 거인', hp: 480, w: 46, h: 42 }, starking: { name: '작은 별의 왕', hp: 620, w: 40, h: 40 }, warden: { name: '시간의 간수', hp: 640, w: 42, h: 62 }, twins: { name: '어둠 쌍둥이', hp: 600, w: 34, h: 34 }, gatekeeper: { name: '문지기 거신', hp: 800, w: 62, h: 104 }, eclipse: { name: '그늘 마왕 이클립', hp: 420, w: 48, h: 64 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1950,7 +1968,7 @@ function icicles(n) {
     W.eshots.push({ k: 'icicle', x: x - 4, y: Math.max(0, Cam.y) - 18, w: 8, h: 16, vx: 0, vy: 0, g: .3, life: 240, dmg: 12, wait: 46 + i * 12 });
   }
 }
-const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY, setArmor: m => { armorMask = m; }, song: k => Sound.play(k), tale: (set, bgm, cb) => { if (scene !== 'play') return; startStory(set, () => { scene = 'play'; document.body.classList.remove('story'); bPause.textContent = '일시정지'; Sound.play(bgm); cb(); }); } });
+const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY, setArmor: m => { armorMask = m; }, song: k => Sound.play(k), tale: (set, bgm, cb) => { if (scene !== 'play') return; if (W.rush) { Sound.play(bgm); cb(); return; } startStory(set, () => { scene = 'play'; document.body.classList.remove('story'); bPause.textContent = '일시정지'; Sound.play(bgm); cb(); }); } });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
 const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, orbProps, ruinProps, starProps, jailProps, duskProps, gateProps, heartProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
@@ -2700,15 +2718,18 @@ function abilityHold() {
 }
 
 const FALL = { at: '', n: 0 };   // 같은 곳에서 세 번 쓰러지면 과일을 하나 더 둔다
+/** 난이도: 앞 세계일수록 덜 아프고, 같은 곳에서 세 번 쓰러지면 조금 더 봐준다 */
+const EASE = { '1': .65, '2': .88, '3': .95, '4': .95 };
+const easeOf = () => EASE[W.stage.id[0]] * (W.stage.id === '4-7' ? .9 : 1) * (FALL.at === `${W.stage.id}:${W.areaName}:${W.cp}` ? [1, 1, 1, .8, .7, .6][Math.min(5, FALL.n)] : 1) || 1;
 function hurtPlayer(dmg, fromX, force) {
   const p = P;
-  if (p.god) return false;
+  if (p.god) return false; dmg = Math.max(1, Math.round(dmg * easeOf()));
   if (!force && (p.inv > 0 || p.candy > 0 || ['roll', 'stone', 'burn', 'swallow', 'spin', 'plunge', 'dive', 'rush'].includes(p.state) || (p.state === 'dp' && p.abT > 14))) return false;
   if (!force && p.state === 'guard') {
     const sh = popcount(kitNow(1)), d = sh >= 6 && dmg <= 10 ? 0 : Math.max(1, Math.ceil(dmg * (sh >= 3 ? .12 : .25))); p.hp -= d; p.inv = 24; sfx.guard(); FX.stars(cx(p), cy(p), 4, '#9fe8ff'); p.vx = Math.sign(cx(p) - fromX) * 1.2;
     FX.text(cx(p), p.y - 4, '가드', '#9fe8ff');
   } else {
-    p.hp -= dmg; p.inv = 90; p.state = 'hurt'; p.hurtT = 22;
+    p.hp -= dmg; p.inv = W.stage.id[0] === '1' ? 112 : 90; p.state = 'hurt'; p.hurtT = 22;
     p.vx = (Math.sign(cx(p) - fromX) || -p.face) * 2.4 * (p.pl && Math.cos(p.pa) < 0 ? -1 : 1); p.vy = -3.6;
     Loop.hitstop = 6; Cam.shake(3, 12); sfx.hurt(); FX.stars(cx(p), cy(p), 5, '#ff9a9a');
     if (p.mouth.length) p.mouth = [];
@@ -2724,10 +2745,12 @@ function hurtPlayer(dmg, fromX, force) {
 }
 
 function stageClear() {
-  const id = W.stage.id, s = Save.stage(id);
+  if (W.rush) return rushNext();
+  const id = W.stage.id, s = Save.stage(id), g0 = glassOwn(), f0 = goalMet(id);
   const k = PARTS.findIndex(q => q.id === id), before = k >= 0 ? kitMask(Math.floor(k / 9)) : 0; s.clear = true; armorMask = armorOf(); if (Save.data.runs) delete Save.data.runs[id]; Save.data.last = null; if (!s.best || W.time < s.best) s.best = W.time;
   for (const c of W.crystals) if (!s.crystals.includes(c)) s.crystals.push(c);
   const nx = nextStage(id); if (nx && !Save.data.unlocked.includes(nx)) Save.data.unlocked.push(nx);
+  W.gotG = glassOwn() > g0 ? glassOwn() : 0; W.gotT = beaten() && !f0 && goalMet(id);
   Save.write();
   // 처음 구해 준 보스면 제 모습을 찾는 장면을 먼저 보여 준다
   if (k >= 0 && !(Save.data.rescued || []).includes(id)) startRescue(k, before, false); else showClear();
@@ -2755,11 +2778,15 @@ function updateRescue() {
 // 제목 화면의 갑옷 버튼: 모은 개수를 보여 주고, 새 조각을 아직 안 봤으면 반짝인다
 // 모음 화면은 갑옷부터, 2세계에 들어서면 방패도 함께 보여 준다
 const kitCount = () => 1 + ['2-1', '3-1', '4-1'].filter(id => Save.data.unlocked.includes(id)).length, kitAll = () => KITS.reduce((n, _, w) => n + popcount(kitMask(w)), 0);
-function armorButton() { const b = document.getElementById('bArmor'), w = kitCount() - 1, n = popcount(kitMask(w)), all = kitAll(); b.textContent = `${KITS[w].name} ${n}/9`; b.classList.toggle('new', all > (Save.data.armorTold || 0)); }
-function startAlbum(k = 0) { const kit = Math.floor(k / 9), sel = k % 9; album.kit = kit; album.kits = kitCount(); Save.data.armorTold = kitAll(); Save.write(); toastEl.classList.remove('show'); toTitle(); scene = 'album'; document.body.classList.add('story'); bPause.textContent = '닫기'; album.sel = sel; album.t = 0; album.mask = kitMask(kit); }
-const albumKit = w => { if (w < 0 || w >= album.kits || w === album.kit) return; album.kit = w; album.mask = kitMask(w); album.sel = 0; sfx.flap(); };
+/** 모은 스타 크리스탈과 썬글라스 (20개마다 하나) */
+const crystalSum = () => STAGE_ORDER.reduce((n, id) => n + ((Save.data.stages[id] || {}).crystals || []).length, 0), glassOwn = () => Math.min(9, Math.floor(crystalSum() / PER));
+const wearGlass = k => { WEAR.k = k <= glassOwn() ? k : 0; Save.data.settings.glass = WEAR.k; };
+WEAR.k = Math.min(Save.data.settings.glass || 0, glassOwn());
+function armorButton() { const b = document.getElementById('bArmor'), w = kitCount() - 1, n = popcount(kitMask(w)), all = kitAll(); b.textContent = `${KITS[w].name} ${n}/9`; b.classList.toggle('new', all > (Save.data.armorTold || 0) || glassOwn() > (Save.data.glassTold || 0)); }
+function startAlbum(k = 0) { const kit = Math.floor(k / 9), sel = k % 9; album.kit = kit; album.kits = kitCount() + 1; Save.data.armorTold = kitAll(); Save.write(); toastEl.classList.remove('show'); toTitle(); scene = 'album'; document.body.classList.add('story'); bPause.textContent = '닫기'; album.sel = sel; album.t = 0; album.mask = kitMask(kit); }
+const albumKit = w => { if (w < 0 || w >= album.kits || w === album.kit) return; album.kit = w; const gl = w === album.kits - 1; album.mask = gl ? 0 : kitMask(w); album.sel = gl ? Math.max(0, (WEAR.k || glassOwn()) - 1) : 0; if (gl) { Save.data.glassTold = glassOwn(); Save.write(); } sfx.flap(); };
 function endAlbum() { document.body.classList.remove('story'); bPause.textContent = '일시정지'; toTitle(); }
-function openPart(k) { if (album.mask >> k & 1) startRescue(k + album.kit * 9, 0, true); else { album.sel = k; sfx.flap(); } }
+function openPart(k) { if (album.kit === album.kits - 1) { album.sel = k; if (k < glassOwn()) { wearGlass(WEAR.k === k + 1 ? 0 : k + 1); Save.write(); sfx.fanfare(); } else sfx.flap(); return; } if (album.mask >> k & 1) startRescue(k + album.kit * 9, 0, true); else { album.sel = k; sfx.flap(); } }
 function updateAlbum() {
   album.t++; const tap = titleTap; titleTap = false; let s = album.sel;
   if (Input.pressed('right') && s % 3 === 2 && album.kit < album.kits - 1) return albumKit(album.kit + 1); if (Input.pressed('left') && s % 3 === 0 && album.kit > 0) return albumKit(album.kit - 1);
@@ -3647,10 +3674,10 @@ function drawHUD() {
     if (got) { g.fillStyle = '#fff'; g.fillRect(x - 1, y - 2.5, 1, 2.5); }
   }
   // 스테이지 이름 + 시간
-  g.font = '10px Jua, sans-serif'; const label = `${W.stage.id}  ${W.stage.name}`, lw = g.measureText(label).width + 22;
+  g.font = '10px Jua, sans-serif'; const label = W.rush ? `보스 이어하기  ${Math.min(9, W.rush.i + 1)}/9` : `${W.stage.id}  ${W.stage.name}`, goal = !W.rush && beaten() ? GOAL[W.stage.id] * 60 : 0, lw = g.measureText(label).width + 22;
   const ly = vw < 430 ? 34 : 0;   // 좁은(세로) 화면에서는 위 버튼과 겹치지 않게 한 줄 아래로
   g.fillStyle = 'rgba(10,22,34,.62)'; rrect(g, vw / 2 - lw / 2, 6 + ly, lw, 28, 8); g.fill();
-  txt(label, vw / 2, 14.5 + ly, 10, '#ffffff'); txt(fmt(W.time), vw / 2, 26.5 + ly, 8.5, '#cfefff');
+  txt(label, vw / 2, 14.5 + ly, 10, '#ffffff'); txt(goal ? `${fmt(W.time)} / 목표 ${fmt(goal)}` : fmt(W.time), vw / 2, 26.5 + ly, 8.5, goal ? W.time <= goal ? '#ffe98a' : '#ffb0a0' : '#cfefff');
   // 싸움터·열쇠 안내
   const lk = W.locks && W.locks.find(l => !l.open && l.x - P.x > -40 && l.x - P.x < 800), info = W.fight ? `남은 싸움 ${W.fight.waves.length - W.fight.wave}` : lk ? `열쇠 ${W.keys} / 3` : '';
   if (info) { g.fillStyle = 'rgba(10,22,34,.72)'; rrect(g, 6, 40, 72, 16, 7); g.fill(); txt(info, 42, 48.5, 10, '#ffe066'); }
@@ -4205,21 +4232,26 @@ function drawUI() {
   if (scene === 'story') (story.set === 'w1' ? drawWorld1 : story.set === 'w2' ? drawWorld2 : story.set === 'w3' ? drawWorld3 : story.set === 'w4' ? drawWorld4 : story.set === 'f2' ? drawFight2 : story.set === 'f3' ? drawFight3 : drawStory)(G0, story.i, story.t, view.vw, view.vh, story.set !== 'intro' ? drawArmored : (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
   const okText = Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요';
   if (scene === 'rescue') drawRescue(G0, rescue, view.vw, view.vh, drawArmored, okText, hpOf);
-  if (scene === 'album') drawAlbum(G0, album, view.vw, view.vh, drawArmored, Input.device === 'keyboard' ? 'Space: 그때 이야기 다시 보기' : Input.device === 'pad' ? 'A: 그때 이야기 다시 보기' : '한 번 더 누르면 그때 이야기를 볼 수 있어요', hpOf);
+  if (scene === 'album' && album.kit === album.kits - 1) drawGlassAlbum(G0, { sel: album.sel, t: album.t, kits: album.kits, own: glassOwn(), total: crystalSum(), wear: WEAR.k }, view.vw, view.vh, (k, x, y, h) => drawArmored('taunt', x, y, h, false, armorMask, false, k), Input.device === 'keyboard' ? 'Space를 누르면' : Input.device === 'pad' ? 'A를 누르면' : '한 번 더 누르면');
+  else if (scene === 'album') drawAlbum(G0, album, view.vw, view.vh, drawArmored, Input.device === 'keyboard' ? 'Space: 그때 이야기 다시 보기' : Input.device === 'pad' ? 'A: 그때 이야기 다시 보기' : '한 번 더 누르면 그때 이야기를 볼 수 있어요', hpOf);
   if (!isMenu()) {
     drawHUD();
     if (W.showHit) txt(`FPS ${Loop.fps} · ${P.state} · ${P.x.toFixed(0)},${P.y.toFixed(0)} · 입력 ${Input.device} · ×${ps}`, 8, 46, 8.5, '#c8ffe8', 'left');
   }
   if (scene === 'pause') { g.fillStyle = 'rgba(10,22,32,.6)'; g.fillRect(0, 0, view.vw, view.vh); txt('일시정지', view.vw / 2, view.vh * .2, 26); txt(`${W.stage.id} ${W.stage.name} · ${areaLabel({ area: W.areaName })}`, view.vw / 2, view.vh * .2 + 23, 11); txt('기술 목록', view.vw / 2, view.vh * .66, 11, '#ffe066'); drawControls(view.vh * .66 + 15, true); }
-  if (scene === 'clear') {
+  if (scene === 'clear' && W.rush) {
+    g.fillStyle = 'rgba(10,22,32,.55)'; g.fillRect(0, 0, view.vw, view.vh); const r = W.rush, x = view.vw / 2, y = view.vh * .3, ok = Input.device === 'keyboard' ? 'Space' : Input.device === 'pad' ? 'A' : 'A 버튼';
+    txt('보스 아홉을 모두 이겼어요!', x, y, 24, '#ffcc33'); txt(`기록 ${fmt(W.time)}  ·  최고 ${fmt(Save.data.rush[r.w])}`, x, y + 32, 12); if (r.rec && !r.first) txt('새 기록이에요!', x, y + 52, 13, '#ff9ad0'); txt(`${ok}: 타이틀로`, x, y + 78, 12, '#ffe066');
+  } else if (scene === 'clear') {
     g.fillStyle = 'rgba(10,22,32,.55)'; g.fillRect(0, 0, view.vw, view.vh);
+    if (W.gotG || W.gotT) { const x = view.vw / 2, y = view.vh * .3 + 122; g.fillStyle = 'rgba(255,204,51,.2)'; rrect(g, x - 118, y - 17, 236, 34, 10); g.fill(); g.strokeStyle = '#ffcc33'; g.lineWidth = 1.6; g.stroke(); if (W.gotG) { drawGlasses(g, W.gotG, x - 88, y, .62); txt(`새 썬글라스! ${GLASS[W.gotG].name}`, x + 20, y + .5, 12, '#ffffff'); } else txt('★ 목표 시간 성공! 시간의 별을 받았어요', x, y + .5, 12, '#ffe066'); }
     const s = Save.stage(W.stage.id);
     txt('스테이지 클리어!', view.vw / 2, view.vh * .3, 30, '#ffcc33');
     txt(`기록 ${fmt(W.time)}  ·  최고 ${fmt(s.best)}`, view.vw / 2, view.vh * .3 + 32, 12);
     txt(`스타 크리스탈 ${s.crystals.length} / ${W.stage.crystals}`, view.vw / 2, view.vh * .3 + 50, 12, '#8ff0ff');
     const nx = nextStage(W.stage.id), ok = Input.device === 'keyboard' ? 'Space' : Input.device === 'pad' ? 'A' : 'A 버튼';
     if (nx) { txt(`${ok}: 다음 스테이지 → ${nx} ${STAGES[nx].name}`, view.vw / 2, view.vh * .3 + 74, 12, '#ffe066'); txt('일시정지 버튼: 타이틀로', view.vw / 2, view.vh * .3 + 92, 9, '#e8fbff'); }
-    else { txt('다음 이야기는 만들고 있어요! 고마워요', view.vw / 2, view.vh * .3 + 74, 12, '#ffe066'); txt(`${ok}: 타이틀로`, view.vw / 2, view.vh * .3 + 92, 11, '#e8fbff'); }
+    else { txt('모든 스테이지를 깼어요! 고마워요', view.vw / 2, view.vh * .3 + 74, 12, '#ffe066'); txt(`${ok}: 타이틀로`, view.vw / 2, view.vh * .3 + 92, 11, '#e8fbff'); }
   }
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${Math.min(1, fade)})`; g.fillRect(0, 0, view.vw, view.vh); }
   view.vw = keep.vw; view.vh = keep.vh;
@@ -4316,14 +4348,14 @@ const RUN_BODY = { n: 'run2', cut: [[24, 94, 32, 60], [0, 102, 24, 60], [56, 102
   hip: [[62, 96], [78, 98]], sho: [[48, 84], [90, 90]] };
 const LEGLESS = new Map();
 function leglessBody(ab, m = armorMask) {
-  const k = (ab || '-') + ':' + m + (W.bare ? 'b' : ''); let c = LEGLESS.get(k); if (c) return c;
+  const k = (ab || '-') + ':' + m + (W.bare ? 'b' : WEAR.k ? 'g' + WEAR.k : ''); let c = LEGLESS.get(k); if (c) return c;
   const F = HERO_HD.frames[RUN_BODY.n]; c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d');
   const B = ab && heroBase0(RUN_BODY.n, ab); if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
   for (const r of RUN_BODY.cut) q.clearRect(r[0], r[1], r[2], r[3]);
   // 몸통 위에 걸쳐 있던 뒷팔 소매(흰 띠)를 몸 색으로 덮는다
   const im = q.getImageData(26, 62, 30, 40), d = im.data, body = ab && HD_TINT.has(ab) && AB_TINT[ab] ? hexRGB(AB_TINT[ab][2]) : [176, 242, 222];
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i] > 170 && d[i + 1] > 170 && d[i + 2] > 170 && Math.abs(d[i] - d[i + 1]) < 30) { d[i] = body[0]; d[i + 1] = body[1]; d[i + 2] = body[2]; }
-  q.putImageData(im, 26, 62); if (m) paintArmor(q, heroPixels(RUN_BODY.n), F, m, !ab, false); if (W.bare) bareFace(q, RUN_BODY.n);
+  q.putImageData(im, 26, 62); if (m) paintArmor(q, heroPixels(RUN_BODY.n), F, m, !ab, false); if (W.bare) bareFace(q, RUN_BODY.n); else if (WEAR.k) bareFace(q, RUN_BODY.n, WEAR.k);
   LEGLESS.set(k, c); return c;
 }
 // 팔: 다리와 반대로 앞뒤로 힘차게 흔든다 (팔꿈치는 직각으로 굽힘)
@@ -4558,22 +4590,23 @@ function faceOf(n) {
   }
   f = set.size ? { set, x: x0 - 3, y: y0 - 3 } : null; FACES.set(n, f); return f;
 }
-function bareFace(q, n) {
+function bareFace(q, n, gl = 0) {   // gl: 모은 썬글라스 번호면 그것을 씌운다
   const F = HERO_HD.frames[n], f = faceOf(n); if (!f) return; const im = q.getImageData(0, 0, F.w, F.h), d = im.data, at = (x, y) => { const o = (Math.round(y) * F.w + Math.round(x)) * 4; return [d[o], d[o + 1], d[o + 2]]; }; let c = at(f.x + 24, f.y - 7); if (Math.max(...c) < 110) c = [150, 244, 214];
   for (const o of f.set) { const x = o % F.w, k = o * 4; if (x > f.x + 61) { d[k + 3] = 0; continue; } d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; } q.putImageData(im, 0, 0);
   q.save(); q.lineJoin = q.lineCap = 'round'; q.strokeStyle = '#0c1a18'; q.lineWidth = 3; q.beginPath(); q.moveTo(f.x + 60, f.y - 3); q.quadraticCurveTo(f.x + 63, f.y + 14, f.x + 57, f.y + 32); q.stroke();
+  if (gl) { q.translate(f.x, f.y); GLASS[gl].d(q); q.restore(); return; }
   for (const [ex, ey, rx, ry] of [[20, 14, 11, 14.5], [46, 12.5, 9.4, 13.5]]) { const X = f.x + ex, Y = f.y + ey; q.fillStyle = '#ffffff'; q.lineWidth = 2.8; q.beginPath(); q.ellipse(X, Y, rx, ry, .06, 0, TAU); q.fill(); q.stroke(); q.save(); q.clip(); const G = q.createLinearGradient(0, Y - 10, 0, Y + 12); G.addColorStop(0, '#e07a1a'); G.addColorStop(.6, '#ffc83a'); G.addColorStop(1, '#fff2a0'); q.fillStyle = G; q.beginPath(); q.ellipse(X + 2.4, Y + 1.4, rx * .68, ry * .74, 0, 0, TAU); q.fill(); q.fillStyle = '#2a1408'; q.beginPath(); q.ellipse(X + 3, Y + 1, rx * .32, ry * .42, 0, 0, TAU); q.fill(); q.fillStyle = '#ffffff'; q.beginPath(); q.arc(X - .6, Y - 5, 3.3, 0, TAU); q.arc(X + 5, Y + 6, 1.7, 0, TAU); q.fill(); q.restore(); }
   q.lineWidth = 4; q.beginPath(); q.moveTo(f.x + 6, f.y - 5); q.lineTo(f.x + 30, f.y + .5); q.moveTo(f.x + 58, f.y - 5); q.lineTo(f.x + 39, f.y - .5); q.stroke(); q.restore();
 }
 const HBARE = new Map();
-function bareHero(n, ab, m) {
-  const k = n + ':' + (ab || '-') + ':' + m; let c = HBARE.get(k); if (c) return c; if (HBARE.size > 160) HBARE.clear(); const F = HERO_HD.frames[n], B = m ? heroArmored(n, ab, m) : heroBase0(n, ab); c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d', { willReadFrequently: true });
-  if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h); bareFace(q, n); HBARE.set(k, c); return c;
+function bareHero(n, ab, m, gl = 0) {
+  const k = n + ':' + (ab || '-') + ':' + m + ':' + gl; let c = HBARE.get(k); if (c) return c; if (HBARE.size > 160) HBARE.clear(); const F = HERO_HD.frames[n], B = m ? heroArmored(n, ab, m) : heroBase0(n, ab); c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d', { willReadFrequently: true });
+  if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h); bareFace(q, n, gl); HBARE.set(k, c); return c;
 }
-const heroBase = (n, ab) => W.bare && himgOK && !n.startsWith('fx_') ? bareHero(n, ab, armorMask) : armorMask && himgOK && !n.startsWith('fx_') ? heroArmored(n, ab, armorMask) : heroBase0(n, ab);
+const heroBase = (n, ab) => W.bare && himgOK && !n.startsWith('fx_') ? bareHero(n, ab, armorMask) : WEAR.k && himgOK && faceOf(n) ? bareHero(n, ab, armorMask, WEAR.k) : armorMask && himgOK && !n.startsWith('fx_') ? heroArmored(n, ab, armorMask) : heroBase0(n, ab);
 // 이야기 장면용: 조각을 입은 주인공을 발 위치에 맞춰 그린다
-function drawArmored(n, x, y, h, flip, m, bare) {
-  const F = HERO_HD.frames[n]; if (!F || !himgOK) return; const s = h / 143, c = bare ? bareHero(n, null, m || 0) : m ? heroArmored(n, null, m) : heroBase0(n, null);
+function drawArmored(n, x, y, h, flip, m, bare, gl = WEAR.k) {
+  const F = HERO_HD.frames[n]; if (!F || !himgOK) return; const s = h / 143, c = bare ? bareHero(n, null, m || 0) : gl && faceOf(n) ? bareHero(n, null, m || 0, gl) : m ? heroArmored(n, null, m) : heroBase0(n, null);
   G0.save(); G0.translate(x, y); G0.scale(flip ? -s : s, s); if (c) G0.drawImage(c, -F.cx, -F.h); else G0.drawImage(HIMG, F.x, F.y, F.w, F.h, -F.cx, -F.h, F.w, F.h); G0.restore();
 }
 function heroBase0(n, ab) {
@@ -4779,19 +4812,21 @@ function drawTitle() {
 }
 function drawTitleUI() {
   const { vw, vh } = view, t = Loop.frame;
-  txt('썬글라스맨', vw / 2, vh * .2, 36, '#ffcc33');
-  txt('디럭스 포시스', vw / 2, vh * .2 + 32, 22, '#ffffff');
-  const id = STAGE_ORDER[titleSel], run = runOf(id), key = Input.device === 'keyboard' ? 'Space' : Input.device === 'pad' ? 'A' : '';
+  const by = titleY(vw, vh); txt('썬글라스맨', vw / 2, by, vw < 430 ? 32 : 36, '#ffcc33');
+  txt('디럭스 포시스', vw / 2, by + 31, 21, '#ffffff');
+  const id = PAGES[titleSel], run = runOf(id), key = Input.device === 'keyboard' ? 'Space' : Input.device === 'pad' ? 'A' : '';
   if (run) titleBoxes(vw, vh).forEach((q, i) => {   // 하던 곳이 있으면 두 가지 중에 고른다
     const on = key ? titleOpt === i : i === 0; g.fillStyle = on ? 'rgba(255,204,51,.95)' : 'rgba(10,22,34,.78)'; rrect(g, q.x, q.y, q.w, q.h, 10); g.fill(); g.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,.55)'; g.lineWidth = 1.6; g.stroke();
     txt(i ? '처음부터' : `이어서 하기 · ${areaLabel(run)}`, q.x + q.w / 2, q.y + q.h / 2 + .5, i ? 12 : 12.5, on ? '#2a1a08' : '#ffffff', 'center', on);
   });
   if (run ? key : t % 60 < 40) txt(run ? `▲▼로 고르고 ${key}` : key ? `${key}를 눌러 시작` : '가운데를 터치해서 시작', vw / 2, vh * .78, run ? 10 : 14);
-  const st = STAGES[id], s = Save.stage(id), many = unlockedStages().length > 1;
-  txt(`${id}  ${st.name}`, vw / 2, vh * .2 + 54, 13, '#ffffff');
-  txt(s.clear ? `클리어 · 최고 ${fmt(s.best)} · 크리스탈 ${s.crystals.length}/${st.crystals}` : '아직 클리어 전', vw / 2, vh * .2 + 68, 8.5, s.clear ? '#ffe066' : '#c8e6ff');
+  const rw = id[0] === 'r' && +id[1], st = STAGES[id], s = rw ? {} : Save.stage(id), many = openPages().length > 1;
+  txt(rw ? `보스 이어하기 · ${rw}세계` : `${id}  ${st.name}`, vw / 2, by + 53, 13, rw ? '#ffd0f0' : '#ffffff');
+  const rb = rw && (Save.data.rush || {})[rw];
+  txt(rw ? rb ? `최고 ${fmt(rb)}` : '보스 아홉과 쉬지 않고 싸워요!' : s.clear ? beaten() ? `${goalMet(id) ? '★' : '☆'} 최고 ${fmt(s.best)} / 목표 ${fmt(GOAL[id] * 60)} · 크리스탈 ${s.crystals.length}/${st.crystals}` : `클리어 · 최고 ${fmt(s.best)} · 크리스탈 ${s.crystals.length}/${st.crystals}` : '아직 클리어 전', vw / 2, by + 67, 8.5, s.clear || rb ? '#ffe066' : '#c8e6ff');
+  const W4 = worldTabs(vw, vh); if (W4.length > 1) for (const q of W4) { const on = q.k === (rw ? 5 : +id[0]); g.fillStyle = on ? '#ffcc33' : 'rgba(10,22,34,.7)'; rrect(g, q.x, q.y, q.w, q.h, 7); g.fill(); g.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,.45)'; g.lineWidth = 1.2; g.stroke(); txt(q.k === 5 ? '★' : String(q.k), q.x + q.w / 2, q.y + q.h / 2 + .5, 10, on ? '#2a1a08' : '#ffffff', 'center', on); }
   if (many) {
-    const can = d => unlockedStages().includes(STAGE_ORDER[titleSel + d]);
+    const can = d => openPages().includes(PAGES[titleSel + d]);
     if (can(-1)) txt('◀', vw * .1, vh * .5, 26, '#ffe066');
     if (can(1)) txt('▶', vw * .9, vh * .5, 26, '#ffe066');
   }
@@ -4827,15 +4862,17 @@ function update() {
   if (scene === 'rescue') { updateRescue(); return; }
   if (scene === 'album') { updateAlbum(); return; }
   if (scene === 'title') {
-    const un = unlockedStages();
-    for (const [k, d] of [['left', -1], ['right', 1]]) if (Input.pressed(k) && un.includes(STAGE_ORDER[titleSel + d])) { titleSel += d; titleOpt = 0; sfx.flap(); }
-    if (runOf(STAGE_ORDER[titleSel])) for (const [k, v] of [['down', 1], ['up', 0]]) if (Input.pressed(k) && titleOpt !== v) { titleOpt = v; sfx.flap(); }
+    const un = openPages();
+    for (const [k, d] of [['left', -1], ['right', 1]]) if (Input.pressed(k) && un.includes(PAGES[titleSel + d])) { titleSel += d; titleOpt = 0; sfx.flap(); }
+    if (runOf(PAGES[titleSel])) { for (const [k, v] of [['down', 1], ['up', 0]]) if (Input.pressed(k) && titleOpt !== v) { titleOpt = v; sfx.flap(); } }
+    else for (const [k, d] of [['down', 1], ['up', -1]]) if (Input.pressed(k)) { const c = PAGES[titleSel][0]; goWorld((c === 'r' ? 5 : +c) + d); }
+    if (titleTap) { const q = worldTabs(titleTap.w, titleTap.h).find(q => titleTap.ux > q.x - 2 && titleTap.ux < q.x + q.w + 2 && titleTap.uy > q.y - 4 && titleTap.uy < q.y + q.h + 4); if (q && un.length > 9) { titleTap = false; Sound.init(); goWorld(q.k); return; } }
     if (titleTap) { const zone = un.length > 1 ? (titleTap.x < view.vw * .25 ? -1 : titleTap.x > view.vw * .75 ? 1 : 0) : 0, q = titleBoxes(titleTap.w, titleTap.h)[1], inFresh = titleTap.ux > q.x - 4 && titleTap.ux < q.x + q.w + 4 && titleTap.uy > q.y - 4 && titleTap.uy < q.y + q.h + 4; titleTap = false; Sound.init();
-      if (zone) { if (un.includes(STAGE_ORDER[titleSel + zone])) { titleSel += zone; titleOpt = 0; sfx.flap(); } } else { titleOpt = inFresh && runOf(STAGE_ORDER[titleSel]) ? 1 : 0; titleGo(); } }
+      if (zone) { if (un.includes(PAGES[titleSel + zone])) { titleSel += zone; titleOpt = 0; sfx.flap(); } } else { titleOpt = inFresh && runOf(PAGES[titleSel]) ? 1 : 0; titleGo(); } }
     else if (Input.pressed('a') || Input.pressed('start')) { Sound.init(); titleGo(); }
     return;
   }
-  if (scene === 'clear') { FX.update(); if (W.cleared++ > 40 && (Input.pressed('a') || Input.pressed('start'))) { const nx = nextStage(W.stage.id); if (nx) playStage(nx); else toTitle(); } return; }
+  if (scene === 'clear') { FX.update(); if (W.cleared++ > 40 && (Input.pressed('a') || Input.pressed('start'))) { const nx = !W.rush && nextStage(W.stage.id); if (nx) playStage(nx); else toTitle(); } return; }
   if (scene === 'pause') { for (const [k, d] of [['left', -1], ['right', 1]]) if (Input.pressed(k) && menuBtns[menuSel + d]) { pickMenu(menuSel + d); sfx.flap(); } if (Input.pressed('a')) { doMenu(menuBtns[menuSel].dataset.m); return; } }
   if (Input.pressed('start')) setPause(scene !== 'pause');
   if (scene !== 'play' || fadeTo) return;
@@ -4849,7 +4886,11 @@ function update() {
 }
 let titleTap = false, titleOpt = 0;   // titleOpt: 0 이어서 하기, 1 처음부터
 const titleBoxes = (w, h) => [{ x: w / 2 - 122, y: h * .585, w: 146, h: 32 }, { x: w / 2 + 32, y: h * .585, w: 90, h: 32 }];
-function titleGo() { const id = STAGE_ORDER[titleSel]; if (titleOpt) startStage(id); else playStage(id); titleOpt = 0; }
+/** 제목 화면의 쪽: 스테이지 36개, 그리고 게임을 깨면 세계마다 보스 이어하기 */
+const PAGES = [...STAGE_ORDER, 'r1', 'r2', 'r3', 'r4'], openPages = () => beaten() ? [...unlockedStages(), 'r1', 'r2', 'r3', 'r4'] : unlockedStages(), titleY = (w, h) => h * .2 + (w < 430 ? 11 : 0);
+const worldTabs = (w, h) => { const un = openPages(), L = [1, 2, 3, 4, 5].filter(k => un.some(id => k === 5 ? id[0] === 'r' : id[0] === String(k))), W0 = 26; return L.map((k, i) => ({ k, x: w / 2 - L.length * W0 / 2 + i * W0 + 2, y: titleY(w, h) + 74, w: W0 - 4, h: 15 })); };
+function goWorld(k) { const un = openPages().filter(id => k === 5 ? id[0] === 'r' : id[0] === String(k)); if (!un.length) return; titleSel = PAGES.indexOf(un.find(id => k === 5 ? !(Save.data.rush || {})[id[1]] : !Save.stage(id).clear) || un[0]); titleOpt = 0; sfx.flap(); }
+function titleGo() { const id = PAGES[titleSel]; if (id[0] === 'r') { startRush(+id[1]); return; } if (titleOpt) startStage(id); else playStage(id); titleOpt = 0; }
 cv.addEventListener('pointerdown', e => { Sound.init(); if (isMenu()) { const r = cv.getBoundingClientRect(), uh = HDMODE ? 262 : 236, uw = uh * r.width / r.height, fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; titleTap = { x: fx * view.vw, ux: fx * uw, uy: fy * uh, w: uw, h: uh }; } });
 for (const id of STAGE_ORDER) { const nx = nextStage(id); if (nx && Save.data.stages[id] && Save.data.stages[id].clear && !Save.data.unlocked.includes(nx)) Save.data.unlocked.push(nx); }
 const unlockedStages = () => STAGE_ORDER.filter(id => Save.data.unlocked.includes(id));
@@ -4858,7 +4899,7 @@ let titleSel = (() => { const un = STAGE_ORDER.filter(id => Save.data.unlocked.i
 function toTitle() {
   W.lit = W.bare = W.tru = false; W.brk = 0; armorMask = armorOf(); armorButton(); lightButton();
   scene = 'title'; document.body.classList.add('title'); P = null; if (HDMODE && viewNeedW !== 256) { viewNeedW = 256; resize(); } W.boss = null; W.enemies = []; W.eshots = []; W.shots = []; W.items = [];
-  const un = unlockedStages(), f = un.find(id => !Save.stage(id).clear); titleSel = STAGE_ORDER.indexOf(un.includes(Save.data.last) && runOf(Save.data.last) ? Save.data.last : f || un[un.length - 1]); titleOpt = 0;
+  const un = unlockedStages(), f = un.find(id => !Save.stage(id).clear); titleSel = STAGE_ORDER.indexOf(un.includes(Save.data.last) && runOf(Save.data.last) ? Save.data.last : f || (W.stage && beaten() && un.includes(W.stage.id) ? W.stage.id : un[un.length - 1])); if (W.rush) { titleSel = PAGES.indexOf('r' + W.rush.w); W.rush = null; } titleOpt = 0;
   GFX.setArea({ map: TITLE_MAP, theme: 'meadow', signs: [], doors: [], seed: 3 }); Sound.play('title');
 }
 let acc = 0, last = performance.now(), fc = 0, ft = 0;
@@ -4891,7 +4932,7 @@ function setPause(on) { if (scene === 'story') { endStory(); return; } if (scene
 // 일시정지 메뉴: 계속하기 · 구역 처음부터 · 그만하고 제목으로
 const menuEl = document.getElementById('menu'), menuBtns = [...menuEl.querySelectorAll('button')]; let menuSel = 0;
 const pickMenu = i => { menuSel = i; menuBtns.forEach((b, j) => b.classList.toggle('on', j === i)); };
-function showMenu(on) { menuEl.hidden = !on; toastEl.classList.remove('show'); document.body.classList.toggle('paused', on); if (!on) return; pickMenu(0); const q = runOf(W.stage.id); document.getElementById('menuNote').textContent = q ? `그만해도 괜찮아요. 다음에 ${areaLabel(q)}부터 이어서 할 수 있어요.` : '아직 중간 저장 전이라, 그만하면 다음에 처음부터 시작해요.'; }
+function showMenu(on) { menuEl.hidden = !on; toastEl.classList.remove('show'); document.body.classList.toggle('paused', on); if (!on) return; pickMenu(0); const q = !W.rush && runOf(W.stage.id); document.getElementById('menuNote').textContent = W.rush ? '그만하면 다음에 첫 보스부터 다시 시작해요.' : q ? `그만해도 괜찮아요. 다음에 ${areaLabel(q)}부터 이어서 할 수 있어요.` : '아직 중간 저장 전이라, 그만하면 다음에 처음부터 시작해요.'; }
 function doMenu(k) {
   if (scene !== 'pause') return;
   if (k === 'quit') { saveRunTime(); scene = 'play'; bPause.textContent = '일시정지'; showMenu(false); toTitle(); fade = 1; return; }
@@ -4955,4 +4996,4 @@ armorButton();
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { playStage, runOf, doMenu, get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, startStory, story, startRescue, startAlbum, rescue, album, heroArmored, bareHero, endStory, get armor() { return armorMask; }, set armor(m) { armorMask = m; }, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };
+window.__karbai = { playStage, runOf, doMenu, get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, startStory, story, startRescue, startAlbum, rescue, album, heroArmored, bareHero, endStory, startRush, crystalSum, goalMet, WEAR, get titleSel() { return titleSel; }, get armor() { return armorMask; }, set armor(m) { armorMask = m; }, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };
