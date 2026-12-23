@@ -19,7 +19,7 @@ export function moonProps(C) {
     },
     land(o, pb, drop) {
       const was = o.ast; o.ast = null; if (o !== P() || o.on || o.vy < 0 || drop) return;
-      for (const q of W.asts) if (Math.abs(cx(o) - q.x) < q.L + 4 && pb <= q.y + (was === q ? 6 : 3) && o.y + o.h >= q.y - (was === q ? 5 : 0)) { o.y = q.y - o.h; o.vy = 0; o.on = true; o.ground = 2; o.ast = q; return; }
+      for (const q of W.asts) if (!q.off && Math.abs(cx(o) - q.x) < q.L + 4 && pb <= q.y + (was === q ? 6 : 3) && o.y + o.h >= q.y - (was === q ? 5 : 0)) { o.y = q.y - o.h; o.vy = 0; o.on = true; o.ground = 2; o.ast = q; return; }
     },
     update() {
       const p = P(), f = C.frame();
