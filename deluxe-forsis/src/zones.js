@@ -82,7 +82,7 @@ export const S = {
 const lead = (n, s) => ({ ...s, w: s.w + n, p: s.p.map(o => o[0] === 'rect' ? [o[0], o[1] + n, o[2], o[3] + n, o[4], o[5]] : [o[0], o[1] + n, ...o.slice(2)]),
   e: s.e.map(e => e.t === 'sign' ? e : { ...e, x: e.x + n, ...(e.x1 !== undefined ? { x1: e.x1 + n } : {}) }), way: s.way.map(q => [q[0] + n, ...q.slice(1)]) });
 { const v = S.vault, a = S.attic; S.vault = (...q) => lead(6, v(...q)); S.attic = (...q) => lead(6, a(...q)); }
-const cave = th => th === 'cave' || th === 'station';
+const cave = th => th === 'cave' || th === 'station' || th === 'flipmead';
 export function compose(theme, bgm, name, segs) {
   const paint = [], ents = [], way = [], parts = []; let x = 0;
   for (const s of [S.flat(6), ...segs]) {   // 들어서자마자 적과 부딪히지 않게 빈 땅부터
