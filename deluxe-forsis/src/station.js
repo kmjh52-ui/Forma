@@ -46,8 +46,8 @@ function span(W, x) { const tx = Math.floor(x / 16), ok = y => { const v = W.map
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
   sweepBot: { name: '윙윙 청소기', hp: 14, ab: 'tornado', w: 18, h: 13, ai: 'walk', sp: .6, col: '#7ad8f0' },
-  orbEye: { name: '감시 로봇', hp: 12, ab: 'beam', w: 16, h: 15, ai: 'ufo', air: true, col: '#ff5a78' },
-  astroBun: { name: '우주 토끼', hp: 16, ab: 'spark', w: 14, h: 17, ai: 'hop', col: '#ffffff' }
+  orbEye: { name: '경비 로봇', hp: 12, ab: 'beam', w: 16, h: 15, ai: 'ufo', air: true, col: '#ff5a78' },
+  astroBun: { name: '보석 토끼', hp: 16, ab: 'spark', w: 14, h: 17, ai: 'hop', col: '#ffffff' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'sweepBot') { g.save(); g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.3; const s = Math.sin(t * .8) * 1.6; g.fillStyle = '#ffcc33'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 6, -3); g.lineTo(d * 11 + s, 0); g.lineTo(d * 4 + s, 0); g.closePath(); g.fill(); g.stroke(); } const G = g.createLinearGradient(0, -13, 0, -2); G.addColorStop(0, '#ffffff'); G.addColorStop(1, '#8ab4dc'); g.fillStyle = G; g.beginPath(); g.moveTo(-10, -3); g.quadraticCurveTo(-10, -13, 0, -13); g.quadraticCurveTo(10, -13, 10, -3); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#3ad0e8'; g.fillRect(-10, -4.6, 20, 2.6); g.strokeRect(-10, -4.6, 20, 2.6); g.fillStyle = '#1a2040'; g.beginPath(); g.roundRect(-1, -10.6, 9.4, 5, 2.4); g.fill(); g.fillStyle = '#ff7a5a'; g.fillRect(1, -9.4, 1.8, 2.6); g.fillRect(5, -9.4, 1.8, 2.6); g.beginPath(); g.arc(-4, -14.4, 1.8, 0, TAU); g.fillStyle = t % 30 < 15 ? '#ff5a5a' : '#ffd0a0'; g.fill(); g.stroke(); g.restore(); return true; }

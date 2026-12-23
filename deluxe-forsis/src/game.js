@@ -496,23 +496,23 @@ const ABILITY = {
   cook: { name: '쿡', cap: '#ffffff', trim: '#e0e0e0', deco: 'chef', breaks: [4, 5] }
 };
 const ENEMY = {
-  walker: { name: '뽀글이', hp: 12, ab: null, w: 14, h: 12, ai: 'walk', sp: .45, col: '#f0a35e' },
-  fireBug: { name: '불씨벌레', hp: 14, ab: 'fire', w: 14, h: 12, ai: 'walk', sp: .55, col: '#ff6a3d', shoot: true },
-  cutterLeaf: { name: '칼날풀', hp: 14, ab: 'cutter', w: 14, h: 14, ai: 'hop', col: '#4fc05c' },
-  stoneTurtle: { name: '돌거북', hp: 20, ab: 'stone', w: 16, h: 12, ai: 'walk', sp: .28, col: '#9a8f80' },
-  sparkBall: { name: '찌릿볼', hp: 12, ab: 'spark', w: 12, h: 12, ai: 'float', col: '#ffe14d' },
-  moth: { name: '팔랑이', hp: 8, ab: null, w: 12, h: 10, ai: 'fly', col: '#c58cff' },
-  beamEye: { name: '번쩍눈', hp: 12, ab: 'beam', w: 12, h: 12, ai: 'float', col: '#b98cff' },
-  swordCrab: { name: '칼집게', hp: 18, ab: 'sword', w: 16, h: 12, ai: 'walk', sp: .5, col: '#e8735a' },
-  iceSprite: { name: '눈송이요정', hp: 12, ab: 'ice', w: 12, h: 12, ai: 'hop', col: '#bfeeff' },
-  bombBug: { name: '폭탄벌레', hp: 14, ab: 'bomb', w: 14, h: 12, ai: 'walk', sp: .4, col: '#3a3a44' },
-  wingBird: { name: '깃털새', hp: 10, ab: 'wing', w: 14, h: 10, ai: 'fly', col: '#fff4d6' },
-  hammerMole: { name: '망치두더지', hp: 22, ab: 'hammer', w: 14, h: 12, ai: 'walk', sp: .35, col: '#9a6a3a' },
-  fistFrog: { name: '권법개구리', hp: 16, ab: 'fighter', w: 14, h: 12, ai: 'hop', col: '#5ac05a' },
-  whirlTop: { name: '회오리팽이', hp: 12, ab: 'tornado', w: 12, h: 12, ai: 'float', col: '#bfe4ee' },
-  shadowNinja: { name: '그림자닌자', hp: 14, ab: 'ninja', w: 12, h: 12, ai: 'walk', sp: .8, col: '#2e2e44' },
-  parasolShroom: { name: '우산버섯', hp: 12, ab: 'parasol', w: 14, h: 14, ai: 'hop', col: '#ff8a5a' },
-  panChef: { name: '프라이팬요리사', hp: 16, ab: 'cook', w: 14, h: 14, ai: 'walk', sp: .4, col: '#f4f4f4' }
+  walker: { name: '심술 고블린', hp: 12, ab: null, w: 14, h: 12, ai: 'walk', sp: .45, col: '#f0a35e' },
+  fireBug: { name: '불꼬리 사냥개', hp: 14, ab: 'fire', w: 14, h: 12, ai: 'walk', sp: .55, col: '#ff6a3d', shoot: true },
+  cutterLeaf: { name: '칼날 사마귀', hp: 14, ab: 'cutter', w: 14, h: 14, ai: 'hop', col: '#4fc05c' },
+  stoneTurtle: { name: '이끼 바위 거인', hp: 20, ab: 'stone', w: 16, h: 12, ai: 'walk', sp: .28, col: '#9a8f80' },
+  sparkBall: { name: '번개 구름 괴물', hp: 12, ab: 'spark', w: 12, h: 12, ai: 'float', col: '#ffe14d' },
+  moth: { name: '밤송이 박쥐', hp: 8, ab: null, w: 12, h: 10, ai: 'fly', col: '#c58cff' },
+  beamEye: { name: '뿔눈 감시자', hp: 12, ab: 'beam', w: 12, h: 12, ai: 'float', col: '#b98cff' },
+  swordCrab: { name: '해골 기사', hp: 18, ab: 'sword', w: 16, h: 12, ai: 'walk', sp: .5, col: '#e8735a' },
+  iceSprite: { name: '꼬마 설인', hp: 12, ab: 'ice', w: 12, h: 12, ai: 'hop', col: '#bfeeff' },
+  bombBug: { name: '대포 개구리', hp: 14, ab: 'bomb', w: 14, h: 12, ai: 'walk', sp: .4, col: '#3a3a44' },
+  wingBird: { name: '사나운 새', hp: 10, ab: 'wing', w: 14, h: 10, ai: 'fly', col: '#fff4d6' },
+  hammerMole: { name: '도끼 오크', hp: 22, ab: 'hammer', w: 14, h: 12, ai: 'walk', sp: .35, col: '#9a6a3a' },
+  fistFrog: { name: '주먹 도깨비', hp: 16, ab: 'fighter', w: 14, h: 12, ai: 'hop', col: '#5ac05a' },
+  whirlTop: { name: '화난 회오리', hp: 12, ab: 'tornado', w: 12, h: 12, ai: 'float', col: '#bfe4ee' },
+  shadowNinja: { name: '그림자 추적자', hp: 14, ab: 'ninja', w: 12, h: 12, ai: 'walk', sp: .8, col: '#2e2e44' },
+  parasolShroom: { name: '덥석 버섯', hp: 12, ab: 'parasol', w: 14, h: 14, ai: 'hop', col: '#ff8a5a' },
+  panChef: { name: '냄비 모자 양파', hp: 16, ab: 'cook', w: 14, h: 14, ai: 'walk', sp: .4, col: '#f4f4f4' }
 };
 for (const k in SEA_THEME) HD_THEME[k] = SEA_THEME[k];
 for (const k in SEA_ENEMY) ENEMY[k] = { ...SEA_ENEMY[k], sea: true };
@@ -4752,6 +4752,7 @@ const PAPER = [], SHARP = { on: true, ms: 0, n: 0 };
 function paper(i) {
   if (PAPER[i]) return PAPER[i]; const c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }), L = PAPER[i] = { c, q, tx: [] }, sb = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
   for (const k of ['fillText', 'strokeText']) q[k] = (s, x, y, mw) => { L.tx.push([k, s, x, y, mw, q.getTransform(), q.font, q.textAlign, q.textBaseline, q.fillStyle, q.strokeStyle, q.lineWidth, q.lineJoin, q.globalAlpha]); };
+  q.crispImage = (...a) => { L.tx.push(['img', a, q.getTransform(), q.globalAlpha]); };   // 적 그림: 큰 화면에 바로 선명하게
   if (sb) Object.defineProperty(q, 'shadowBlur', { get: () => sb.get.call(q), set: v => sb.set.call(q, v * .35) });
   return L;
 }
@@ -4762,7 +4763,8 @@ function onPaper(i, ox, oy, S, vw, vh, draw) {
   q.save(); G0 = g = q; try { draw(q); } finally { G0 = G; g = g1; } q.restore();
   if (SHARP.on) { const t0 = performance.now(); crisp(q, w, h); SHARP.ms += performance.now() - t0; if (i === 0 && ++SHARP.n >= 90) { if (SHARP.ms / SHARP.n > 7) SHARP.on = false; SHARP.ms = SHARP.n = 0; } }   // 느린 기기에서는 가장자리 다듬기를 건너뛴다
   G.save(); G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1; G.globalCompositeOperation = 'source-over'; G.imageSmoothingEnabled = false; G.drawImage(L.c, dx, dy, w * kk, h * kk); G.imageSmoothingEnabled = true;
-  for (const [k, s, x, y, mw, m, f, al, bl, fs, ss, lw, lj, ga] of L.tx) { G.setTransform(m.a * kk, m.b * kk, m.c * kk, m.d * kk, m.e * kk + dx, m.f * kk + dy); G.font = f; G.textAlign = al; G.textBaseline = bl; G.fillStyle = fs; G.strokeStyle = ss; G.lineWidth = lw; G.lineJoin = lj; G.globalAlpha = ga; mw === undefined ? G[k](s, x, y) : G[k](s, x, y, mw); }
+  for (const o of L.tx) { if (o[0] === 'img') { const [, a, m, al] = o; G.setTransform(m.a * kk, m.b * kk, m.c * kk, m.d * kk, m.e * kk + dx, m.f * kk + dy); G.globalAlpha = al; G.imageSmoothingEnabled = Math.hypot(m.a, m.b) * kk * a[7] / a[3] < 1.4; G.drawImage(...a); G.imageSmoothingEnabled = true; continue; }
+    const [k, s, x, y, mw, m, f, al, bl, fs, ss, lw, lj, ga] = o; G.setTransform(m.a * kk, m.b * kk, m.c * kk, m.d * kk, m.e * kk + dx, m.f * kk + dy); G.font = f; G.textAlign = al; G.textBaseline = bl; G.fillStyle = fs; G.strokeStyle = ss; G.lineWidth = lw; G.lineJoin = lj; G.globalAlpha = ga; mw === undefined ? G[k](s, x, y) : G[k](s, x, y, mw); }
   G.restore();
 }
 function renderHD() {

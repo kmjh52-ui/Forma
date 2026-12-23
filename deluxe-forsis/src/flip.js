@@ -37,8 +37,8 @@ export function flipProps(C) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  hayling: { name: '꼬마 짚단', hp: 18, ab: 'cutter', w: 15, h: 14, ai: 'hop', col: '#ffe08a' },
-  seedPuff: { name: '민들레 씨', hp: 14, ab: 'tornado', w: 15, h: 15, ai: 'fly', air: true, col: '#ffffff' }
+  hayling: { name: '심술 그루터기', hp: 18, ab: 'cutter', w: 15, h: 14, ai: 'hop', col: '#ffe08a' },
+  seedPuff: { name: '잎날개 토끼', hp: 14, ab: 'tornado', w: 15, h: 15, ai: 'fly', air: true, col: '#ffffff' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'hayling') { const u = e.on ? Math.sin(e.t * .2) * .6 : 1.6; g.save(); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.4; g.fillStyle = '#ffd86a'; g.beginPath(); g.moveTo(-8, 0); g.lineTo(-6, -6); g.quadraticCurveTo(-8, -12 - u, 0, -14 - u); g.quadraticCurveTo(8, -12 - u, 6, -6); g.lineTo(8, 0); for (let i = 3; i > -4; i--) g.lineTo(i * 2.2, i % 2 ? -2 : .4); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = '#c8923a'; g.lineWidth = 1; for (const x of [-4, 0, 4]) { g.beginPath(); g.moveTo(x, -12 - u); g.lineTo(x * 1.3, -2); g.stroke(); } g.strokeStyle = '#d8503a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-6.4, -5.4); g.quadraticCurveTo(0, -3.6, 6.4, -5.4); g.stroke(); eye(g, 0, -8.6, 1.6, 1, .2); eye(g, 4.2, -8.6, 1.5, 1, .2); g.restore(); return true; }

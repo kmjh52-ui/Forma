@@ -72,8 +72,8 @@ function planet(g, q, t) {
 Object.assign(SEA_ENEMY, {
   ringSnail: { name: '별 달팽이', hp: 14, ab: 'stone', w: 15, h: 12, ai: 'orbit', sp: .5, col: '#ffe08a' },
   starSnail: { name: '별 달팽이', hp: 16, ab: 'stone', w: 15, h: 12, ai: 'walk', sp: .4, col: '#ffe08a' },
-  dimStar: { name: '꺼진 별', hp: 18, ab: 'beam', w: 15, h: 15, ai: 'hop', col: '#a898e0' },
-  tombBat: { name: '별밤 박쥐', hp: 14, ab: 'ninja', w: 18, h: 13, ai: 'fly', air: true, col: '#8a6ae0' }
+  dimStar: { name: '별무덤 마법사', hp: 18, ab: 'beam', w: 15, h: 15, ai: 'hop', col: '#a898e0' },
+  tombBat: { name: '호박 박쥐', hp: 14, ab: 'ninja', w: 18, h: 13, ai: 'fly', air: true, col: '#8a6ae0' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'ringSnail' || e.k === 'starSnail') { const s = Math.sin(t * .16) * 1.2; g.save(); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.4; g.fillStyle = '#c8b0ff'; g.beginPath(); g.moveTo(-8 - s, 0); g.quadraticCurveTo(-6, -4, 3, -4); g.lineTo(4, -9); g.quadraticCurveTo(9, -11, 9.4, -6); g.quadraticCurveTo(9.4, 0, 6 + s, 0); g.closePath(); g.fill(); g.stroke(); for (const x of [5, 8]) { g.beginPath(); g.moveTo(x, -9); g.lineTo(x + 1, -13); g.stroke(); } eye(g, 6.4, -13.6, 1.4, 1, 0); eye(g, 9.4, -13.4, 1.3, 1, 0); g.fillStyle = '#ffd34a'; g.lineWidth = 1.6; star5Path(g, -2, -8, 7.4, Math.sin(t * .05) * .1); g.fill(); g.stroke(); g.strokeStyle = '#c8862a'; g.lineWidth = 1.2; g.beginPath(); for (let a = 0; a < 8; a += .5) g.lineTo(-2 + Math.cos(a) * a * .42, -8 + Math.sin(a) * a * .42); g.stroke(); g.restore(); return true; }

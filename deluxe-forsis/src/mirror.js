@@ -62,9 +62,9 @@ export const drawGlint = (g, s, X, Y, t) => { const a = Math.atan2(s.vy, s.vx), 
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  mirKnight: { name: '손거울 인형', hp: 16, ab: 'mirror', w: 14, h: 18, ai: 'walk', sp: .45, col: '#a8dcff' },
-  glassBud: { name: '유리 꽃', hp: 18, ab: 'mirror', w: 14, h: 19, ai: 'spit', shot: 'gshard', col: '#c8b0ff' },
-  cardHop: { name: '카드 병정', hp: 14, ab: 'cutter', w: 14, h: 18, ai: 'hop', col: '#ff6a8a' }
+  mirKnight: { name: '유령 거울', hp: 16, ab: 'mirror', w: 14, h: 18, ai: 'walk', sp: .45, col: '#a8dcff' },
+  glassBud: { name: '수정 민달팽이', hp: 18, ab: 'mirror', w: 14, h: 19, ai: 'spit', shot: 'gshard', col: '#c8b0ff' },
+  cardHop: { name: '저주받은 검', hp: 14, ab: 'cutter', w: 14, h: 18, ai: 'hop', col: '#ff6a8a' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'mirKnight') { const s = Math.sin(t * .24) * 2.2; g.save(); g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.3; for (const d of [-1, 1]) ell(g, d * 3 + s * d, -1.6, 2.8, 1.9, '#5a4ab0', '#8a7ae0', OL); g.fillStyle = '#b8a0ff'; g.beginPath(); g.moveTo(-3.4, -11); g.lineTo(3.4, -11); g.lineTo(6.4, -2.6); g.lineTo(-6.4, -2.6); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ffffff'; g.fillRect(-5.6, -5, 11.2, 1.6); ell(g, 0, -14, 5.4, 5, '#fff0e4', '#ffffff', OL); g.fillStyle = '#6a5ad0'; g.beginPath(); g.arc(0, -15.4, 5.6, Math.PI, 0); g.quadraticCurveTo(2, -16, -5.6, -15.4); g.fill(); g.stroke(); eye(g, 1.4, -13.4, 1.5, 1, .5); eye(g, 4, -13.4, 1.4, 1, .5); handMirror(g, 8, -9 + s * .3, 4.6, .2, t); g.restore(); return true; }

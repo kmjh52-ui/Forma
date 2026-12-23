@@ -44,8 +44,8 @@ function shape(g, q, r, t) { g.beginPath(); for (let i = 0; i <= 28; i++) { cons
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  dropKid: { name: '물방울 꼬마', hp: 16, ab: 'bubble', w: 14, h: 13, ai: 'hop', col: '#8ae8ff' },
-  skyFish: { name: '하늘 물고기', hp: 14, ab: 'cutter', w: 17, h: 12, ai: 'fly', air: true, col: '#ff9ac0' },
+  dropKid: { name: '웅덩이 유령', hp: 16, ab: 'bubble', w: 14, h: 13, ai: 'hop', col: '#8ae8ff' },
+  skyFish: { name: '하늘 날치', hp: 14, ab: 'cutter', w: 17, h: 12, ai: 'fly', air: true, col: '#ff9ac0' },
   voltJelly: { name: '번개 해파리', hp: 16, ab: 'spark', w: 15, h: 16, ai: 'fly', air: true, col: '#ffe066' }
 });
 MORE_ENEMY.push((g, e, t) => {

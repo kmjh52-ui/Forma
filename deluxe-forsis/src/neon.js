@@ -68,9 +68,9 @@ function truck(g, a, b, y, t) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  neonCat: { name: '네온 고양이', hp: 14, ab: 'ninja', w: 15, h: 13, ai: 'hop', col: '#ff4ac8' },
-  hoverKid: { name: '쌩쌩 보드', hp: 14, ab: 'fighter', w: 16, h: 17, ai: 'walk', sp: 1.05, col: '#7aff8a' },
-  camDrone: { name: '번쩍 간판', hp: 12, ab: 'beam', w: 20, h: 14, ai: 'ufo', air: true, col: '#ffe14d' }
+  neonCat: { name: '네온 사냥개', hp: 14, ab: 'ninja', w: 15, h: 13, ai: 'hop', col: '#ff4ac8' },
+  hoverKid: { name: '권투 코볼트', hp: 14, ab: 'fighter', w: 16, h: 17, ai: 'walk', sp: 1.05, col: '#7aff8a' },
+  camDrone: { name: '감시 드론', hp: 12, ab: 'beam', w: 20, h: 14, ai: 'ufo', air: true, col: '#ffe14d' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'neonCat') { const up = !e.on; g.save(); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.2; const T = Math.sin(t * .14) * 3; g.lineWidth = 4.4; g.beginPath(); g.moveTo(-6, -4); g.quadraticCurveTo(-13, -6, -11 + T, -14); g.stroke(); g.strokeStyle = '#ff4ac8'; g.lineWidth = 2.4; g.stroke(); g.strokeStyle = OL; g.lineWidth = 1.2; const G = g.createLinearGradient(0, -14, 0, 0); G.addColorStop(0, '#4a3a90'); G.addColorStop(1, '#1e1448'); g.fillStyle = G; g.beginPath(); g.ellipse(-1, -4.6, 7, 4.8, 0, 0, TAU); g.fill(); g.stroke(); for (const d of [-4, 3]) { g.beginPath(); g.ellipse(d + (up ? d * .7 : 0), up ? -1.6 : -1, 2.2, 1.8, 0, 0, TAU); g.fill(); g.stroke(); }

@@ -70,9 +70,9 @@ function wheel(g, q, W, t) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  boltGuard: { name: '나사못 병정', hp: 18, ab: 'hammer', w: 14, h: 17, ai: 'walk', sp: .5, col: '#c8d2e6' },
-  wrenchDrone: { name: '스패너 드론', hp: 12, ab: 'spark', w: 18, h: 12, ai: 'float', air: true, col: '#ffcc33' },
-  windBomb: { name: '태엽 폭탄', hp: 16, ab: 'bomb', w: 15, h: 15, ai: 'tuck', sp: .45, col: '#6a6a90' }
+  boltGuard: { name: '대포 병정', hp: 18, ab: 'hammer', w: 14, h: 17, ai: 'walk', sp: .5, col: '#c8d2e6' },
+  wrenchDrone: { name: '외눈 드론', hp: 12, ab: 'spark', w: 18, h: 12, ai: 'float', air: true, col: '#ffcc33' },
+  windBomb: { name: '데굴 폭탄', hp: 16, ab: 'bomb', w: 15, h: 15, ai: 'tuck', sp: .45, col: '#6a6a90' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'boltGuard') { const s = Math.sin(t * .26) * 2.4; g.save(); g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.2; for (const d of [-1, 1]) { g.fillStyle = '#4a5478'; g.beginPath(); g.ellipse(d * 3.4 + s * d, -1.6, 3.2, 2, 0, 0, TAU); g.fill(); g.stroke(); } const G = g.createLinearGradient(-6, 0, 6, 0); G.addColorStop(0, '#f4f8ff'); G.addColorStop(.55, '#b4c0d8'); G.addColorStop(1, '#7682a4'); g.fillStyle = G; g.beginPath(); g.roundRect(-5, -13, 10, 10.6, 2); g.fill(); g.stroke(); g.strokeStyle = 'rgba(30,28,48,.5)'; for (const y of [-6.6, -4.4]) { g.beginPath(); g.moveTo(-5, y + 1); g.lineTo(5, y - .6); g.stroke(); }

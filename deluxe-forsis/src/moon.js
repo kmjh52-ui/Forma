@@ -73,8 +73,8 @@ function boulder(g, x, y, r, a, hot) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  tinHop: { name: '깡통 토끼', hp: 16, ab: 'hammer', w: 14, h: 15, ai: 'hop', col: '#d8e0ec' },
-  rockImp: { name: '운석 꼬마', hp: 18, ab: 'stone', w: 15, h: 14, ai: 'tuck', sp: .5, col: '#a08ab8' },
+  tinHop: { name: '깡통 로봇', hp: 16, ab: 'hammer', w: 14, h: 15, ai: 'hop', col: '#d8e0ec' },
+  rockImp: { name: '수정 거인', hp: 18, ab: 'stone', w: 15, h: 14, ai: 'tuck', sp: .5, col: '#a08ab8' },
   saucer: { name: '꼬마 접시', hp: 12, ab: 'beam', w: 20, h: 12, ai: 'ufo', air: true, col: '#7ae0c8' }
 });
 MORE_ENEMY.push((g, e, t) => {

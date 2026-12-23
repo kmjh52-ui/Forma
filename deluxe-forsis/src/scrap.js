@@ -117,9 +117,9 @@ export function magCling(p, dir) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  magWorm: { name: '자석 애벌레', hp: 16, ab: 'magnet', w: 18, h: 12, ai: 'walk', sp: .4, col: '#ff6a7a' },
-  boltCact: { name: '나사 선인장', hp: 18, ab: 'cutter', w: 14, h: 20, ai: 'spit', shot: 'sbolt', col: '#7ac0a0' },
-  scrapBuzz: { name: '고철 독수리', hp: 12, ab: 'bomb', w: 18, h: 12, ai: 'fly', air: true, col: '#c89a78' }
+  magWorm: { name: '자석 벌레', hp: 16, ab: 'magnet', w: 18, h: 12, ai: 'walk', sp: .4, col: '#ff6a7a' },
+  boltCact: { name: '독침 전갈', hp: 18, ab: 'cutter', w: 14, h: 20, ai: 'spit', shot: 'sbolt', col: '#7ac0a0' },
+  scrapBuzz: { name: '고철 비룡', hp: 12, ab: 'bomb', w: 18, h: 12, ai: 'fly', air: true, col: '#c89a78' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'magWorm') { g.save(); g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.1; for (let i = 3; i >= 1; i--) { const u = Math.sin(t * .22 - i * 1.1) * 1.5, x = 3 - i * 5, G = g.createRadialGradient(x - 1, -8 - u, 1, x, -5, 6); G.addColorStop(0, '#ffb0a8'); G.addColorStop(1, '#c83a52'); g.fillStyle = G; g.beginPath(); g.ellipse(x, -4.6 - Math.max(0, u), 4.4, 4.8, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#5a2a3a'; g.beginPath(); g.ellipse(x, -.6, 1.8, 1, 0, 0, TAU); g.fill(); }

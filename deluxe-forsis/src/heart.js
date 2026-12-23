@@ -38,7 +38,7 @@ export function heartProps(C) {
 }
 
 /* ---------- 적 ---------- */
-Object.assign(SEA_ENEMY, { voidling: { name: '배고픈 그늘', hp: 20, ab: 'spark', w: 16, h: 15, ai: 'hop', col: '#c08aff' } });
+Object.assign(SEA_ENEMY, { voidling: { name: '배고픈 사신', hp: 20, ab: 'spark', w: 16, h: 15, ai: 'hop', col: '#c08aff' } });
 MORE_ENEMY.push((g, e, t) => { if (e.k !== 'voidling') return false; const u = e.on ? Math.sin(t * .16) * .8 : 2; g.save(); g.lineJoin = 'round'; g.strokeStyle = '#d8a8ff'; g.lineWidth = 1.4; g.fillStyle = '#2a1450'; g.beginPath(); g.moveTo(-9, 0); g.quadraticCurveTo(-10, -13 - u, -4, -13 - u); g.lineTo(-7, -19 - u); g.lineTo(0, -14 - u); g.lineTo(7, -19 - u); g.lineTo(4, -13 - u); g.quadraticCurveTo(10, -13 - u, 9, 0); g.lineTo(5, -2); g.lineTo(2, 0); g.lineTo(-2, -2); g.lineTo(-5, 0); g.closePath(); g.fill(); g.stroke(); for (const X of [-1.4, 4.4]) { g.fillStyle = '#ffd23a'; g.beginPath(); g.ellipse(X, -9.6 - u, 1.6, 2.3, 0, 0, TAU); g.fill(); } g.fillStyle = '#ff7ab8'; g.beginPath(); g.ellipse(1.6, -4.4, 3.4, 2 + Math.sin(t * .2) * .8, 0, 0, TAU); g.fill(); g.lineWidth = 1; g.stroke(); g.restore(); return true; });
 
 /* ---------- 보스: 그늘 마왕 이클립 ---------- */

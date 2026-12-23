@@ -1,3 +1,4 @@
+import { drawMob, mobTop } from './mobs.js';
 // HD 그래픽 — Canvas2D로 1080p 기준 해상도에서 직접 그린다
 //   · 배경: 하늘 그라데이션 + 주기적으로 이어지는 산·언덕 레이어(패럴랙스)를 화면 해상도로 한 번 구워 둔다
 //   · 지형: 타일 종류·이웃 모양마다 한 번 그린 조각을 캐시해 찍는다
@@ -533,7 +534,7 @@ export function drawEnemyHD(g, e, t, ab) {
   const k = e.k, x = e.x + e.w / 2, by = e.y + e.h, f = e.face || 1, step = t * .25;
   g.save(); g.translate(x, by); g.scale(f, 1);
   const bob = e.d && e.d.ai === 'walk' ? Math.abs(Math.sin(step)) * -.8 : 0;
-  if (e.d && e.d.sea) { drawSeaEnemy(g, e, t); g.restore(); return; }
+  if (!drawMob(g, e, t)) { if (e.d && e.d.sea) { drawSeaEnemy(g, e, t); g.restore(); return; }
   switch (k) {
     case 'walker':
       feet(g, 0, 0, 3.4, '#c0603a', step);
@@ -661,10 +662,10 @@ export function drawEnemyHD(g, e, t, ab) {
       if (Math.floor(t / 8) % 2) { g.fillStyle = '#ff9a3a'; g.beginPath(); g.ellipse(7, -1.8, 1.6, 1.4, 0, 0, TAU); g.fill(); }
       g.restore(); break; }
     default: ell(g, 0, -6, 6, 6, '#c0c0c0', '#ffffff');
-  }
+  } }
   g.restore();
   if (ab) { // 능력 표시: 작은 별 배지
-    const mx = e.x + e.w + 1, my = e.y - 3;
+    const mx = e.x + e.w + 1, my = Math.min(e.y - 3, e.y + e.h - mobTop(e) + 1);
     g.fillStyle = '#ffffff'; star5Path(g, mx, my, 3.2, 0); g.fill(); g.fillStyle = ab; star5Path(g, mx, my, 2.2, 0); g.fill();
   }
 }

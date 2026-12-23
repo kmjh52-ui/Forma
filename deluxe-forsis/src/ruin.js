@@ -60,9 +60,9 @@ export function ruinProps(C) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  windDoll: { name: '태엽 인형', hp: 18, ab: 'spark', w: 14, h: 17, ai: 'walk', sp: .8, col: '#ffcc66' },
-  canRat: { name: '깡통 쥐', hp: 14, ab: 'bomb', w: 16, h: 12, ai: 'hop', col: '#c8d2e6' },
-  eyeBolt: { name: '눈알 나사', hp: 14, ab: 'hammer', w: 15, h: 14, ai: 'fly', air: true, col: '#ff9a6a' }
+  windDoll: { name: '태엽 로봇', hp: 18, ab: 'spark', w: 14, h: 17, ai: 'walk', sp: .8, col: '#ffcc66' },
+  canRat: { name: '로켓 너구리', hp: 14, ab: 'bomb', w: 16, h: 12, ai: 'hop', col: '#c8d2e6' },
+  eyeBolt: { name: '도깨비 가면', hp: 14, ab: 'hammer', w: 15, h: 14, ai: 'fly', air: true, col: '#ff9a6a' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'windDoll') { const z = !!e.keep, s = z ? 0 : Math.sin(t * .3) * 2.6; g.save(); g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.4; g.save(); g.translate(-7, -9); if (!z) g.scale(1, Math.cos(t * .2)); g.fillStyle = '#ffe066'; g.beginPath(); g.ellipse(-3.4, -3, 2.6, 3, 0, 0, TAU); g.ellipse(-3.4, 3, 2.6, 3, 0, 0, TAU); g.fill(); g.stroke(); g.restore(); for (const d of [-1, 1]) { g.fillStyle = '#3a3c62'; g.beginPath(); g.ellipse(d * 3.4 + s * d, -1.6, 3, 2, 0, 0, TAU); g.fill(); g.stroke(); } const G = g.createLinearGradient(-7, 0, 7, 0); G.addColorStop(0, z ? '#a8d8f8' : '#ffd88a'); G.addColorStop(1, z ? '#5a8ab8' : '#c86a3a'); g.fillStyle = G; g.beginPath(); g.roundRect(-6.4, -17, 13, 14.6, 5); g.fill(); g.stroke(); g.fillStyle = '#ff5a6a'; g.beginPath(); g.arc(.4, -18, 2, 0, TAU); g.fill(); g.stroke(); if (z) { g.lineWidth = 1.5; for (const x of [-.6, 4]) { g.beginPath(); g.moveTo(x - 1.6, -10.6); g.lineTo(x + 1.6, -10.6); g.stroke(); } } else { eye(g, -.4, -10.6, 1.7, 1, 0); eye(g, 4, -10.6, 1.6, 1, 0); } g.lineWidth = 1; g.beginPath(); g.moveTo(-3, -5.6); g.lineTo(5.4, -5.6); g.stroke(); g.restore(); return true; }

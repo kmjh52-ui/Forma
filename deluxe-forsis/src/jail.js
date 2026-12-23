@@ -55,9 +55,9 @@ function bell(g, q, t) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  sandKid: { name: '모래시계 병정', hp: 18, ab: 'sword', w: 14, h: 18, ai: 'walk', sp: .7, col: '#ffe08a' },
-  alarmo: { name: '자명종', hp: 16, ab: 'bomb', w: 16, h: 16, ai: 'hop', col: '#ff8a7a' },
-  tickBat: { name: '열쇠 날개', hp: 12, ab: 'wing', w: 18, h: 12, ai: 'float', air: true, col: '#ffcc33' }
+  sandKid: { name: '모래시계 용', hp: 18, ab: 'sword', w: 14, h: 18, ai: 'walk', sp: .7, col: '#ffe08a' },
+  alarmo: { name: '뻐꾸기 시계집', hp: 16, ab: 'bomb', w: 16, h: 16, ai: 'hop', col: '#ff8a7a' },
+  tickBat: { name: '눈 뜬 책', hp: 12, ab: 'wing', w: 18, h: 12, ai: 'float', air: true, col: '#ffcc33' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'sandKid') { const s = Math.sin(t * .26) * 2.4; g.save(); g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.4; for (const d of [-1, 1]) { g.fillStyle = '#6a4a2a'; g.beginPath(); g.ellipse(d * 3.2 + s * d, -1.4, 3, 1.9, 0, 0, TAU); g.fill(); g.stroke(); } g.fillStyle = 'rgba(210,240,255,.92)'; g.beginPath(); g.moveTo(-6, -17); g.lineTo(6, -17); g.quadraticCurveTo(6, -12, 1.4, -10); g.quadraticCurveTo(6, -8, 6, -3); g.lineTo(-6, -3); g.quadraticCurveTo(-6, -8, -1.4, -10); g.quadraticCurveTo(-6, -12, -6, -17); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ffc04a'; g.beginPath(); g.moveTo(-5, -3); g.quadraticCurveTo(0, -8.4, 5, -3); g.fill(); g.fillRect(-.6, -10, 1.2, 6); g.fillStyle = '#c8862a'; for (const y of [-19.4, -4]) { g.beginPath(); g.roundRect(-7.6, y, 15.2, 3, 1.2); g.fill(); g.stroke(); } eye(g, .6, -13.4, 1.6, 1, 0); eye(g, 4, -13.4, 1.4, 1, 0); g.restore(); return true; }

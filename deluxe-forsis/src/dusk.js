@@ -54,9 +54,9 @@ function lamp(g, q, t) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  darkEye: { name: '어둠 눈알', hp: 14, ab: 'beam', w: 16, h: 14, ai: 'float', air: true, col: '#b8a0ff' },
-  inkCat: { name: '그늘 고양이', hp: 18, ab: 'ninja', w: 18, h: 14, ai: 'walk', sp: .95, col: '#8a7ad0' },
-  lampMoth: { name: '등불 나방', hp: 14, ab: 'fire', w: 18, h: 14, ai: 'hop', col: '#ffd27a' }
+  darkEye: { name: '어둠 마법사', hp: 14, ab: 'beam', w: 16, h: 14, ai: 'float', air: true, col: '#b8a0ff' },
+  inkCat: { name: '그늘 표범', hp: 18, ab: 'ninja', w: 18, h: 14, ai: 'walk', sp: .95, col: '#8a7ad0' },
+  lampMoth: { name: '파란 도깨비불', hp: 14, ab: 'fire', w: 18, h: 14, ai: 'hop', col: '#ffd27a' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'darkEye') { g.save(); g.translate(0, -7); g.lineJoin = 'round'; g.strokeStyle = '#b8a0ff'; g.lineWidth = 1.3; g.fillStyle = '#2c2258'; g.beginPath(); for (let i = 0; i <= 14; i++) { const a = i * TAU / 14, r = i % 2 ? 7.4 : 10 + Math.sin(t * .15 + i) * 1.4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); ell(g, 0, 0, 6, 6, '#f4f0ff', '#ffffff', OL); g.fillStyle = '#ffb03a'; g.beginPath(); g.arc(1.8, 0, 3.2, 0, TAU); g.fill(); g.fillStyle = OL; g.beginPath(); g.ellipse(2.2, 0, 1.2, 2.6, 0, 0, TAU); g.fill(); g.restore(); return true; }

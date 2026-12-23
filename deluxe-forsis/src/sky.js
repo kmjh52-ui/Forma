@@ -46,9 +46,9 @@ export function skyProps(C) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  starMite: { name: '별 부스러기', hp: 16, ab: 'spark', w: 14, h: 13, ai: 'hop', col: '#ffd34a' },
-  driftEye: { name: '떠도는 눈', hp: 14, ab: 'beam', w: 15, h: 14, ai: 'fly', air: true, col: '#a88cff' },
-  clodRoll: { name: '흙덩이', hp: 18, ab: 'stone', w: 16, h: 14, ai: 'tuck', sp: .5, col: '#6a68a8' }
+  starMite: { name: '별 거미', hp: 16, ab: 'spark', w: 14, h: 13, ai: 'hop', col: '#ffd34a' },
+  driftEye: { name: '가시 눈알', hp: 14, ab: 'beam', w: 15, h: 14, ai: 'fly', air: true, col: '#a88cff' },
+  clodRoll: { name: '데굴 천산갑', hp: 18, ab: 'stone', w: 16, h: 14, ai: 'tuck', sp: .5, col: '#6a68a8' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'starMite') { const u = e.on ? Math.sin(e.t * .2) : 1.4; g.save(); g.lineJoin = 'round'; const L = g.createRadialGradient(0, -7, 2, 0, -7, 15); L.addColorStop(0, 'rgba(255,224,120,.55)'); L.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = L; g.beginPath(); g.arc(0, -7, 15, 0, TAU); g.fill(); g.strokeStyle = OL; g.lineWidth = 1.3; for (const d of [-1, 1]) ell(g, d * 3, -.8, 2.4, 1.6, '#8a5a1a', '#c08a3a', OL); g.save(); g.translate(0, -7.4 - u * .4); g.rotate(Math.sin(e.t * .1) * .12); star5Path(g, 0, 0, 9.4, 0); const G = g.createLinearGradient(0, -9, 0, 7); G.addColorStop(0, '#fff6c0'); G.addColorStop(1, '#ffb02a'); g.fillStyle = G; g.fill(); g.stroke(); g.restore(); eye(g, -1, -7.6, 1.6, 1, .3); eye(g, 3.4, -7.6, 1.6, 1, .3); g.strokeStyle = OL; g.lineWidth = 1; g.beginPath(); g.moveTo(-.4, -4.2); g.lineTo(1, -3.6); g.lineTo(2.4, -4.2); g.stroke(); g.restore(); return true; }

@@ -54,7 +54,7 @@ function throneSeat(g, X, Y, t) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  miniShade: { name: '꼬마 그림자', hp: 16, ab: 'fighter', w: 14, h: 14, ai: 'hop', col: '#8a6ae0' },
+  miniShade: { name: '떠도는 망령', hp: 16, ab: 'fighter', w: 14, h: 14, ai: 'hop', col: '#8a6ae0' },
   moonMoth: { name: '달빛 나방', hp: 12, ab: 'wing', w: 16, h: 13, ai: 'fly', air: true, col: '#c8d0ff' },
   hollowArm: { name: '빈 갑옷', hp: 18, ab: 'sword', w: 15, h: 17, ai: 'saw', sp: .5, col: '#a8b0d8' }
 });

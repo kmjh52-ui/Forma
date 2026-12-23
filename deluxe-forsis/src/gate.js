@@ -31,7 +31,7 @@ export function gateProps(C) {
 }
 
 /* ---------- 적 ---------- */
-Object.assign(SEA_ENEMY, { gateGuard: { name: '문 병정', hp: 24, ab: 'hammer', w: 16, h: 18, ai: 'walk', sp: .6, col: '#e0b85a' } });
+Object.assign(SEA_ENEMY, { gateGuard: { name: '강철 문지기', hp: 24, ab: 'hammer', w: 16, h: 18, ai: 'walk', sp: .6, col: '#e0b85a' } });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k !== 'gateGuard') return false; const s = Math.sin(t * .24) * 2; g.save(); g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.4; g.fillStyle = '#4a4478'; for (const d of [-1, 1]) { g.beginPath(); g.ellipse(d * 3.8 + s * d, -1.4, 3.2, 2, 0, 0, TAU); g.fill(); g.stroke(); } g.fillStyle = '#8a82b8'; g.beginPath(); g.moveTo(-8.6, -3); g.lineTo(-8.6, -12); g.arc(0, -12, 8.6, Math.PI, 0); g.lineTo(8.6, -3); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#a86a3a'; g.beginPath(); g.moveTo(-5.6, -3); g.lineTo(-5.6, -11); g.arc(0, -11, 5.6, Math.PI, 0); g.lineTo(5.6, -3); g.closePath(); g.fill(); g.stroke(); g.lineWidth = 1; g.beginPath(); g.moveTo(0, -3); g.lineTo(0, -7); g.stroke(); eye(g, .4, -11, 1.6, 1, 0); eye(g, 3.7, -11, 1.4, 1, 0); g.strokeStyle = '#ffcc33'; g.lineWidth = 1.3; for (const d of [-1, 1]) { g.beginPath(); g.arc(d * 2.4, -5.6, 1.2, 0, TAU); g.stroke(); } g.restore(); return true;
 });

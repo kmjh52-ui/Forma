@@ -43,9 +43,9 @@ export function keepProps(C) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  pikeman: { name: '그림자 창병', hp: 18, ab: 'sword', w: 14, h: 18, ai: 'walk', sp: .6, col: '#8a6ae0' },
-  helmBug: { name: '투구 벌레', hp: 18, ab: 'hammer', w: 16, h: 14, ai: 'tuck', sp: .5, col: '#d8485e' },
-  stoneBat: { name: '돌 박쥐', hp: 14, ab: 'beam', w: 17, h: 13, ai: 'saw', sp: .6, col: '#9a90b8' }
+  pikeman: { name: '검은 기사', hp: 18, ab: 'sword', w: 14, h: 18, ai: 'walk', sp: .6, col: '#8a6ae0' },
+  helmBug: { name: '뿔 투구벌레', hp: 18, ab: 'hammer', w: 16, h: 14, ai: 'tuck', sp: .5, col: '#d8485e' },
+  stoneBat: { name: '원석 박쥐', hp: 14, ab: 'beam', w: 17, h: 13, ai: 'saw', sp: .6, col: '#9a90b8' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'pikeman') { const w = Math.sin(e.t * .2) * 2.4; g.save(); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.3; for (const d of [-1, 1]) ell(g, d * 3.4 + w * d * .5, -1.4, 3, 1.9, '#3a2a5e', '#6a58a0', OL); const G = g.createLinearGradient(0, -12, 0, 0); G.addColorStop(0, '#8a6ae0'); G.addColorStop(1, '#3a2470'); g.fillStyle = G; g.beginPath(); g.moveTo(-5.6, -2); g.quadraticCurveTo(-6.6, -11, 0, -11.6); g.quadraticCurveTo(6.6, -11, 5.6, -2); g.closePath(); g.fill(); g.stroke(); ell(g, 0, -13.6, 5.8, 5.4, '#a8a4c8', '#eef0ff', OL); g.fillStyle = '#1c1234'; g.beginPath(); g.roundRect(-1.4, -15.4, 7, 3.4, 1.4); g.fill(); g.fillStyle = '#ffe14a'; for (const x of [1, 4]) { g.beginPath(); g.arc(x, -13.7, 1.1, 0, TAU); g.fill(); } g.fillStyle = '#d8485e'; g.beginPath(); g.moveTo(-1, -18.4); g.quadraticCurveTo(-5, -23, -9, -19); g.quadraticCurveTo(-6, -19, -4, -16.4); g.closePath(); g.fill(); g.stroke(); g.save(); g.translate(5, -7 + w * .3); g.strokeStyle = OL; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, 1.4); g.lineTo(11, -1.4); g.stroke(); g.strokeStyle = '#b8824a'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#f2f4ff'; g.strokeStyle = OL; g.lineWidth = 1.2; g.beginPath(); g.moveTo(10, -4.4); g.lineTo(17.4, -2.2); g.lineTo(10.6, 1.4); g.closePath(); g.fill(); g.stroke(); ell(g, 0, 0, 2.2, 2.2, '#c8b8ff', '#ffffff', OL); g.restore(); g.restore(); return true; }

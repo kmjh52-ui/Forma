@@ -58,9 +58,9 @@ function lamp(g, q, t) {
 
 /* ---------- 적 ---------- */
 Object.assign(SEA_ENEMY, {
-  shadeBlob: { name: '그림자 덩이', hp: 14, ab: 'ninja', w: 15, h: 13, ai: 'walk', sp: .5, col: '#6a58c0' },
-  owlet: { name: '졸린 부엉이', hp: 12, ab: 'wing', w: 16, h: 14, ai: 'fly', air: true, col: '#b89a7a' },
-  glowCap: { name: '등불 버섯', hp: 14, ab: 'fire', w: 14, h: 16, ai: 'hop', col: '#ffb84a' }
+  shadeBlob: { name: '검은 기름 덩이', hp: 14, ab: 'ninja', w: 15, h: 13, ai: 'walk', sp: .5, col: '#6a58c0' },
+  owlet: { name: '구리 부엉이', hp: 12, ab: 'wing', w: 16, h: 14, ai: 'fly', air: true, col: '#b89a7a' },
+  glowCap: { name: '촛불 짐승', hp: 14, ab: 'fire', w: 14, h: 16, ai: 'hop', col: '#ffb84a' }
 });
 MORE_ENEMY.push((g, e, t) => {
   if (e.k === 'shadeBlob') { const s = Math.sin(t * .2) * 1; g.save(); g.lineJoin = 'round'; g.strokeStyle = '#a894ff'; g.lineWidth = 1.4; const G = g.createLinearGradient(0, -14, 0, 0); G.addColorStop(0, '#6a58c0'); G.addColorStop(1, '#241a54'); g.fillStyle = G; g.beginPath(); g.moveTo(-8, 0); g.quadraticCurveTo(-9, -9 - s, -5, -11); g.lineTo(-6, -15 - s); g.lineTo(-1.6, -12.4); g.quadraticCurveTo(3, -13.4 - s, 5, -11.4); g.lineTo(8, -14.6 + s); g.quadraticCurveTo(9.6, -6, 8, 0); for (let i = 1; i < 5; i++) g.lineTo(8 - i * 4, i % 2 ? -2.2 : 0); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff6c0'; for (const x of [-.4, 5]) { g.beginPath(); g.ellipse(x, -7, 1.9, 2.6, 0, 0, TAU); g.fill(); } g.fillStyle = OL; for (const x of [.2, 5.6]) { g.beginPath(); g.arc(x, -6.6, .9, 0, TAU); g.fill(); } g.restore(); return true; }
