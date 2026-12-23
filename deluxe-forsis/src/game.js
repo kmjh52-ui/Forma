@@ -5,6 +5,7 @@ import { seaProps, STAGE22 } from './wreck.js';
 import { kelpProps, STAGE23 } from './kelp.js';
 import { pearlProps, STAGE24 } from './pearl.js';
 import { deepProps, STAGE25 } from './deep.js';
+import { iceProps, STAGE26 } from './ice.js';
 import { INTRO, drawStory, storyLen } from './story.js';
 import { WORLD1, drawWorld1 } from './world1.js';
 import { PARTS, KITS, drawSuit, drawRescue, rescueLen, drawAlbum, albumCells, albumTabs, paintArmor, popcount } from './armor.js';
@@ -334,7 +335,7 @@ function moveY(map, o, drop = false) {
   const l = Math.floor(o.x / T), r = Math.floor((o.x + o.w - .01) / T);
   if (o.vy > 0) { const ty = Math.floor((o.y + o.h) / T); for (let tx = l; tx <= r; tx++) { const v = map.get(tx, ty); if (solidT(v) || (v === 2 && !drop && pb <= ty * T + .01)) { o.y = ty * T - o.h; o.vy = 0; o.on = true; o.ground = v; break; } } }
   else if (o.vy < 0) { const ty = Math.floor(o.y / T); for (let tx = l; tx <= r; tx++) if (solidT(map.get(tx, ty))) { o.y = (ty + 1) * T; o.vy = 0; o.bonk = true; break; } }
-  if (o === P && W.decks && (W.decks.length || W.clams.length)) PROP.land(o, pb, drop);
+  if (o === P && W.decks && (W.decks.length || W.clams.length || W.bergs.length)) PROP.land(o, pb, drop);
   if (o === P) { o.plat = null; if (!o.on && o.vy >= 0 && W.plats && W.plats.length) for (const q of W.plats) {
     if (o.x + o.w > q.x + 1 && o.x < q.x + q.w - 1 && pb <= q.y + 1 + Math.max(0, q.dy) && o.y + o.h >= q.y) { o.y = q.y - o.h; o.vy = 0; o.on = true; o.ground = 2; o.plat = q; break; }
   } }
@@ -853,7 +854,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -1093,7 +1094,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1850,10 +1851,10 @@ function icicles(n) {
     W.eshots.push({ k: 'icicle', x: x - 4, y: Math.max(0, Cam.y) - 18, w: 8, h: 16, vx: 0, vy: 0, g: .3, life: 240, dmg: 12, wait: 46 + i * 12 });
   }
 }
-const SEAB = seaBosses({ W, P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap });
+const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps].map(f => f({ toast, shot, Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps].map(f => f({ toast, shot, repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -1881,6 +1882,7 @@ function hitBoss(dmg) {
   if (b.roots && !(b.dizzy > 0)) { b.hp = Math.max(1, b.hp - Math.max(1, Math.round(dmg * .15))); b.flash = 8; sfx.flap(); FX.text(cx(b), b.y - 4, '사락…', '#c8f0a0'); if (!b.told) { b.told = true; toast('몸은 잎이 두꺼워요. 땅에 박힌 뿌리를 끊어요!', 2200); } return true; }
   if (b.cap) dmg = Math.min(dmg, b.dizzy > 0 ? b.cap * 1.5 : b.cap);   // 살가죽이 두꺼운 보스는 센 기술도 한 번에 크게 다치지 않는다
   if ((b.dizzy > 0 || b.naked > 0) && SEA_DRAW[b.k]) dmg = Math.round(dmg * 1.5);   // 바다 보스는 어질어질할 때 더 아프다
+  if (b.in) dmg = Math.min(b.hp - 1, dmg);   // 고래 배 속: 마지막 한 방은 밖에서
   b.hp -= dmg; b.flash = 10; sfx.hit();
   if (b.on && !b.keepVx && b.k !== 'thunder' && b.k !== 'ghost' && !SEA_DRAW[b.k] && dmg >= 10) { const v = b.vx; b.vx = (Math.sign(cx(b) - cx(P)) || 1) * Math.min(4, dmg * .15); moveX(W.map, b); b.vx = v; } Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(b), b.y - 6, String(dmg), '#ffe066');
   if (b.hp <= 0) { b.hp = 0; b.dead = true; Loop.slowT = 90; sfx.boom(); toast('격파!'); W.eshots = []; }
@@ -2178,12 +2180,12 @@ function updatePlayer() {
     if (inp.pressed('down') && full()) swallow();
     const maxV = full() ? PH.fullRun : (inp.run ? PH.run : PH.walk);
     if (!p.crouch) {
-      const acc = p.on ? PH.acc : PH.airAcc;
+      const acc = p.on ? p.slick ? .075 : PH.acc : PH.airAcc;
       if (dir) {
         // 달리던 반대쪽으로 방향을 바꾸면: 뒤로 미끄러지는 대신 발을 딛고 브레이크 (먼지 + 브레이크 자세)
         if (p.on && p.vx * dir < -1.2) { if (!(p.skidT > 0)) { FX.dust(cx(p) + Math.sign(p.vx) * 4, p.y + p.h, 3, Math.sign(p.vx)); } p.skidT = 5; p.vx *= .84; if (p.t % 2 === 0) FX.dust(cx(p) + Math.sign(p.vx) * 5, p.y + p.h, 1); }
         p.vx += dir * acc; p.face = dir;
-      } else p.vx *= p.on ? PH.fric : PH.airFric;
+      } else p.vx *= p.on ? p.slick ? .984 : PH.fric : PH.airFric;
       if (Math.abs(p.vx) > maxV) p.vx = Math.sign(p.vx) * Math.max(maxV, Math.abs(p.vx) - .3);
       if (inp.run && p.on && dir && p.t % 6 === 0) FX.dust(cx(p) - p.face * 6, p.y + p.h, 1);
     } else { p.vx *= .7; if (dir) p.face = dir; }
