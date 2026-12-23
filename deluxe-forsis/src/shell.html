@@ -42,6 +42,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #kX{right:62px;bottom:106px;width:54px;height:54px;font-size:17px}
 .notouch .pad{display:none}
 .title .pad{display:none}
+#bStory{display:none}
+.title #bStory{display:block}
+.story #bStory,.title:not(.story) #bPause{display:none}
 .bar{position:absolute;z-index:3;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:6px}
 .bar button,#dbg button{font:inherit;font-size:12px;color:#fff;background:rgba(8,20,30,.62);border:2px solid rgba(255,255,255,.4);border-radius:10px;padding:5px 9px;min-height:34px}
 .bar button:focus-visible,#dbg button:focus-visible{outline:3px solid var(--accent)}
@@ -65,7 +68,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 <div id="wrap">
 <div id="gl"></div>
 <canvas id="c"></canvas>
-<div class="bar"><button id="bTest" type="button">테스트</button><button id="bMute" type="button">소리 켜짐</button><button id="bFs" type="button">전체화면</button><button id="bPause" type="button">일시정지</button></div>
+<div class="bar"><button id="bTest" type="button">테스트</button><button id="bStory" type="button">이야기</button><button id="bMute" type="button">소리 켜짐</button><button id="bFs" type="button">전체화면</button><button id="bPause" type="button">일시정지</button></div>
 <div id="toast"></div>
 <div id="help"><b>스틱</b> 이동(끝까지 밀면 달리기) · <b>A</b> 점프(공중에서 또 누르면 둥실) · <b>B</b> 펀치 · <b>B 꾹</b> 빨아들이기 → <b>▼</b> 삼키면 능력 변신<br>기술: <b>▲+B</b> 어퍼컷 · <b>G+B</b> 에너지포 · 달리며 <b>B</b> 돌진 · 공중 <b>▼+B</b> 내려찍기 · <b>G</b> 가드 · <b>X</b> 능력 버리기</div>
 <div class="pad" id="lp">
