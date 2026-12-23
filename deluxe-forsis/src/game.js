@@ -11,6 +11,7 @@ import { palaceProps, STAGE28 } from './palace.js';
 import { stormProps, STAGE29 } from './storm.js';
 import { moonProps, drawHoles, STAGE31 } from './moon.js';
 import { MORE_AI } from './world3.js';
+import { mirrorProps, glint, mirHold, mirCatch, drawGlint, handMirror, STAGE36 } from './mirror.js';
 import { stationProps, STAGE35 } from './station.js';
 import { neonProps, STAGE34 } from './neon.js';
 import { gearProps, STAGE33 } from './gear.js';
@@ -185,6 +186,9 @@ const Sound = (() => {
     station: { bpm: 112,
       mel: [76,0,71,0,74,0,69,0, 72,0,71,69,67,0,0,0, 76,0,79,0,78,0,74,0, 71,74,72,71,69,0,0,0],
       bass: [40,0,52,0,47,0,52,0, 36,0,48,0,43,0,48,0, 38,0,50,0,45,0,50,0, 45,0,57,0,47,0,59,0] },
+    mirror: { bpm: 126,
+      mel: [72,76,79,0,83,0,79,0, 71,74,79,0,81,79,78,0, 69,72,76,0,81,0,76,0, 77,76,74,72,71,0,67,0],
+      bass: [48,0,55,48,0,55,48,0, 43,0,50,43,0,50,43,0, 45,0,52,45,0,52,45,0, 41,0,48,41,43,0,50,43] },
     moon: { bpm: 116,
       mel: [76,0,83,0,81,0,78,0, 76,0,74,76,71,0,0,0, 74,0,81,0,80,0,76,0, 78,76,74,71,76,0,0,0],
       bass: [40,0,47,0,52,0,47,0, 45,0,52,0,43,0,50,0, 38,0,45,0,50,0,45,0, 43,0,47,0,40,0,47,0] },
@@ -423,6 +427,7 @@ const ABILITY = {
   gravity: { name: '그래비티', cap: '#3a2066', trim: '#c9a0ff', deco: 'ring', breaks: [4, 6], hidden: true },
   parasol: { name: '파라솔', cap: '#ff9a3a', trim: '#ffffff', deco: 'cap', breaks: [4] },
   bubble: { name: '물방울', cap: '#4ac0f4', trim: '#ffffff', deco: 'orb', breaks: [4] },
+  mirror: { name: '거울', cap: '#8ab8ff', trim: '#ffffff', deco: 'orb', breaks: [4, 8] },
   magnet: { name: '자석', cap: '#ff4a5a', trim: '#f2f6ff', deco: 'orb', breaks: [4, 6] },
   cook: { name: '쿡', cap: '#ffffff', trim: '#e0e0e0', deco: 'chef', breaks: [4, 5] }
 };
@@ -886,7 +891,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -1031,7 +1036,7 @@ function seaEnemyAI(e, d) {
     e.vy = Math.min(5, e.vy + .28); if (e.roll > 0) { e.roll--; e.vx = e.face * 2.5; } else if (e.tuck > 0) { e.vx = 0; if (--e.tuck === 0) { e.roll = 56; e.rest = 120; sfx.slide(); } } else { if (e.rest > 0) e.rest--; else if (e.on && Math.abs(dy) < 26 && Math.abs(dx) < 110) { e.tuck = 30; e.face = Math.sign(dx) || 1; } if (!(e.kbT > 0)) e.vx = e.face * d.sp; }
     const v = e.vx; moveX(W.map, e); if (e.wall) { e.face = -e.wall; e.vx = -v; e.roll = 0; } moveY(W.map, e); if (e.on && !(e.roll > 0)) { const fx = e.face > 0 ? e.x + e.w + 1 : e.x - 1; if (!solidT(W.map.get(Math.floor(fx / T), Math.floor((e.y + e.h + 2) / T)))) e.face *= -1; }
   }
-  else if (d.ai === 'spit') { e.face = Math.sign(dx) || -1; e.vy = Math.min(5, (e.vy || 0) + .28); moveY(W.map, e); if (e.t % 170 === 0) { if (Math.hypot(dx, dy) < 190) { const a = Math.atan2(dy + 6, dx); W.eshots.push({ k: d.shot || 'pearl', iron: !!d.shot, inh: true, x: cx(e) - 5, y: e.y - 2, w: 10, h: 10, vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8, life: 130, dmg: 8 }); sfx.spit(); } else e.t -= 40; } }
+  else if (d.ai === 'spit') { e.face = Math.sign(dx) || -1; e.vy = Math.min(5, (e.vy || 0) + .28); moveY(W.map, e); if (e.t % 170 === 0) { if (Math.hypot(dx, dy) < 190) { const a = Math.atan2(dy + 6, dx); W.eshots.push({ k: d.shot || 'pearl', iron: d.shot === 'sbolt', inh: true, x: cx(e) - 5, y: e.y - 2, w: 10, h: 10, vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8, life: 130, dmg: 8 }); sfx.spit(); } else e.t -= 40; } }
   else if (d.ai === 'swim') { if (!go(e.face * d.sp, Math.sin(e.t * .06) * .45) || Math.abs(e.x - e.x0) > 58 && Math.sign(e.x - e.x0) === e.face) e.face *= -1; }
   else if (d.ai === 'jelly') { go(Math.sin(e.t * .02) * .25, Math.sin(e.t * .045) * .85); e.face = Math.sign(dx) || -1; if (e.zap > 0) { e.zap--; if (d.shy) { if (e.zap === 1) { const a = Math.atan2(dy, dx); W.eshots.push({ k: 'leaf', x: cx(e) - 5, y: e.y, w: 10, h: 10, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, life: 90, dmg: 8 }); sfx.cutter(); } } else if (Math.hypot(dx, dy) < 24) hurtPlayer(10, cx(e)); } else if (e.t % 200 === 0 && Math.hypot(dx, dy) < 120) { e.zap = 40; sfx.spark(); } }
   else if (d.ai === 'puff') {   // 가까이 가면 부풀었다가 가시를 쏘고 쪼그라든다
@@ -1103,7 +1108,7 @@ function updateKOs() {
 }
 // 맞은 자리에서 튀는 불꽃 — 세게 칠수록 멈칫(히트스톱)·흔들림이 크고, 불꽃은 맞은 방향으로 튄다. 능력마다 튀는 것이 다르다
 const IMPACT_COL = { fire: ['#ffd04a', '#ff6a3a'], ice: ['#ffffff', '#9fe0ff'], spark: ['#fff6a0', '#7ab8ff'], beam: ['#ffe066', '#c9a0ff'], stone: ['#c9c4bd', '#8d8a86'], hammer: ['#ffd27a', '#9a6a3a'],
-  sword: ['#ffffff', '#c8d8ff'], cutter: ['#e8fff0', '#7ae08a'], ninja: ['#ffffff', '#c9d0ff'], bomb: ['#ffd04a', '#ff5a3c'], cook: ['#ffd27a', '#ff8a3a'], bubble: ['#ffffff', '#8adcff'], magnet: ['#ffe066', '#ff6a7a'] };
+  sword: ['#ffffff', '#c8d8ff'], cutter: ['#e8fff0', '#7ae08a'], ninja: ['#ffffff', '#c9d0ff'], bomb: ['#ffd04a', '#ff5a3c'], cook: ['#ffd27a', '#ff8a3a'], bubble: ['#ffffff', '#8adcff'], magnet: ['#ffe066', '#ff6a7a'], mirror: ['#ffffff', '#a8dcff'] };
 function impact(x, y, dir, dmg, el) {
   const pw = clamp(dmg / 20, .25, 1.6), C = IMPACT_COL[el] || ['#ffffff', '#ffe066'];
   if (dmg >= 6) Loop.hitstop = Math.max(Loop.hitstop, Math.round(2 + pw * 4));
@@ -1128,7 +1133,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1888,7 +1893,7 @@ function icicles(n) {
 const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -1960,6 +1965,7 @@ function updateEShots() {
     } else if (s.k === 'needle') { s.ang = Math.atan2(s.vy, s.vx); if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T))) || s.y > W.map.ph) { s.life = 0; FX.burst(cx(s), cy(s), '#cfe8a0', 4, 1.2); } }
     else if (s.k === 'flame' || s.k === 'wave') { if (solidT(W.map.get(Math.floor(cx(s) / T), Math.floor(cy(s) / T)))) s.life = 0; }
     if (s.life > 0 && !s.stay && W.shots.some(u => u.k === 'umbrella' && overlap(u, s))) { s.life = 0; FX.stars(cx(s), cy(s), 4, '#ffd27a'); sfx.guard(); }
+    if (s.life > 0 && P.mir > 0 && mirCatch(s)) continue;
     if (s.life > 0 && P.state === 'guard' && !s.stay && s.vx !== undefined && overlap(P, s) && popcount(kitMask(1)) === 9) {   // 완성한 방패: 날아온 것을 되돌려 준다
       s.life = 0; sfx.guard(); FX.stars(cx(s), cy(s), 5, '#9fe8ff'); const v = Math.hypot(s.vx, s.vy) || 2; shot({ k: 'puff', x: cx(s) - 6, y: cy(s) - 5, w: 12, h: 10, vx: -s.vx / v * 4.4 || P.face * 4.4, vy: -s.vy / v * 4.4, life: 60, dmg: 18, breaks: [4] }); continue; }
     if (s.life > 0 && overlap(P, s)) { if (hurtPlayer(s.dmg, cx(s)) && !s.stay) s.life = 0; }
@@ -2349,7 +2355,7 @@ function dropAbility(vx, silent) {
 
 // ---- 카피 능력 커맨드 ----
 function abilityHelp(a) {
-  return { magnet: '고철을 끌어모아 → 떼면 던지기 · 철벽 쪽을 밀면 붙어 올라가요', bubble: '적을 물방울에 가둬요 · 톡 건드리면 펑! · 오래 꾹: 왕방울', fire: 'B 꾹: 화염 · 달리며 B: 버닝 돌진', cutter: 'B: 부메랑 · ▲+B: 올려베기', stone: 'B: 바위 변신(무적·낙하 쿵) · 다시 B: 해제', spark: 'B 꾹: 방전 · 오래 모았다 떼면 번개탄',
+  return { mirror: 'B 꾹: 빛 조각을 쏘고, 계속 누르면 날아오는 공격을 되비춰요', magnet: '고철을 끌어모아 → 떼면 던지기 · 철벽 쪽을 밀면 붙어 올라가요', bubble: '적을 물방울에 가둬요 · 톡 건드리면 펑! · 오래 꾹: 왕방울', fire: 'B 꾹: 화염 · 달리며 B: 버닝 돌진', cutter: 'B: 부메랑 · ▲+B: 올려베기', stone: 'B: 바위 변신(무적·낙하 쿵) · 다시 B: 해제', spark: 'B 꾹: 방전 · 오래 모았다 떼면 번개탄',
     beam: 'B: 채찍 빔 · 계속 꾹 → 떼면 파동 빔(벽 관통)', sword: 'B 연타: 3연 베기 · 달리며 B: 회전 베기 · 공중 ▼+B: 내려찍기', ice: 'B 꾹: 냉기 — 얼린 적은 밀어서 차기', bomb: 'B: 폭탄 던지기(▲ 높이, 달리며 멀리) · ▼+B: 설치', wing: '공중 A: 빠른 비행 · B: 깃털 3발 · 공중 ▼+B: 급강하', hammer: 'B: 내려치기(철블록도 부숨) · 달리며 B: 해머 회전 · 공중 ▼+B: 쿵', fighter: 'B 꾹: 초고속 연타 → 떼면 마무리 펀치 · ▲+B: 어퍼', tornado: 'B: 회오리로 변신(◀▶ 조종)', ninja: 'B: 수리검 · ▲+B: 세 갈래 수리검 · 공중 ▼+B: 낙하 베기', gravity: 'B: 중력 구체 → 중력장 · 공중 ▼+B: 아래로 투하' }[a];
 }
 function bubbleShot(size, dmg) {
@@ -2413,6 +2419,7 @@ function abilityPress() {
     sfx.cutter(); p.state = 'ability'; p.abT = 0;
   }
   else if (a === 'bubble') { bubbleShot(14, 14); p.state = 'ability'; p.abT = 0; p.charge = 0; }
+  else if (a === 'mirror') glint();
   else if (a === 'magnet') { p.state = 'ability'; p.abT = 0; p.mag = p.mt = 0; sfx.void(); }
   else if (a === 'parasol') {   // 땅: 우산 찌르기(꾹 누르면 우산 돌려 막기) / 공중: 우산 펴고 천천히 내려오기
     p.state = 'ability'; p.abT = 0; p.sub = p.on ? 'thrust' : 'float'; if (p.on) { sfx.slash(); p.vx *= .4; } else sfx.flap();
@@ -2446,6 +2453,7 @@ function elem(ab) {
     gravity: { col: '#9a6aff', breaks: [4, 6], add: 4, fx: 'pull', name: '중력주먹' },
     parasol: { col: '#ff8a5a', breaks: [4], add: 2, fx: null, name: '파라솔주먹' },
     bubble: { col: '#a8ecff', breaks: [4], add: 2, fx: null, name: '물방울주먹' },
+    mirror: { col: '#c8ecff', breaks: [4, 8], add: 3, fx: null, name: '거울주먹' },
     magnet: { col: '#ff7a8a', breaks: [4, 6], add: 3, fx: 'pull', name: '자석주먹' },
     cook: { col: '#ffb04a', breaks: [4, 5], add: 3, fx: 'burn', name: '요리주먹' }
   })[ab] || { col: '#ffffff', breaks: [4], add: 0, fx: null, name: '주먹' };
@@ -2534,6 +2542,7 @@ function explode(s) {
 function abilityHold() {
   const p = P, a = p.ability; p.abT++;
   if (a === 'magnet') return magHold();
+  if (a === 'mirror') return mirHold();
   if (a === 'bubble') {   // 계속 누르면 방울이 커진다 → 떼면 왕방울
     if (Input.held.b) { p.charge++; if (p.charge === 40) sfx.heal(); if (p.on) p.vx *= .85; return !p.on; }
     if (p.charge > 40) { bubbleShot(30, 30); Cam.shake(1.5, 6); } p.state = 'normal'; return true;
@@ -3775,6 +3784,7 @@ function drawShot(s) {
     lite(X, Y, L.col, 34 + lv * 16, 1 + lv * .3, 'point');
   }
   else if (s.k === 'bubble') bubbleBall(g, X, Y, s.w / 2 + 1, s.t);
+  else if (s.k === 'glint') drawGlint(g, s, X, Y, s.t);
   else if (s.k === 'scrap' && s.big) clump(g, X, Y, 13, s.t * .25 * Math.sign(s.vx || 1), 1);
   else if (s.k === 'scrap') junk(g, s.v, X, Y, 6.6, s.t * .3 * Math.sign(s.vx || 1));
   else if (s.k === 'blade') { const a = Math.min(1, s.life / 5); g.save(); g.translate(X, Y); g.scale(Math.sign(s.vx) || 1, 1); g.globalAlpha = a; for (const [c, L, H] of [['rgba(150,200,255,.55)', 13, 14], ['#d8f0ff', 9, 11.5], ['#ffffff', 5, 9]]) { g.fillStyle = c; g.beginPath(); g.moveTo(-5, -H); g.quadraticCurveTo(L * 1.7, 0, -5, H); g.quadraticCurveTo(L * .35, 0, -5, -H); g.fill(); } g.restore(); }
@@ -4188,7 +4198,7 @@ const OWN_HAT = new Set(['fire1', 'fire2', 'fire4', 'ice1', 'ice2', 'ice4', 'spa
   'parasol1', 'parasol2', 'parasol3', 'parasol4', 'cook1', 'cook2', 'cook3', 'cook4']);
 const HD_TINT = new Set(['stone', 'tornado', 'gravity']);
 // 직접 그린 능력 디자인을 붙이는 능력 (이마 장식은 모든 능력)
-const DESIGN_AB = new Set(['cutter', 'sword', 'beam', 'spark', 'ninja', 'gravity', 'stone', 'bomb', 'wing', 'fighter', 'tornado', 'fire', 'ice', 'hammer', 'parasol', 'cook', 'bubble', 'magnet']);
+const DESIGN_AB = new Set(['cutter', 'sword', 'beam', 'spark', 'ninja', 'gravity', 'stone', 'bomb', 'wing', 'fighter', 'tornado', 'fire', 'ice', 'hammer', 'parasol', 'cook', 'bubble', 'magnet', 'mirror']);
 const HTINT = new Map();
 // 능력 색 바꾸기: 민트색 몸(초록~청록 색상, 채도 있는 칸)을 능력 색 띠로 다시 칠한다
 function heroTinted(n, ab) {
@@ -4365,7 +4375,7 @@ function shapeOf(key, F, src) {
 const CIRCLET = {
   fire: ['#f2c040', '#7a4a10', 'flame'], ice: ['#e4f6ff', '#3a6a8a', 'snow'], spark: ['#f2c040', '#7a4a10', 'bolt'],
   cutter: ['#d6f4e0', '#1f5a36', 'moon'], sword: ['#e2e8f6', '#2d3a6a', 'blade'], beam: ['#c4a4ff', '#3a1a70', 'star'],
-  magnet: ['#e4eaf6', '#3a3f55', 'magnet'], stone: ['#b4a898', '#3a3430', 'rock'], bubble: ['#bfeeff', '#14507a', 'bubble'], bomb: ['#55556a', '#111118', 'bomb'], wing: ['#f2c040', '#7a4a10', 'wing'],
+  mirror: ['#dce8ff', '#2a2a6a', 'mirror'], magnet: ['#e4eaf6', '#3a3f55', 'magnet'], stone: ['#b4a898', '#3a3430', 'rock'], bubble: ['#bfeeff', '#14507a', 'bubble'], bomb: ['#55556a', '#111118', 'bomb'], wing: ['#f2c040', '#7a4a10', 'wing'],
   ninja: ['#3a3a6a', '#141428', 'plate'], gravity: ['#6a44a8', '#1e0e40', 'diamond'], parasol: [null, '#8a2a4a', 'umbrella'],
   hammer: [null, '#5a3a1a', 'mallet'], fighter: [null, '#5a2a10', 'medal'], tornado: [null, '#2a5a70', 'swirl'], cook: [null, '#6a4a2a', 'spoon']
 };
@@ -4385,6 +4395,7 @@ function gemHD(q, kind, x, y, line, t, glow) {
   if (kind === 'flame') { seat(9, '#f2c040'); q.beginPath(); q.moveTo(x, y - 13); q.quadraticCurveTo(x + 9, y - 3, x + 5, y + 5); q.quadraticCurveTo(x, y + 9, x - 5, y + 5); q.quadraticCurveTo(x - 8, y - 1, x - 3, y - 6); q.quadraticCurveTo(x - 1, y - 2, x, y - 13); q.fillStyle = jewel(10, '#ff7a3a', '#c01a10'); q.fill(); ol(2); q.beginPath(); q.moveTo(x, y - 4); q.quadraticCurveTo(x + 4, y + 1, x + 1, y + 5); q.quadraticCurveTo(x - 3, y + 3, x, y - 4); q.fillStyle = '#ffe066'; q.fill(); }
   else if (kind === 'snow') { seat(9, '#e4f6ff'); q.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; q.moveTo(x, y); q.lineTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12); q.moveTo(x + Math.cos(a) * 7 + Math.cos(a + 1) * 3.5, y + Math.sin(a) * 7 + Math.sin(a + 1) * 3.5); q.lineTo(x + Math.cos(a) * 7, y + Math.sin(a) * 7); q.lineTo(x + Math.cos(a) * 7 + Math.cos(a - 1) * 3.5, y + Math.sin(a) * 7 + Math.sin(a - 1) * 3.5); } q.lineWidth = 4.6; q.strokeStyle = line; q.stroke(); q.lineWidth = 2.2; q.strokeStyle = '#bfefff'; q.stroke(); q.beginPath(); q.arc(x, y, 3.4, 0, TAU); q.fillStyle = '#ffffff'; q.fill(); }
   else if (kind === 'bolt') { seat(9, '#f2c040'); q.beginPath(); q.moveTo(x + 3, y - 13); q.lineTo(x - 6, y + 1); q.lineTo(x - 1, y + 1); q.lineTo(x - 4, y + 12); q.lineTo(x + 7, y - 3); q.lineTo(x + 2, y - 3); q.closePath(); q.fillStyle = jewel(12, '#fff27a', '#f0a010'); q.fill(); ol(2.2); }
+  else if (kind === 'mirror') handMirror(q, x, y - 3, 10, 0, t, false);
   else if (kind === 'magnet') { seat(9, '#ffe066'); horseshoe(q, x, y - 3, 11); }
   else if (kind === 'bubble') { seat(9.4, '#e8fbff'); q.beginPath(); q.arc(x, y - 1, 9, 0, TAU); q.fillStyle = jewel(9, '#8ae4ff', '#2a86d0'); q.fill(); ol(2.2); for (const [a, b, r] of [[-12, 4, 3], [12, 3, 3.6]]) { q.beginPath(); q.arc(x + a, y + b, r, 0, TAU); q.fillStyle = '#c8f4ff'; q.fill(); ol(1.8); } }
   else if (kind === 'moon') { seat(9, '#d6f4e0'); q.beginPath(); q.arc(x, y, 9, -2.4, 2.4); q.arc(x + 5, y - 1, 7, 2.2, -2.2, true); q.closePath(); q.fillStyle = jewel(10, '#7fe0a0', '#2a8a4a'); q.fill(); ol(2); }
@@ -4544,6 +4555,7 @@ function designFront(ab, s, p, t, hand) {
     if (hand) { spiralPath(q, hand[0], hand[1], 7, t * .1, 1.8); stroke2(q, '#2b2b33', '#ff5a3c', 3.2, 1.4); }
   }
   else if (ab === 'bubble') T.forEach(([x, y, a], i) => bubbleBall(q, x + Math.cos(a) * 6, y + Math.sin(a) * 6 + Math.sin(t * .07 + i * 2) * 2, 6.5 + (i % 3) * 1.8, t + i * 9));
+  else if (ab === 'mirror') T.forEach(([x, y, a], i) => handMirror(q, x + Math.cos(a) * 7, y + Math.sin(a) * 7 + Math.sin(t * .08 + i * 2) * 2, 5 + i % 2, a + Math.PI / 2, t + i * 9, false));
   else if (ab === 'magnet') T.forEach(([x, y, a], i) => junk(q, i, x + Math.cos(a) * 9, y + Math.sin(a) * 9 + Math.sin(t * .09 + i * 2) * 2, 7, t * .04 + i));
   else if (ab === 'tornado') {
     const y = s.gy - 7, x = s.rowL(y) + 2, w = Math.sin(t * .25) * 3;
