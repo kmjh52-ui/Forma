@@ -12,8 +12,9 @@ export const SEA_THEME = {
 const WOOD = { ...SEA_THEME.reef, dirt: '#a8683a', dirtDk: '#3e2010', pebble: '#8a5430', pebbleLit: '#d49a62', grass: '#d8a068', grassLit: '#f6d09a', grassDk: '#7a4a26', plank: true };
 SEA_THEME.wreck = { ...WOOD, sea: { c: ['#5accd8', '#2a88b0', '#16507c'], hill: ['rgba(20,96,136,.5)', 'rgba(14,66,106,.66)'], tint: '50,150,190', decor: ['weed', 'tube', 'star', 'branch'], ray: .13 } };
 SEA_THEME.kelp = { ...SEA_THEME.reef, dirt: '#7a8a5a', dirtDk: '#2a3a2a', pebble: '#5e7048', pebbleLit: '#b4c88a', grass: '#6cc46a', grassLit: '#c4f09a', grassDk: '#2f7a4a', sea: { c: ['#8ae8c0', '#2fa890', '#11605e'], hill: ['rgba(18,110,90,.5)', 'rgba(10,78,70,.66)'], tint: '60,190,150', decor: ['weed', 'weed', 'fan', 'weed', 'star', 'weed'], ray: .2 } };
+SEA_THEME.pearl = { ...SEA_THEME.reef, dirt: '#e8b0c8', dirtDk: '#7a4a74', pebble: '#d090b4', pebbleLit: '#fff0f8', grass: '#fff2dc', grassLit: '#ffffff', grassDk: '#e8b8c8', sea: { c: ['#a4e4ff', '#7ea8f0', '#6a68c8'], hill: ['rgba(120,130,215,.5)', 'rgba(96,96,190,.62)'], tint: '130,160,250', decor: ['branch', 'star', 'fan', 'tube', 'star', 'branch'], ray: .2 } };
 /** 도트 모드에서는 가까운 색의 옛 테마를 빌려 쓴다 */
-export const SEA_ALIAS = { reef: 'desert', wreck: 'desert', kelp: 'meadow' };
+export const SEA_ALIAS = { reef: 'desert', wreck: 'desert', kelp: 'meadow', pearl: 'candy' };
 
 /* ---------- 물속 배경 ---------- */
 export function drawSeaBack(g, S, x, y, w, h, top, ph, t) {   // S = 테마.sea, (x,y,w,h) = 보이는 곳, top = 물 높이
@@ -75,13 +76,18 @@ export const SEA_ENEMY = {
   sawFish: { name: '칼치기', hp: 16, ab: 'sword', w: 20, h: 10, ai: 'saw', sp: .5, col: '#8ab4e0' },
   leafFish: { name: '잎새 물고기', hp: 14, ab: 'ninja', w: 16, h: 12, ai: 'saw', sp: 0, lurk: true, col: '#7ad05a' },
   seaHorse: { name: '새침 해마', hp: 14, ab: 'beam', w: 12, h: 18, ai: 'jelly', shy: true, col: '#ffb84a' },
+  spitClam: { name: '퉤퉤 조개', hp: 16, ab: null, w: 18, h: 14, ai: 'spit', col: '#ff9ac8' },
+  spinStar: { name: '빙글 불가사리', hp: 14, ab: 'tornado', w: 15, h: 15, ai: 'swim', sp: .85, col: '#ff9a5a' },
   boneFish: { name: '뼈다귀 물고기', hp: 12, ab: 'cutter', w: 18, h: 10, ai: 'swim', sp: 1.15, col: '#e8f0f4' },
   bubbleShrimp: { name: '방울새우', hp: 12, ab: 'bubble', w: 14, h: 12, ai: 'swim', sp: .45, bub: true, col: '#ff9ab0' },
   barrelCrab: { name: '통게', hp: 18, ab: 'hammer', w: 16, h: 14, ai: 'tuck', sp: .5, col: '#c08a4c' },
   mimic: { name: '덥석 상자', hp: 22, ab: 'stone', w: 18, h: 15, ai: 'hop', col: '#c08a4c' },
   urchin: { name: '밤송이 성게', hp: 14, ab: null, w: 14, h: 12, ai: 'still', col: '#5a3a8a' }
 };
+/** 다른 파일에서 그림을 보태는 적들 */
+export const MORE_ENEMY = [];
 export function drawSeaEnemy(g, e, t) {
+  for (const f of MORE_ENEMY) if (f(g, e, t)) return;
   switch (e.k) {
     case 'blubFish': { const wg = Math.sin(t * .3) * 2.4;
       g.fillStyle = '#ff7a2a'; g.strokeStyle = '#5a2208'; g.lineWidth = .8; g.beginPath(); g.moveTo(-5, -5.5); g.quadraticCurveTo(-9, -9, -12, -11 + wg * .4); g.quadraticCurveTo(-9.5, -5.5, -12, 0 + wg * .4); g.quadraticCurveTo(-9, -2, -5, -5.5); g.fill(); g.stroke();

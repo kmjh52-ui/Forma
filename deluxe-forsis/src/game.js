@@ -3,6 +3,7 @@ import { WORLD2, SEA_THEME, SEA_ALIAS, SEA_ENEMY, drawSeaBack, drawSeaFront, dra
 import { seaBosses, SEA_DRAW, drawSeaShot, bubbleBall } from './seaboss.js';
 import { seaProps, STAGE22 } from './wreck.js';
 import { kelpProps, STAGE23 } from './kelp.js';
+import { pearlProps, STAGE24 } from './pearl.js';
 import { INTRO, drawStory, storyLen } from './story.js';
 import { WORLD1, drawWorld1 } from './world1.js';
 import { PARTS, KITS, drawSuit, drawRescue, rescueLen, drawAlbum, albumCells, albumTabs, paintArmor, popcount } from './armor.js';
@@ -332,7 +333,7 @@ function moveY(map, o, drop = false) {
   const l = Math.floor(o.x / T), r = Math.floor((o.x + o.w - .01) / T);
   if (o.vy > 0) { const ty = Math.floor((o.y + o.h) / T); for (let tx = l; tx <= r; tx++) { const v = map.get(tx, ty); if (solidT(v) || (v === 2 && !drop && pb <= ty * T + .01)) { o.y = ty * T - o.h; o.vy = 0; o.on = true; o.ground = v; break; } } }
   else if (o.vy < 0) { const ty = Math.floor(o.y / T); for (let tx = l; tx <= r; tx++) if (solidT(map.get(tx, ty))) { o.y = (ty + 1) * T; o.vy = 0; o.bonk = true; break; } }
-  if (o === P && W.decks && W.decks.length) PROP.land(o, pb, drop);
+  if (o === P && W.decks && (W.decks.length || W.clams.length)) PROP.land(o, pb, drop);
   if (o === P) { o.plat = null; if (!o.on && o.vy >= 0 && W.plats && W.plats.length) for (const q of W.plats) {
     if (o.x + o.w > q.x + 1 && o.x < q.x + q.w - 1 && pb <= q.y + 1 + Math.max(0, q.dy) && o.y + o.h >= q.y) { o.y = q.y - o.h; o.vy = 0; o.on = true; o.ground = 2; o.plat = q; break; }
   } }
@@ -851,7 +852,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -993,6 +994,7 @@ function seaEnemyAI(e, d) {
     e.vy = Math.min(5, e.vy + .28); if (e.roll > 0) { e.roll--; e.vx = e.face * 2.5; } else if (e.tuck > 0) { e.vx = 0; if (--e.tuck === 0) { e.roll = 56; e.rest = 120; sfx.slide(); } } else { if (e.rest > 0) e.rest--; else if (e.on && Math.abs(dy) < 26 && Math.abs(dx) < 110) { e.tuck = 30; e.face = Math.sign(dx) || 1; } if (!(e.kbT > 0)) e.vx = e.face * d.sp; }
     const v = e.vx; moveX(W.map, e); if (e.wall) { e.face = -e.wall; e.vx = -v; e.roll = 0; } moveY(W.map, e); if (e.on && !(e.roll > 0)) { const fx = e.face > 0 ? e.x + e.w + 1 : e.x - 1; if (!solidT(W.map.get(Math.floor(fx / T), Math.floor((e.y + e.h + 2) / T)))) e.face *= -1; }
   }
+  else if (d.ai === 'spit') { e.face = Math.sign(dx) || -1; e.vy = Math.min(5, (e.vy || 0) + .28); moveY(W.map, e); if (e.t % 170 === 0) { if (Math.hypot(dx, dy) < 190) { const a = Math.atan2(dy + 6, dx); W.eshots.push({ k: 'pearl', inh: true, x: cx(e) - 5, y: e.y - 2, w: 10, h: 10, vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8, life: 130, dmg: 8 }); sfx.spit(); } else e.t -= 40; } }
   else if (d.ai === 'swim') { if (!go(e.face * d.sp, Math.sin(e.t * .06) * .45) || Math.abs(e.x - e.x0) > 58 && Math.sign(e.x - e.x0) === e.face) e.face *= -1; }
   else if (d.ai === 'jelly') { go(Math.sin(e.t * .02) * .25, Math.sin(e.t * .045) * .85); e.face = Math.sign(dx) || -1; if (e.zap > 0) { e.zap--; if (d.shy) { if (e.zap === 1) { const a = Math.atan2(dy, dx); W.eshots.push({ k: 'leaf', x: cx(e) - 5, y: e.y, w: 10, h: 10, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, life: 90, dmg: 8 }); sfx.cutter(); } } else if (Math.hypot(dx, dy) < 24) hurtPlayer(10, cx(e)); } else if (e.t % 200 === 0 && Math.hypot(dx, dy) < 120) { e.zap = 40; sfx.spark(); } }
   else if (d.ai === 'puff') {   // 가까이 가면 부풀었다가 가시를 쏘고 쪼그라든다
@@ -1089,7 +1091,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1849,7 +1851,7 @@ function icicles(n) {
 const SEAB = seaBosses({ W, P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps].map(f => f({ toast, Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps].map(f => f({ toast, shot, Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -1873,6 +1875,7 @@ function hitBoss(dmg) {
   if (b.shell > 0) {   // 껍데기를 쓰고 있으면 튕겨 낸다. 자꾸 때리면 껍데기가 벗겨진다
     b.shell -= dmg; b.hp = Math.max(1, b.hp - Math.max(1, Math.round(dmg * .15))); b.flash = 8; sfx.guard(); Loop.hitstop = Math.max(Loop.hitstop, 2); FX.stars(cx(b), b.y, 3, '#ffe066'); FX.text(cx(b), b.y - 12, '팅!', '#ffe9a0'); return true;
   }
+  if (b.veil > 0) { b.wear = (b.wear || 0) + dmg; b.hp = Math.max(1, b.hp - Math.max(1, Math.round(dmg * .15))); b.flash = 8; sfx.guard(); FX.text(cx(b), b.y - 12, '팅…', '#ffd0f0'); if (!b.told) { b.told = true; toast('진주 막이 지켜 줘요. 진주를 되돌려 깨뜨려요!', 2200); } return true; }
   if (b.roots && !(b.dizzy > 0)) { b.hp = Math.max(1, b.hp - Math.max(1, Math.round(dmg * .15))); b.flash = 8; sfx.flap(); FX.text(cx(b), b.y - 4, '사락…', '#c8f0a0'); if (!b.told) { b.told = true; toast('몸은 잎이 두꺼워요. 땅에 박힌 뿌리를 끊어요!', 2200); } return true; }
   if ((b.dizzy > 0 || b.naked > 0) && SEA_DRAW[b.k]) dmg = Math.round(dmg * 1.5);   // 바다 보스는 어질어질할 때 더 아프다
   b.hp -= dmg; b.flash = 10; sfx.hit();
@@ -2255,6 +2258,7 @@ function doInhale() {
     return d < 11;
   };
   for (const e of W.enemies) if (!e.dead && !e.big && overlap(zone, e)) { if (pull(e)) { e.dead = true; capture(e.d.ab); } }
+  for (const s of W.eshots) if (s.inh && s.life > 0 && overlap(zone, s)) { s.vx *= .6; s.vy *= .6; if (pull(s)) { s.life = 0; capture(null); } }
   for (const it of W.items) if (!it.dead && it.inh && overlap(zone, it)) { if (pull(it)) { it.dead = true; capture(it.content); } }
   // 가까운 별 블록은 떼어내서 빨아들인다
   const near = { x: p.face > 0 ? mx : mx - 44, y: my - 14, w: 44, h: 28 };
