@@ -37,7 +37,7 @@ export const PARTS = [
   { id: '4-3', part: '셋째 빛 조각', got: '셋째 빛 조각을 얻었어요!', who: '별빛 해파리', say: '내 번개는 원래 길을 비추는 빛이야.', bg: ['#0a1a4a', '#2a5aa0', '#a0e0ff', '#3a6ab0', '#1a2a60'], pal: 'jellyq' },
   { id: '4-4', part: '넷째 빛 조각', got: '넷째 빛 조각을 얻었어요!', who: '옛 공장 거인', say: '이제 서두르지 않을래. 같이 쉬자.', bg: ['#1a1a30', '#5a4a5a', '#ffc890', '#6a6a80', '#3a3a50'], pal: 'giant' },
   { id: '4-5', part: '다섯째 빛 조각', got: '다섯째 빛 조각을 얻었어요!', who: '작은 별의 왕', say: '다시 빛나는 건 이렇게 따뜻하구나.', bg: ['#0a0820', '#3a2a5a', '#ffb87a', '#5a4a70', '#2a2040'], pal: 'starking' },
-  { id: '4-6', part: '여섯째 빛 조각', got: '여섯째 빛 조각을 얻었어요!', who: '시계탑 지기', say: '네 친구를 가둬서 미안해. 자, 문을 열게.', bg: ['#141a30', '#4a5a7a', '#ffe0a0', '#6a7a90', '#3a4458'], pal: 'warden' },
+  { id: '4-6', part: '여섯째 빛 조각', got: '빛 조각을 얻고, 수호기사를 구했어요!', who: '시계탑 지기', say: '네 친구를 가둬서 미안해. 자, 문을 열게.', bg: ['#141a30', '#4a5a7a', '#ffe0a0', '#6a7a90', '#3a4458'], pal: 'warden' },
   { id: '4-7', part: '일곱째 빛 조각', got: '일곱째 빛 조각을 얻었어요!', who: '별똥별 쌍둥이', say: '우리 둘이 함께면 하나도 안 무서워!', bg: ['#04040c', '#1a1a40', '#6a6ac0', '#3a3a70', '#1a1a38'], pal: 'twins' },
   { id: '4-8', part: '여덟째 빛 조각', got: '여덟째 빛 조각을 얻었어요!', who: '하늘 문지기', say: '어서 와. 문은 늘 열려 있어야지.', bg: ['#0c0c24', '#3a3a7a', '#ffe8b0', '#6a6aa0', '#34345e'], pal: 'gatekeeper' },
   { id: '4-9', part: '빛의 핵', got: '빛의 핵을 되찾았어요!', who: '작은 그늘 이클립', say: '…고마워. 나의 빛.', bg: ['#1a1a4a', '#5a5ab0', '#fff0c0', '#7a7ad0', '#3a3a80'], pal: 'eclipse' }
@@ -261,6 +261,7 @@ export function drawRescue(g, { k, step, t, mask, before }, w, h, hero, ok, hpOf
     if (t > 46 && t < 74) glow(g, fx, gy - 44, 40 + (t - 46) * 7, '255,250,220', 1 - (t - 46) / 28);
     const m = clamp((t - 62) / 50), px = fx + (X - fx) * ease(m), py = gy - 50 + (gy - 104 - gy + 50) * ease(m) - Math.sin(m * Math.PI) * 26 + (m >= 1 ? Math.sin(t * .06) * 3 : 0);
     hero(t > 100 ? 'win' : 'idle', hx, gy + 4, 74, false, kit ? 511 : before);
+    if (k === 32 && t > 70) { const u = ease((t - 70) / 40), x = fx + D * .78 * u; g.globalAlpha = Math.min(1, (t - 70) / 24); drawFriend(g, 7, x, gy + 3 - Math.abs(Math.sin(u * 9)) * 5 * (1 - u), .82, t); g.globalAlpha = 1; }   // 풀려난 수호기사
     if (t > 62) { glow(g, px, py, 54, '255,240,170', .85); rays(g, px, py, 40, t, 'rgba(255,236,150,.4)', 10); drawPart(g, k, px, py, .95 * back((t - 62) / 26)); }
     label(g, PARTS[k].who, fx, 17, 13, '#ffffff', w * .44); const L = lineOf(k), n = Math.floor((t - TALK) / 2); caption(g, w, h, L, PARTS[k].got, n, n >= L.length + PARTS[k].got.length, t, ok);
     g.fillStyle = 'rgba(0,0,0,' + (1 - clamp(t / 18)) + ')'; g.fillRect(0, 0, w, h);
