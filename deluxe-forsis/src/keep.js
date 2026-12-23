@@ -121,11 +121,11 @@ export function drawKeepShot(g, s, t) {
 /* ---------- 구역 ---------- */
 const { flat, hill, pit, spike, vault, towers, attic, battle, box, secret, star, end } = S, foe = (k, x, y = 13) => ({ t: 'enemy', k, x, y }), sgn = s => ({ t: 'sign', x: 0, y: 8.6, s }), sw = (x, ph = 0, o = {}) => ({ t: 'swing', x, y: 2, ph, ...o });
 /** 흔들리는 쇠공 복도 */
-const balls = (n, ks = [], s) => ({ w: 12 + n * 11, p: [], e: [...(s ? [sgn(s)] : []), ...[...Array(n)].map((_, i) => sw(11 + i * 11, i * 1.3)), ...ks.map((k, i) => foe(k, 16 + i * 11))], way: [[11 + n * 11, 13]] });
+export const balls = (n, ks = [], s) => ({ w: 12 + n * 11, p: [], e: [...(s ? [sgn(s)] : []), ...[...Array(n)].map((_, i) => sw(11 + i * 11, i * 1.3)), ...ks.map((k, i) => foe(k, 16 + i * 11))], way: [[11 + n * 11, 13]] });
 /** 튀어나오는 가시 복도 */
-const pops = (n, ks = [], s) => ({ w: 10 + n * 7, p: [], e: [...(s ? [sgn(s)] : []), ...[...Array(n)].map((_, i) => ({ t: 'pspike', x: 6 + i * 7, y: 14, w: 3, ph: i * 48 })), ...ks.map((k, i) => foe(k, 11.4 + i * 14))], way: [[9 + n * 7, 13]] });
+export const pops = (n, ks = [], s) => ({ w: 10 + n * 7, p: [], e: [...(s ? [sgn(s)] : []), ...[...Array(n)].map((_, i) => ({ t: 'pspike', x: 6 + i * 7, y: 14, w: 3, ph: i * 48 })), ...ks.map((k, i) => foe(k, 11.4 + i * 14))], way: [[9 + n * 7, 13]] });
 /** 무너지는 발판 다리. Q = [x, 줄, 폭] */
-const crumbs = (w, Q, o = {}) => ({ w: w + 8, open: true, p: [['rect', 5, 14, 5 + w, 17, '.'], ...(o.I || []).map(([x, y, n]) => ['rect', x, y, x + n, y + 2, '#'])], e: [...(o.s ? [sgn(o.s)] : []), ...Q.map(([x, y, n]) => ({ t: 'crumb', x, y, w: n })), ...(o.en || []).map(([k, x, y]) => foe(k, x, y)), ...(o.ex || [])], way: [...[...Q, ...(o.I || [])].sort((a, b) => a[0] - b[0]).map(([x, y, n]) => [x + n / 2 - .5, y - 1]), [w + 7, 13]] });
+export const crumbs = (w, Q, o = {}) => ({ w: w + 8, open: true, p: [['rect', 5, 14, 5 + w, 17, '.'], ...(o.I || []).map(([x, y, n]) => ['rect', x, y, x + n, y + 2, '#'])], e: [...(o.s ? [sgn(o.s)] : []), ...Q.map(([x, y, n]) => ({ t: 'crumb', x, y, w: n })), ...(o.en || []).map(([k, x, y]) => foe(k, x, y)), ...(o.ex || [])], way: [...[...Q, ...(o.I || [])].sort((a, b) => a[0] - b[0]).map(([x, y, n]) => [x + n / 2 - .5, y - 1]), [w + 7, 13]] });
 export const STAGE38 = {
   '3-8': { id: '3-8', name: '마왕성', crystals: 5, areas: {
     main: area3('keep', 'keep38', '마왕성 정문', [

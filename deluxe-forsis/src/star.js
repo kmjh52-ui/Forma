@@ -140,7 +140,7 @@ export function drawStarShot(g, s, t) {
 const { flat, hill, vault, towers, attic, battle, box, secret, star, end } = S, cry = (id, x, y) => ({ t: 'crystal', id, x, y });
 const LT = { g: .55 }, HV = { g: 1.6 };
 /** 별 바다: Q = [x, 줄, 반지름, {g·sp·orb}, 달팽이 수] */
-const space = (w, Q, o = {}) => ({ w: w + 8, open: true, p: [['rect', 4, 14, 4 + w, 17, '.']], e: [{ t: 'space', x: 4, x1: 4 + w }, ...(o.s ? [{ t: 'sign', x: -2, y: 8.6, s: o.s }] : []), ...Q.map(([x, y, r, m]) => ({ t: 'planet', x: 4 + x, y, r, ...m })), ...Q.flatMap(([x, y, r, m, n]) => [...Array(n || 0)].map((_, i) => ({ t: 'enemy', k: 'ringSnail', x: 4 + x + (i % 2 ? -r : r) * .9, y: y - 1 }))), ...(o.en || []).map(([k, x, y]) => ({ t: 'enemy', k, x: 4 + x, y })), ...(o.ex || []).map(q => ({ ...q, x: q.x + 4 }))], way: [[2, 13], ...Q.filter(q => !q[5]).map(([x, y]) => [4 + x, y, 'star']), [w + 6, 13]] });
+export const space = (w, Q, o = {}) => ({ w: w + 8, open: true, p: [['rect', 4, 14, 4 + w, 17, '.']], e: [{ t: 'space', x: 4, x1: 4 + w }, ...(o.s ? [{ t: 'sign', x: -2, y: 8.6, s: o.s }] : []), ...Q.map(([x, y, r, m]) => ({ t: 'planet', x: 4 + x, y, r, ...m })), ...Q.flatMap(([x, y, r, m, n]) => [...Array(n || 0)].map((_, i) => ({ t: 'enemy', k: 'ringSnail', x: 4 + x + (i % 2 ? -r : r) * .9, y: y - 1 }))), ...(o.en || []).map(([k, x, y]) => ({ t: 'enemy', k, x: 4 + x, y })), ...(o.ex || []).map(q => ({ ...q, x: q.x + 4 }))], way: [[2, 13], ...Q.filter(q => !q[5]).map(([x, y]) => [4 + x, y, 'star']), [w + 6, 13]] });
 export const STAGE45 = {
   '4-5': { id: '4-5', name: '별들의 무덤', crystals: 5, areas: {
     main: area3('starfield', 'star45', '별들의 무덤', [

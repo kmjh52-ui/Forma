@@ -20,7 +20,7 @@ export function duskProps(C) {
       else return false; return true;
     },
     update() {
-      if (!here()) return; const p = P(); W.lights = []; if (W.wT > 0 && --W.wT === 0) sfx.capture(); if (W.wT > 0 && W.wT < 120 && W.wT % 30 === 0) sfx.land();
+      if (!here() && !W.area.all) return; const p = P(); W.lights = []; if (W.wT > 0 && --W.wT === 0) sfx.capture(); if (W.wT > 0 && W.wT < 120 && W.wT % 30 === 0) sfx.land();
       for (const q of W.slamps) { if (q.pop > 0) q.pop--; if (!q.on) { const B = { x: q.x - 11, y: q.y - 12, w: 22, h: 26 }; if (overlap(p, B) || W.shots.some(s => s.dmg > 0 && s.life > 0 && overlap(s, B))) { q.on = true; q.pop = 40; sfx.capture(); sfx.fanfare && 0; FX.stars(q.x, q.y, 12, '#ffe98a'); if (!W.slTold) { W.slTold = true; C.toast('별 등을 켰어요! 빛이 닿은 곳에 다리가 생겨요', 2200); } } } q.r += ((q.on ? 1 : 0) - q.r) * .09; W.lights.push({ x: q.x, y: q.y, r: q.on ? 30 + q.r * R : 26 + Math.sin(p.t * .06 + q.x) * 3, k: q.on ? 1 : .75 }); }
       for (const q of W.wisps) { if (q.cool > 0) { q.cool--; continue; } W.lights.push({ x: q.x, y: q.y, r: 52, k: .95 }); if (Math.hypot(cx(p) - q.x, cy(p) - q.y) < 20) { W.wT = WT; q.cool = WT * .6; sfx.capture(); FX.stars(q.x, q.y, 14, '#fff0a0'); if (!W.wsTold) { W.wsTold = true; C.toast('꼬마 별빛이 따라와요! 빛이 있는 동안 건너요', 2200); } } }
       if (W.wT > 0) W.lights.push({ x: cx(p), y: cy(p), r: (WR + 24) * Math.min(1, .45 + W.wT / 160) }); for (const q of W.asts) if (q.br) { const on = lit(q.x, q.y); if (on && q.off && Math.hypot(cx(p) - q.x, cy(p) - q.y) < 260) FX.add({ x: q.x + rnd(-q.L, q.L), y: q.y, vx: 0, vy: -.6, life: 24, max: 24, r: 2, c: '#ffe98a' }); q.off = !on; q.k += ((on ? 1 : 0) - q.k) * .16; }
@@ -116,13 +116,13 @@ export function drawDuskShot(g, s, t) {
 const { flat, hill, vault, towers, attic, battle, box, secret, star, end } = S, sl = (x, y, on) => ({ t: 'slamp', x, y, ...(on ? { on } : {}) }), br = (x, y, w) => ({ t: 'dbr', x, y, ...(w ? { w } : {}) }), cry = (id, x, y) => ({ t: 'crystal', id, x, y }), en = (k, x, y) => ({ t: 'enemy', k, x, y });
 const litUp = (s, ...L) => ({ ...s, e: [...s.e, ...L.map(q => sl(...q))] });
 /** 별 등과 빛 다리: ps=[[x,y]], ls=[[x,y]] 가운데 등(다리 위를 지나면 닿는다) */
-const bridge = (w, ps, ls = [], o = {}) => ({ w: w + 12, open: true, p: [['rect', 8, 14, 8 + w, 17, '.']], e: [...(o.s ? [{ t: 'sign', x: -2, y: 8.6, s: o.s }] : []), sl(6, 10.6), ...ls.map(([x, y]) => sl(8 + x, y)), ...ps.map(([x, y]) => br(8 + x, y)), ...(o.en || []).map(([k, x, y]) => en(k, 8 + x, y)), ...(o.ex || [])], way: [[2, 13], [6, 13, 'slamp'], ...ps.map(([x, y]) => [8 + x, y - 1, 'fb']), [w + 10, 13]] });
+export const bridge = (w, ps, ls = [], o = {}) => ({ w: w + 12, open: true, p: [['rect', 8, 14, 8 + w, 17, '.']], e: [...(o.s ? [{ t: 'sign', x: -2, y: 8.6, s: o.s }] : []), sl(6, 10.6), ...ls.map(([x, y]) => sl(8 + x, y)), ...ps.map(([x, y]) => br(8 + x, y)), ...(o.en || []).map(([k, x, y]) => en(k, 8 + x, y)), ...(o.ex || [])], way: [[2, 13], [6, 13, 'slamp'], ...ps.map(([x, y]) => [8 + x, y - 1, 'fb']), [w + 10, 13]] });
 /** 꼬마 별빛을 데리고 건너기 */
 const carry = (w, ps, ms = [], o = {}) => ({ w: w + 12, open: true, p: [['rect', 8, 14, 8 + w, 17, '.']], e: [...(o.s ? [{ t: 'sign', x: -2, y: 8.6, s: o.s }] : []), { t: 'wisp', x: 5, y: 12.6 }, ...ms.map(([x, y]) => ({ t: 'wisp', x: 8 + x, y })), ...ps.map(([x, y]) => br(8 + x, y)), ...(o.en || []).map(([k, x, y]) => en(k, 8 + x, y))], way: [[2, 13], [5, 13, 'wisp'], ...ps.map(([x, y]) => [8 + x, y - 1, 'fb']), [w + 10, 13]] });
 /** 그늘 가시밭: spans=[[x,x1]], 등은 가시 앞에 */
-const thorns = (w, spans, ls, ks = [], s) => { const f = flat(w, ks); return { ...f, e: [...f.e, ...(s ? [{ t: 'sign', x: -2, y: 8.6, s }] : []), ...spans.map(([x, x1]) => ({ t: 'dth', x, x1, y: 13 })), ...ls.map(q => sl(...q))], way: [...ls.map(([x]) => [x, 13, 'slamp']), [w - 1, 13]].sort((a, b) => a[0] - b[0]) }; };
+export const thorns = (w, spans, ls, ks = [], s) => { const f = flat(w, ks); return { ...f, e: [...f.e, ...(s ? [{ t: 'sign', x: -2, y: 8.6, s }] : []), ...spans.map(([x, x1]) => ({ t: 'dth', x, x1, y: 13 })), ...ls.map(q => sl(...q))], way: [...ls.map(([x]) => [x, 13, 'slamp']), [w - 1, 13]].sort((a, b) => a[0] - b[0]) }; };
 /** 위로 오르는 빛 계단 끝의 수정 */
-const climb = (id, ks = []) => { const f = flat(24, ks); return { ...f, open: true, e: [...f.e, sl(6, 10.6), br(10, 11), br(14, 8.4), sl(14, 6.4), br(10, 5.6), br(15, 3), cry(id, 15, 1.4)] }; };
+export const climb = (id, ks = []) => { const f = flat(24, ks); return { ...f, open: true, e: [...f.e, sl(6, 10.6), br(10, 11), br(14, 8.4), sl(14, 6.4), br(10, 5.6), br(15, 3), cry(id, 15, 1.4)] }; };
 const D = { night: true, dark: .9 };
 export const STAGE47 = {
   '4-7': { id: '4-7', name: '빛이 사라진 길', crystals: 5, areas: {

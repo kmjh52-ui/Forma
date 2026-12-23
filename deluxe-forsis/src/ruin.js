@@ -21,7 +21,7 @@ export function ruinProps(C) {
       else return false; return true;
     },
     update() {
-      if (!here()) return; const p = P(), b = W.boss, was = W.mstop;
+      if (!here() && !W.area.all) return; const p = P(), b = W.boss, was = W.mstop;
       if (b) { W.mstop = b.dizzy > 0; W.mwarn = false; if (!W.mstop) W.mc++; }
       else { const u = W.mT++ % ALL; W.mstop = u >= GO; W.mwarn = u >= GO - 34 && u < GO || u >= ALL - 30; if (!W.mstop) W.mc++; const near = [...W.jets, ...W.smsh, ...W.mpl].some(q => Math.abs(q.x - p.x) < 220); if (near) { if (W.mstop && !was) { sfx.stone(); if (!W.mTold) { W.mTold = true; C.toast('멈췄어요! 지금 지나가요', 1500); } } if (!W.mstop && was) sfx.capture(); } }
       const run = !W.mstop;
@@ -51,7 +51,7 @@ export function ruinProps(C) {
       for (const q of W.mlamps) if (see(q.x)) { const B = q.y; g.strokeStyle = OL; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(q.x, B); g.lineTo(q.x, B - 40); g.stroke(); g.strokeStyle = '#6a6c98'; g.lineWidth = 2.2; g.stroke(); g.fillStyle = '#24264a'; g.strokeStyle = OL; g.lineWidth = 1.8; g.beginPath(); g.roundRect(q.x - 13, B - 66, 26, 26, 7); g.fill(); g.stroke(); const u = W.mT % ALL, k = u < GO ? 1 - u / GO : 1 - (u - GO) / STOP; g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 3; g.beginPath(); g.arc(q.x, B - 53, 9, 0, TAU); g.stroke(); g.strokeStyle = lampC(t); g.beginPath(); g.arc(q.x, B - 53, 9, -Math.PI / 2, -Math.PI / 2 + TAU * k); g.stroke(); g.fillStyle = lampC(t); if (W.mstop) { g.fillRect(q.x - 4, B - 57, 3, 8); g.fillRect(q.x + 1, B - 57, 3, 8); } else { g.beginPath(); g.moveTo(q.x - 3, B - 58); g.lineTo(q.x + 5, B - 53); g.lineTo(q.x - 3, B - 48); g.fill(); } }
     },
     drawFront(g, x, w, t) {
-      if (!here()) return;
+      if (!here() && !W.area.all) return;
       for (const q of W.smsh) { if (q.x + q.w < x - 30 || q.x > x + w + 30) continue; const X = q.x + q.w / 2 + (q.shk && !W.mstop ? Math.sin(t * 2.4) * 1.3 : 0), y = q.y, L = q.w; g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.9; const R = g.createLinearGradient(X - 7, 0, X + 7, 0); R.addColorStop(0, '#5a5c88'); R.addColorStop(.35, '#d0d4f4'); R.addColorStop(1, '#3a3c62'); g.fillStyle = R; g.fillRect(X - 6, q.top - 190, 12, y - q.top + 168); g.strokeRect(X - 6, q.top - 190, 12, y - q.top + 168); const G = g.createLinearGradient(X - L / 2, 0, X + L / 2, 0); G.addColorStop(0, W.mstop ? '#7ab0d8' : '#c08a5a'); G.addColorStop(.4, W.mstop ? '#c8ecff' : '#ffd8a0'); G.addColorStop(1, W.mstop ? '#40688a' : '#6a4232'); g.fillStyle = G; g.beginPath(); g.moveTo(X - L / 2 + 5, y - 30); g.lineTo(X + L / 2 - 5, y - 30); g.lineTo(X + L / 2 - 1, y - 20); g.lineTo(X + L / 2 - 1, y); for (let i = 5; i >= 0; i--) g.lineTo(X - L / 2 + 1 + (L - 2) * i / 6, y - (i % 2 ? 0 : 4)); g.lineTo(X - L / 2 + 1, y - 20); g.closePath(); g.fill(); g.stroke(); lamp(g, X, y - 18, t); }
       if (W.mstop) { g.fillStyle = 'rgba(90,170,255,.09)'; g.fillRect(x - 4, -200, w + 8, 700); }
     }
@@ -149,11 +149,11 @@ export function drawRuinShot(g, s, t) {
 const { flat, hill, vault, towers, attic, battle, box, secret, star, end } = S, cry = (id, x, y) => ({ t: 'crystal', id, x, y });
 const LAMP = x => ({ t: 'mlamp', x, y: 14 }), say = (x, s) => ({ t: 'sign', x, y: 8.6, s });
 /** 불기둥 줄: L = [x, 폭]. 멈췄을 때 달려 지나간다 */
-const jets = (w, L, ks = [], s) => plus(flat(w, ks), LAMP(2), ...L.map(([x, n]) => ({ t: 'jet', x, y: 14, w: n })), ...(s ? [say(-6, s)] : []));
+export const jets = (w, L, ks = [], s) => plus(flat(w, ks), LAMP(2), ...L.map(([x, n]) => ({ t: 'jet', x, y: 14, w: n })), ...(s ? [say(-6, s)] : []));
 /** 쾅 망치 줄 */
-const smash = (w, L, ks = [], s) => { const f = flat(w, ks); return { ...f, open: true, e: [...f.e, LAMP(1), ...L.map(([x, ph = 0]) => ({ t: 'smsh', x, y: 7, w: 3, ph })), ...(s ? [say(-6, s)] : [])] }; };
+export const smash = (w, L, ks = [], s) => { const f = flat(w, ks); return { ...f, open: true, e: [...f.e, LAMP(1), ...L.map(([x, ph = 0]) => ({ t: 'smsh', x, y: 7, w: 3, ph })), ...(s ? [say(-6, s)] : [])] }; };
 /** 움직였다 멈추는 발판: L = [x, 줄, ax, ay, 폭] */
-const mover = (w, L, o = {}) => ({ w: w + 8, open: true, p: [['rect', 4, 14, 4 + w, 17, '.']], e: [LAMP(1), ...(o.s ? [say(-6, o.s)] : []), ...L.map(([x, y, ax, ay, n, ph]) => ({ t: 'mplat', x: 4 + x, y: y + 1, ax, ay, w: n || 3, ph })), ...(o.en || []).map(([k, x, y]) => ({ t: 'enemy', k, x: 4 + x, y })), ...(o.ex || []).map(q => ({ ...q, x: q.x + 4 }))], way: [[2, 13], ...L.map(([x, y]) => [4 + x, y]), [w + 6, 13]] });
+export const mover = (w, L, o = {}) => ({ w: w + 8, open: true, p: [['rect', 4, 14, 4 + w, 17, '.']], e: [LAMP(1), ...(o.s ? [say(-6, o.s)] : []), ...L.map(([x, y, ax, ay, n, ph]) => ({ t: 'mplat', x: 4 + x, y: y + 1, ax, ay, w: n || 3, ph })), ...(o.en || []).map(([k, x, y]) => ({ t: 'enemy', k, x: 4 + x, y })), ...(o.ex || []).map(q => ({ ...q, x: q.x + 4 }))], way: [[2, 13], ...L.map(([x, y]) => [4 + x, y]), [w + 6, 13]] });
 const wheels = (n, ens = [], per = 330) => { const w = n * 11 + 1; return { w: w + 6, open: true, p: [['rect', 3, 14, 3 + w, 17, '.']], e: [LAMP(1), ...ens.map(([k, x, y]) => ({ t: 'enemy', k, x: 3 + x, y })), ...[...Array(n)].map((_, i) => ({ t: 'wheel', x: 9 + i * 11, y: 11, R: 4, per, mt: 1 }))], way: [...[...Array(n)].map((_, i) => [9 + i * 11, 10, 'wheel', 13.5 + i * 11]), [w + 5, 13]] }; };
 export const STAGE44 = {
   '4-4': { id: '4-4', name: '부서진 공장', crystals: 5, areas: {

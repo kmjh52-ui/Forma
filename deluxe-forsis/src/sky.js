@@ -106,11 +106,11 @@ export function drawSkyShot(g, s, t) {
 /* ---------- 구역 ---------- */
 const { flat, hill, pit, vault, towers, attic, battle, box, secret, star, end } = S, foe = (k, x, y = 13) => ({ t: 'enemy', k, x, y }), sgn = s => ({ t: 'sign', x: 0, y: 8.6, s });
 /** 빨려 가는 길: Q = 땅 조각 [x, 줄, 폭]. 뒤에서부터 하늘로 올라간다 */
-const suck = (w, Q, o = {}) => ({ w: w + 9, open: true, p: [['rect', 5, 14, 5 + w, 17, '.']], e: [...(o.s ? [sgn(o.s)] : []), { t: 'suck', x: 5, x1: 5 + w, v: o.v || 2 }, ...Q.map(([x, y, n]) => ({ t: 'chunk', x: 5 + x, y, w: n })), ...(o.en || []).map(([k, x, y]) => foe(k, 5 + x, y)), ...(o.ex || []).map(q => ({ ...q, x: q.x + 5 }))], way: [[3, 13], ...Q.map(([x, y, n]) => [5 + x + n / 2 - .5, y - 1]), [w + 7, 13]] });
+export const suck = (w, Q, o = {}) => ({ w: w + 9, open: true, p: [['rect', 5, 14, 5 + w, 17, '.']], e: [...(o.s ? [sgn(o.s)] : []), { t: 'suck', x: 5, x1: 5 + w, v: o.v || 2 }, ...Q.map(([x, y, n]) => ({ t: 'chunk', x: 5 + x, y, w: n })), ...(o.en || []).map(([k, x, y]) => foe(k, 5 + x, y)), ...(o.ex || []).map(q => ({ ...q, x: q.x + 5 }))], way: [[3, 13], ...Q.map(([x, y, n]) => [5 + x + n / 2 - .5, y - 1]), [w + 7, 13]] });
 /** 평평한 길 도우미: 폭 3짜리 조각을 이어 붙인다 */
 const row = (x, y, n) => [...Array(n)].map((_, i) => [x + i * 3, y, 3]);
 /** 솟는 땅: 높은 벽을 태워 올려 준다 */
-const lifts = (ks = [], ex = [], s) => ({ w: 26, open: true, p: [['rect', 11, 3, 16, 14, '#']], e: [...(s ? [sgn(s)] : []), { t: 'lift', x: 7, y: 13, w: 3, up: 9 }, ...ks.map((k, i) => foe(k, 20 + i * 3)), ...ex], way: [[4, 13], [8, 12, 'lift', 4.4], [13, 2], [24, 13]] });
+export const lifts = (ks = [], ex = [], s) => ({ w: 26, open: true, p: [['rect', 11, 3, 16, 14, '#']], e: [...(s ? [sgn(s)] : []), { t: 'lift', x: 7, y: 13, w: 3, up: 9 }, ...ks.map((k, i) => foe(k, 20 + i * 3)), ...ex], way: [[4, 13], [8, 12, 'lift', 4.4], [13, 2], [24, 13]] });
 export const STAGE41 = {
   '4-1': { id: '4-1', name: '빨려드는 하늘', crystals: 5, areas: {
     main: area3('nox', 'nox1', '빨려드는 하늘', [

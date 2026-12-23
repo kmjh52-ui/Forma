@@ -121,9 +121,9 @@ export function drawJailShot(g, s, t) {
 /* ---------- 구역 ---------- */
 const { flat, hill, vault, towers, attic, battle, box, secret, star, end } = S, cry = (id, x, y) => ({ t: 'crystal', id, x, y });
 /** 떨어지는 벽돌 길: 종 하나 + 벽돌 줄 xs. mid: 중간 종 자리 */
-const bricks = (w, xs, o = {}) => ({ w: w + 12, open: true, p: [['rect', 8, 14, 8 + w, 17, '.']], e: [...(o.s ? [{ t: 'sign', x: -1, y: 8.6, s: o.s }] : []), { t: 'tbell', x: 5, y: 10.2, dur: o.dur || 240 }, ...(o.mid || []).map(x => ({ t: 'tbell', x: 8 + x, y: 8.4, dur: o.dur || 240 })), ...xs.map((x, i) => ({ t: 'fallb', x: 8 + x, y: 0, ph: (i * .37) % 1 })), ...(o.en || []).map(([k, x, y]) => ({ t: 'enemy', k, x: 8 + x, y })), ...(o.ex || []).map(q => ({ ...q, x: q.x + 8 }))], way: [[2, 13], [5, 13, 'tbell'], ...xs.map(x => [8 + x, 10, 'fb']), [w + 10, 13]] });
+export const bricks = (w, xs, o = {}) => ({ w: w + 12, open: true, p: [['rect', 8, 14, 8 + w, 17, '.']], e: [...(o.s ? [{ t: 'sign', x: -1, y: 8.6, s: o.s }] : []), { t: 'tbell', x: 5, y: 10.2, dur: o.dur || 240 }, ...(o.mid || []).map(x => ({ t: 'tbell', x: 8 + x, y: 8.4, dur: o.dur || 240 })), ...xs.map((x, i) => ({ t: 'fallb', x: 8 + x, y: 0, ph: (i * .37) % 1 })), ...(o.en || []).map(([k, x, y]) => ({ t: 'enemy', k, x: 8 + x, y })), ...(o.ex || []).map(q => ({ ...q, x: q.x + 8 }))], way: [[2, 13], [5, 13, 'tbell'], ...xs.map(x => [8 + x, 10, 'fb']), [w + 10, 13]] });
 /** 흔들리는 시계추 */
-const pends = (w, xs, ks = [], s) => { const f = flat(w, ks); return { ...f, open: true, e: [...f.e, { t: 'tbell', x: 3, y: 10.2, dur: 260 }, ...xs.map((x, i) => ({ t: 'tpend', x, y: 4.4, L: 8.4, ph: i * 1.1 })), ...(s ? [{ t: 'sign', x: -3, y: 8.6, s }] : [])] }; };
+export const pends = (w, xs, ks = [], s) => { const f = flat(w, ks); return { ...f, open: true, e: [...f.e, { t: 'tbell', x: 3, y: 10.2, dur: 260 }, ...xs.map((x, i) => ({ t: 'tpend', x, y: 4.4, L: 8.4, ph: i * 1.1 })), ...(s ? [{ t: 'sign', x: -3, y: 8.6, s }] : [])] }; };
 /** 날아가는 바늘을 밟고 위의 수정으로 */
 const needles = (id, ks = []) => { const f = flat(26, ks); return { ...f, open: true, e: [...f.e, { t: 'tbell', x: 3, y: 10.2, dur: 330 }, { t: 'tneed', x: 5, x1: 25, y: 11 }, { t: 'tneed', x: 5, x1: 25, y: 8, ph: 40 }, { t: 'tneed', x: 5, x1: 25, y: 5, ph: 85 }, cry(id, 15, 2)] }; };
 export const STAGE46 = {

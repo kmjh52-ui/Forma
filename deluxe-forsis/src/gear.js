@@ -135,10 +135,10 @@ const { flat, hill, pit, spike, vault, towers, ride, battle, box, secret, star, 
 /** 톱니 바퀴 건너기: n개. 발판이 왼쪽에서 올라와 오른쪽으로 내려간다 */
 const wheels = (n, ens = [], per = 440) => { const w = n * 11 + 1, s = pit(w, [], { en: ens, way: [...Array(n)].map((_, i) => [3 + 6 + i * 11, 10, 'wheel', 3 + 10.5 + i * 11]) }); return { ...s, open: true, e: [...s.e, ...[...Array(n)].map((_, i) => ({ t: 'wheel', x: 3 + 6 + i * 11, y: 11, R: 4, per }))] }; };
 /** 누르는 기계 길: xs = 기계 왼쪽 칸 */
-const presses = (w, xs, ks = [], ex = [], per = 170) => { const s = flat(w, ks, ex); return { ...s, open: true, e: [...s.e, ...xs.map((x, i) => ({ t: 'press', x, y: 8, w: 3, ph: i * 55 % per, per }))] }; };
+export const presses = (w, xs, ks = [], ex = [], per = 170) => { const s = flat(w, ks, ex); return { ...s, open: true, e: [...s.e, ...xs.map((x, i) => ({ t: 'press', x, y: 8, w: 3, ph: i * 55 % per, per }))] }; };
 const belted = (s, a, b, dir) => plus(s, { t: 'belt', x: a, x1: b, y: 14, dir });
 /** 톱날 길: L = [x, y, x1, y1, 주기, 시작] */
-const saws = (w, L, ks = [], cl = []) => { const s = flat(w, ks); return { ...s, open: true, p: cl.map(([x, y, n]) => ['line', x, y, n, '=']), e: [...s.e, ...L.map(([x, y, x1, y1, per, ph]) => ({ t: 'saw', x, y, x1, y1, per, ph }))], way: [...cl.map(([x, y, n]) => [x + (n - 1) / 2, y - 1]), [w - 1, 13]] }; };
+export const saws = (w, L, ks = [], cl = []) => { const s = flat(w, ks); return { ...s, open: true, p: cl.map(([x, y, n]) => ['line', x, y, n, '=']), e: [...s.e, ...L.map(([x, y, x1, y1, per, ph]) => ({ t: 'saw', x, y, x1, y1, per, ph }))], way: [...cl.map(([x, y, n]) => [x + (n - 1) / 2, y - 1]), [w - 1, 13]] }; };
 /** 기계가 바위를 깨 주는 상자 */
 const crush = (id) => plus({ ...box('R', 'boltGuard', id, '누르는 기계가 바위를 깨 줘요'), open: true, way: [[7, 13], [9, 9], [13, 9], [16, 13]] }, { t: 'press', x: 10, y: 6, w: 3, per: 210 });
 export const STAGE33 = {

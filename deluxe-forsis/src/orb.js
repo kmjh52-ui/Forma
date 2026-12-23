@@ -109,7 +109,7 @@ export function drawOrbShot(g, s, t) {
 /* ---------- 구역 ---------- */
 const { flat, hill, vault, towers, attic, battle, box, secret, star, end } = S, foe = (k, x, y = 13) => ({ t: 'enemy', k, x, y });
 /** 물방울 길: Q = 물방울 [x, 줄, 반지름, {pop·ax·ay·z…}]. 아래는 낭떠러지 */
-const orbs = (w, Q, o = {}) => ({ w: w + 9, open: true, p: [['rect', 5, 14, 5 + w, 17, '.'], ...(o.p || [])], e: [...(o.s ? [{ t: 'sign', x: 0, y: 8.6, s: o.s }] : []), ...Q.map(([x, y, r, m]) => ({ t: 'orb', x: 5 + x, y, r, ...m })), ...(o.en || []).map(([k, x, y]) => foe(k, 5 + x, y)), ...(o.ex || []).map(q => ({ ...q, x: q.x + 5 }))], way: [[3, 13], ...Q.filter(q => !q[4]).map(([x, y]) => [5 + x, y, 'orb']), [w + 7, 13]] });
+export const orbs = (w, Q, o = {}) => ({ w: w + 9, open: true, p: [['rect', 5, 14, 5 + w, 17, '.'], ...(o.p || [])], e: [...(o.s ? [{ t: 'sign', x: 0, y: 8.6, s: o.s }] : []), ...Q.map(([x, y, r, m]) => ({ t: 'orb', x: 5 + x, y, r, ...m })), ...(o.en || []).map(([k, x, y]) => foe(k, 5 + x, y)), ...(o.ex || []).map(q => ({ ...q, x: q.x + 5 }))], way: [[3, 13], ...Q.filter(q => !q[4]).map(([x, y]) => [5 + x, y, 'orb']), [w + 7, 13]] });
 const P1 = { pop: 1 }, cry = (id, x, y) => ({ t: 'crystal', id, x, y });
 export const STAGE43 = {
   '4-3': { id: '4-3', name: '하늘에 뜬 바다', crystals: 5, areas: {

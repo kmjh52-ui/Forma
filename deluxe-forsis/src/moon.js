@@ -168,7 +168,7 @@ const mz = (x, x1, every) => ({ t: 'mzone', x, x1, every }), sign = (x, s) => ({
 /** 운석 비가 내리는 길: roofs = 숨을 수 있는 바위 지붕 자리 */
 const shower = (w, ks = [], roofs = [], every = 96, ex = []) => { const f = flat(w, ks, ex); return { ...f, p: roofs.map(x => ['rect', x, 9, x + 4, 10, '#']), e: [...f.e, mz(2, w - 1, every)] }; };
 /** 떠돌이 바위 징검다리: A = [x, 줄, 너비, 좌우로 움직이는 폭] */
-const drift = (w, A, ens = [], ex = []) => { const s = pit(w, [], { en: ens, ex, way: A.map(a => [3 + a[0] - .5, a[1] - 1]) }); return { ...s, e: [...s.e, ...A.map(([x, y, n, ax]) => ({ t: 'aster', x: 3 + x, y, w: n || 2, ax: ax || 0 }))] }; };
+export const drift = (w, A, ens = [], ex = []) => { const s = pit(w, [], { en: ens, ex, way: A.map(a => [3 + a[0] - .5, a[1] - 1]) }); return { ...s, e: [...s.e, ...A.map(([x, y, n, ax]) => ({ t: 'aster', x: 3 + x, y, w: n || 2, ax: ax || 0 }))] }; };
 /** 떠돌이 바위를 타고 높이 올라가 얻는 보물 */
 const climb = (id, ks = []) => ({ w: 24, p: [['rect', 11, 5, 14, 14, '#']], e: [{ t: 'aster', x: 6, y: 11, w: 2.4 }, { t: 'aster', x: 9, y: 8, w: 2 }, { t: 'crystal', id, x: 12, y: 1.6 }, ...ks.map((k, i) => ({ t: 'enemy', k, x: 17 + i * 3, y: k === 'saucer' ? 7 : 13 }))], way: [[4, 13], [5.5, 10], [8.5, 7], [12, 4], [18, 13], [23, 13]] });
 /** 바위 상자: 운석이 와서 깨 준다 */

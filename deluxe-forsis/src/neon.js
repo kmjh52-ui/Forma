@@ -139,9 +139,9 @@ export function drawNeonShot(g, s, t) {
 /* ---------- 구역 ---------- */
 const { flat, hill, pit, spike, vault, towers, attic, ride, battle, box, secret, star, end } = S, note = (x, s) => ({ t: 'sign', x, y: 8.6, s });
 /** 차 지붕 타기. L = [시작, 끝, 줄, 빠르기, 간격(칸), 폭] (구덩이 왼쪽 끝이 0) */
-const lanes = (w, L, ens = [], ex = []) => { const s = pit(w, [], { en: ens, ex, way: L.map(a => [3 + a[0] + 3, a[2] - 1, 'lane', 3 + a[1] - (a[1] > w ? 3 : 5)]) }); return { ...s, w: w + 8, open: true, way: [...s.way.slice(0, -1), [w + 6, 13]], e: [...s.e, ...L.map(([x, x1, y, sp, gap, wd]) => ({ t: 'lane', x: 3 + x, x1: 3 + x1, y, sp, gap, w: wd }))] }; };
+export const lanes = (w, L, ens = [], ex = []) => { const s = pit(w, [], { en: ens, ex, way: L.map(a => [3 + a[0] + 3, a[2] - 1, 'lane', 3 + a[1] - (a[1] > w ? 3 : 5)]) }); return { ...s, w: w + 8, open: true, way: [...s.way.slice(0, -1), [w + 6, 13]], e: [...s.e, ...L.map(([x, x1, y, sp, gap, wd]) => ({ t: 'lane', x: 3 + x, x1: 3 + x1, y, sp, gap, w: wd }))] }; };
 /** 쌩쌩 차도: R = [시작, 끝, 방향, 주기, 어긋남] */
-const road = (w, R, ks = [], ex = []) => { const s = flat(w, ks, ex); return { ...s, open: true, e: [...s.e, note(1, '빨간 화살표가 보이면 차가 와요!'), ...R.map(([x, x1, dir, per, ph]) => ({ t: 'rush', x, x1, dir, per, ph }))] }; };
+export const road = (w, R, ks = [], ex = []) => { const s = flat(w, ks, ex); return { ...s, open: true, e: [...s.e, note(1, '빨간 화살표가 보이면 차가 와요!'), ...R.map(([x, x1, dir, per, ph]) => ({ t: 'rush', x, x1, dir, per, ph }))] }; };
 const beam = (x, y, h = 2) => ({ t: 'beam', x, y, h });
 export const STAGE34 = {
   '3-4': { id: '3-4', name: '네온 도시', crystals: 5, areas: {
