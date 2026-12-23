@@ -38,7 +38,7 @@ export function jailProps(C) {
     },
     draw(g, x, w, t) {
       const see = X => X > x - 50 && X < x + w + 50; for (const c of W.fbc) if (!c.need && see(c.x)) { g.strokeStyle = 'rgba(170,200,250,.16)'; g.lineWidth = 1.6; g.setLineDash([3, 9]); g.lineDashOffset = -(W.tc || 0); for (const d of [-1, 1]) { g.beginPath(); g.moveTo(c.x + d * (c.L + 4), -20); g.lineTo(c.x + d * (c.L + 4), 290); g.stroke(); } g.setLineDash([]); }
-      for (const q of W.asts) if (q.fb && see(q.x)) q.nd ? needle(g, q) : box(g, q, t);
+      for (const q of W.asts) if (q.fb && !q.br && see(q.x)) q.nd ? needle(g, q) : box(g, q, t);
       for (const q of W.bells) if (see(q.x)) bell(g, q, t);
     },
     drawFront(g, x, w, t) {

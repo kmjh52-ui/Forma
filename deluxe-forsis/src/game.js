@@ -12,6 +12,7 @@ import { stormProps, STAGE29 } from './storm.js';
 import { moonProps, drawHoles, STAGE31 } from './moon.js';
 import { MORE_AI } from './world3.js';
 import { jailProps, STAGE46 } from './jail.js';
+import { duskProps, STAGE47 } from './dusk.js';
 import { starProps, STAGE45 } from './star.js';
 import { ruinProps, STAGE44 } from './ruin.js';
 import { orbProps, STAGE43 } from './orb.js';
@@ -202,6 +203,9 @@ const Sound = (() => {
     jail46: { bpm: 120,
       mel: [69,0,0,76,75,0,76,0, 72,0,0,69,0,0,68,0, 69,0,0,77,76,0,74,0, 71,0,68,0,64,0,0,0],
       bass: [45,57,45,57,45,57,45,57, 41,53,41,53,41,53,41,53, 38,50,38,50,38,50,38,50, 40,52,40,52,40,52,40,52] },
+    dusk47: { bpm: 96,
+      mel: [64,0,0,0,71,0,0,0, 69,0,67,0,66,0,0,0, 64,0,0,0,67,0,0,0, 66,0,0,0,59,0,0,0],
+      bass: [40,0,47,0,40,0,47,0, 36,0,43,0,36,0,43,0, 33,0,40,0,33,0,40,0, 35,0,42,0,35,0,42,0] },
     star45: { bpm: 104,
       mel: [76,0,0,72,0,0,79,0, 77,0,0,74,0,0,71,0, 72,0,0,69,0,0,76,0, 74,0,71,0,67,0,0,0],
       bass: [48,0,55,0,52,0,55,0, 50,0,57,0,53,0,57,0, 45,0,52,0,48,0,52,0, 43,0,50,0,47,0,50,0] },
@@ -928,7 +932,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42, STAGE43, STAGE44, STAGE45, STAGE46);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42, STAGE43, STAGE44, STAGE45, STAGE46, STAGE47);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -1171,7 +1175,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 600, w: 56, h: 46 }, giant: { name: '옛 공장 거인', hp: 560, w: 46, h: 42 }, starking: { name: '작은 별의 왕', hp: 620, w: 40, h: 40 }, warden: { name: '시간의 간수', hp: 640, w: 42, h: 62 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 600, w: 56, h: 46 }, giant: { name: '옛 공장 거인', hp: 560, w: 46, h: 42 }, starking: { name: '작은 별의 왕', hp: 620, w: 40, h: 40 }, warden: { name: '시간의 간수', hp: 640, w: 42, h: 62 }, twins: { name: '어둠 쌍둥이', hp: 600, w: 34, h: 34 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1931,7 +1935,7 @@ function icicles(n) {
 const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, orbProps, ruinProps, starProps, jailProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, orbProps, ruinProps, starProps, jailProps, duskProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -1946,7 +1950,12 @@ function updateBoss() {
   const U = { snow: updateSnowBoss, cactus: updateCactusBoss, magma: updateMagmaBoss, shroom: updateShroomBoss, thunder: updateThunderBoss, ghost: updateGhostBoss, knight: updateKnightBoss, crystal: updateCrystalBoss, ...SEAB };
   (U[b.k] || updateDummyBoss)(b);
 }
+/** 총알이 보스(또는 쌍둥이의 다른 쪽)에 닿았나 */
+function onBoss(s) { const b = W.boss, w = W.twin; if (!b) return false; if (!b.duo) return overlap(s, b); b.hitO = !(b.down > 0) && overlap(s, b) ? b : w && !(w.down > 0) && overlap(s, w) ? w : null; return !!b.hitO; }
 function hitBoss(dmg, big = 1) {
+  if (W.boss && W.boss.duo) {   // 쌍둥이: 저마다 체력이 따로다
+    const b = W.boss, o = b.hitO; if (!o || b.dead || b.intro > 0) return false; const r = b.duo(dmg, big, o); if (!r) return false; b.hp = r.hp; sfx.hit(); Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(o), o.y - 16, String(r.d), '#ffe066'); if (b.hp <= 0) { b.dead = true; Loop.slowT = 90; sfx.boom(); toast('격파!'); W.eshots = []; } return true;
+  }
   const b = W.boss; if (!b || b.dead || b.intro > 0 || b.flash > 0 || b.under > 0) return false;
   if (b.guardT > 0) {   // 어둠 기사 막기 자세: 막고 곧 되받아친다
     b.guardT = 0; b.counter = 12; b.flash = 6; sfx.guard(); Loop.hitstop = Math.max(Loop.hitstop, 3);
@@ -2081,7 +2090,7 @@ function updateShots() {
     // 적 탄환 상쇄 (공기탄·유성탄·냉기·빔)
     if (s.k === 'cannon' && s.el === 'bomb' && s.life <= 0) explode(s);
     if (['puff', 'star', 'frost', 'wavebeam', 'slash', 'cannon', 'bubble'].includes(s.k)) for (const es of W.eshots) if (es.k === 'flame' && overlap(s, es)) { es.life = 0; FX.burst(cx(es), cy(es), s.k === 'frost' ? '#bfeeff' : '#ffb347', 6); }
-    if (W.boss && s.dmg > 0 && s.life > 0 && !s.hits.has('boss') && overlap(s, W.boss)) { const B = W.boss; if (hitBoss(s.dmg, s.big && s.k === 'scrap' ? 2 : 1)) { s.hits.add('boss'); impact(clamp(cx(s), B.x, B.x + B.w), clamp(cy(s), B.y, B.y + B.h), Math.sign(s.vx || P.face) || 1, s.dmg, s.el || (s.k === 'flame' || s.k === 'burn' ? 'fire' : P.ability)); if (!s.pierce) s.life = 0; } }
+    if (W.boss && s.dmg > 0 && s.life > 0 && !s.hits.has('boss') && onBoss(s)) { const B = W.boss.hitO || W.boss; if (hitBoss(s.dmg, s.big && s.k === 'scrap' ? 2 : 1)) { s.hits.add('boss'); impact(clamp(cx(s), B.x, B.x + B.w), clamp(cy(s), B.y, B.y + B.h), Math.sign(s.vx || P.face) || 1, s.dmg, s.el || (s.k === 'flame' || s.k === 'burn' ? 'fire' : P.ability)); if (!s.pierce) s.life = 0; } }
     if (s.x < -50 || s.x > W.map.pw + 50) s.life = 0;
   }
   for (const s of W.shots) if (s.k === 'star' && s.life <= 0 && !s.banged) { s.banged = true; FX.add({ k: 'bang', x: cx(s), y: cy(s), r: s.w, life: 22, max: 22 }); if (s.x > -40 && s.x < W.map.pw + 40) sfx.boom(); }
@@ -2108,7 +2117,7 @@ function updateIceCube(s) {
   }
   s.life = Math.max(s.life, 60);
   for (const e of W.enemies) if (!e.dead && !s.hits.has(e) && overlap(s, e)) { s.hits.add(e); damageEnemy(e, s.dmg, Math.sign(s.vx)); }
-  if (W.boss && !s.hits.has('boss') && overlap(s, W.boss)) { if (hitBoss(s.dmg, s.big && s.k === 'scrap' ? 2 : 1)) { s.hits.add('boss'); s.life = 0; FX.burst(cx(s), cy(s), '#bfeeff', 12, 2.2); } }
+  if (W.boss && !s.hits.has('boss') && onBoss(s)) { if (hitBoss(s.dmg, s.big && s.k === 'scrap' ? 2 : 1)) { s.hits.add('boss'); s.life = 0; FX.burst(cx(s), cy(s), '#bfeeff', 12, 2.2); } }
 }
 
 /* =========================================================
