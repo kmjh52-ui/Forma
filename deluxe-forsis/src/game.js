@@ -11,6 +11,7 @@ import { palaceProps, STAGE28 } from './palace.js';
 import { stormProps, STAGE29 } from './storm.js';
 import { moonProps, drawHoles, STAGE31 } from './moon.js';
 import { MORE_AI } from './world3.js';
+import { starProps, STAGE45 } from './star.js';
 import { ruinProps, STAGE44 } from './ruin.js';
 import { orbProps, STAGE43 } from './orb.js';
 import { flipProps, STAGE42 } from './flip.js';
@@ -197,6 +198,9 @@ const Sound = (() => {
     mirror: { bpm: 126,
       mel: [72,76,79,0,83,0,79,0, 71,74,79,0,81,79,78,0, 69,72,76,0,81,0,76,0, 77,76,74,72,71,0,67,0],
       bass: [48,0,55,48,0,55,48,0, 43,0,50,43,0,50,43,0, 45,0,52,45,0,52,45,0, 41,0,48,41,43,0,50,43] },
+    star45: { bpm: 104,
+      mel: [76,0,0,72,0,0,79,0, 77,0,0,74,0,0,71,0, 72,0,0,69,0,0,76,0, 74,0,71,0,67,0,0,0],
+      bass: [48,0,55,0,52,0,55,0, 50,0,57,0,53,0,57,0, 45,0,52,0,48,0,52,0, 43,0,50,0,47,0,50,0] },
     ruin44: { bpm: 132,
       mel: [64,0,64,67,0,64,71,0, 69,0,69,72,0,71,67,0, 62,0,62,65,0,62,69,0, 71,0,68,0,64,0,0,0],
       bass: [40,40,0,40,43,0,40,0, 45,45,0,45,48,0,45,0, 38,38,0,38,41,0,38,0, 40,0,44,0,47,0,40,0] },
@@ -423,7 +427,7 @@ const FX = { list: [],
 const Cam = { x: 0, y: 0, sx: 0, sy: 0, t: 0, d: 1, a: 0,
   snap(p, map) { this.x = cx(p) - view.vw * .45; this.y = cy(p) - view.vh * .55; this.clamp(map); },
   follow(p, map) {
-    this.x += (cx(p) - view.vw * .45 + p.face * 26 - this.x) * .1;
+    this.x += (cx(p) - view.vw * .45 + (p.pl ? 0 : p.face) * 26 - this.x) * .1;
     this.y += (cy(p) - view.vh * .55 - this.y) * .08; this.clamp(map);
     if (this.t > 0) { this.t--; const k = this.a * this.t / this.d; this.sx = rnd(-k, k); this.sy = rnd(-k, k); } else this.sx = this.sy = 0;
   },
@@ -920,7 +924,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42, STAGE43, STAGE44);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41, STAGE42, STAGE43, STAGE44, STAGE45);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -1162,7 +1166,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 600, w: 56, h: 46 }, giant: { name: '옛 공장 거인', hp: 560, w: 46, h: 42 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, crook: { name: '뒤틀린 허수아비', hp: 540, w: 34, h: 52 }, jellyq: { name: '별빛 해파리', hp: 600, w: 56, h: 46 }, giant: { name: '옛 공장 거인', hp: 560, w: 46, h: 42 }, starking: { name: '작은 별의 왕', hp: 620, w: 40, h: 40 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1922,7 +1926,7 @@ function icicles(n) {
 const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, orbProps, ruinProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, flipProps, orbProps, ruinProps, starProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -2006,7 +2010,7 @@ function updateEShots() {
    11. 플레이어 공격(투사체/판정)
    ========================================================= */
 // shot: { k, x,y,w,h, vx,vy, g, life, dmg, breaks:[타일코드], pierce, follow:{ox,oy}, wallStop, hits:Set, tick }
-function shot(o) { const s = Object.assign({ vx: 0, vy: 0, g: 0, life: 20, dmg: 10, breaks: [4], pierce: false, wallStop: true, tick: 0, hits: new Set(), t: 0 }, o); W.shots.push(s); return s; }
+function shot(o) { const s = Object.assign({ vx: 0, vy: 0, g: 0, life: 20, dmg: 10, breaks: [4], pierce: false, wallStop: true, tick: 0, hits: new Set(), t: 0 }, o); if (P && P.pl && !s.follow && Math.hypot(cx(s) - cx(P), cy(s) - cy(P)) < 64) { const [X, Y] = W.starTurn(P, cx(s), cy(s)), c = Math.cos(P.pa), n = Math.sin(P.pa), vx = s.vx, vy = s.vy; s.x = X - s.w / 2; s.y = Y - s.h / 2; s.vx = vx * c - vy * n; s.vy = vx * n + vy * c; s.ra = P.pa; } W.shots.push(s); return s; }
 function breakTile(x, y) {
   const v = W.map.get(x, y);
   W.map.set(x, y, 0); repaintTiles(x, y); FX.burst(x * T + 8, y * T + 8, TILE_COL[v] || '#fff', 8, 2); sfx.break();
@@ -2031,7 +2035,7 @@ function updateShots() {
       if (s.t % 3 === 0) FX.add({ x: fx + rnd(-30, 30), y: fy + rnd(-30, 30), vx: 0, vy: 0, life: 14, max: 14, k: 'star', r: 1.4, c: '#c9a0ff' });
     }
     if (s.k === 'star' && (s.lv || 1) >= 2 && s.t % (6 - Math.min(4, s.lv)) === 0) { const L = STAR_LV[s.lv]; FX.add({ x: cx(s) + rnd(-s.w / 3, s.w / 3), y: cy(s) + rnd(-s.h / 3, s.h / 3), vx: -s.vx * .2, vy: rnd(-.6, .6), life: 18, max: 18, k: 'star', r: 1 + s.lv * .4, c: L.col }); }
-    if (s.follow) { s.x = P.x + P.w / 2 + s.follow.ox * P.face - s.w / 2; s.y = P.y + s.follow.oy; }
+    if (s.follow) { s.x = P.x + P.w / 2 + s.follow.ox * P.face - s.w / 2; s.y = P.y + s.follow.oy; if (P.pl) { const [X, Y] = W.starTurn(P, cx(s), cy(s)); s.x = X - s.w / 2; s.y = Y - s.h / 2; s.ra = P.pa; } }
     else if (s.k !== 'field') {
       if (s.k === 'boomerang' && s.t > 22) { const dx = cx(P) - cx(s), dy = cy(P) - cy(s), d = Math.hypot(dx, dy) || 1; s.vx += dx / d * .5; s.vy += dy / d * .5; s.vx *= .94; s.vy *= .94; if (d < 12) { s.life = 0; } }
       s.vy += s.g; s.x += s.vx; s.y += s.vy;
@@ -2134,8 +2138,8 @@ function swim(p, inp, dir) {
   else if (inp.pressed('up')) { const d = W.doors.find(d => overlap(p, d)); if (d) goDoor(d.to); }
 }
 function updatePlayer() {
-  const p = P, inp = Input, map = W.map;
-  const dir = (inp.held.right ? 1 : 0) - (inp.held.left ? 1 : 0);
+  const p = P, inp = Input, map = W.map, pz = W.starBegin(p), dir0 = (inp.held.right ? 1 : 0) - (inp.held.left ? 1 : 0);
+  const dir = pz ? W.starDir(p, dir0) : dir0;
   const wasOn = p.on;
   p.t++;
   if (p.inv > 0) p.inv--;
@@ -2268,7 +2272,7 @@ function updatePlayer() {
       if (p.on && map.get(Math.floor(cx(p) / T), Math.floor((p.y + p.h + 1) / T)) === 2 && inp.pressed('a')) { p.drop = 8; p.y += 1; p.on = false; }
       else { p.state = 'slide'; p.slideT = 22; sfx.slide(); shot({ k: 'slide', follow: { ox: 6, oy: 3 }, w: 14, h: 8, life: 22, dmg: 14, breaks: [4], pierce: true, wallStop: false }); }
     } else if (p.buf && p.coy) jump();
-    else if (inp.pressed('a') && !p.on && p.airJ > 0) {   // 2단 점프 (윙은 3단). 날아다니지는 않는다
+    else if (inp.pressed('a') && !p.on && p.airJ > 0 && !(p.swT > 0)) {   // 2단 점프 (윙은 3단). 날아다니지는 않는다
       p.airJ--; p.vy = full() ? PH.jumpFull : PH.jump2; p.buf = 0; p.djT = 20; p.sqx = .8; p.sqy = 1.25; sfx.flap();
       for (const d of [-1, 1]) FX.add({ x: cx(p) + d * 3, y: p.y + p.h, vx: d * 1.4, vy: .4, life: 14, max: 14, r: 3, c: 'rgba(255,255,255,.85)', k: 'puff' });
       if (p.ability === 'wing') for (let i = 0; i < 3; i++) FX.add({ x: cx(p) + rnd(-6, 6), y: p.y + p.h, vx: rnd(-1, 1), vy: rnd(.3, 1), life: 26, max: 26, r: 1.6, c: '#ffffff', k: 'star' });
@@ -2288,7 +2292,7 @@ function updatePlayer() {
   if (p.state !== 'normal') p.crouch = false;
   if (W.gk < 1 && !p.swim && !['plunge', 'dive', 'stone'].includes(p.state)) { grav *= W.gk; maxFall *= W.gk + .06; }   // 낮은 중력
   p.vy = Math.min(maxFall, p.vy + grav);
-  moveX(map, p); moveY(map, p, p.drop > 0 || p.swim && inp.held.down);
+  if (pz) { if (!p.swim) p.vy += grav * (p.pl.g - 1); W.starMove(p); } else { moveX(map, p); moveY(map, p, p.drop > 0 || p.swim && inp.held.down); }
   if (W.irons.length) magCling(p, dir);
   if (p.swim && !p.orb && !(p.leap > 0) && p.vy <= 0 && p.y + 7 < top) { p.y = top - 5.9; p.vy = 0; p.face_ = 1; }   // 물 위로는 얼굴만 내민다
   if (p.swim && !p.orb && p.wall && dir === p.wall && p.y < top + 6 && p.state === 'normal') { p.vy = PH.jump; p.leap = 24; sfx.jump(); }   // 물가에서 앞으로 밀면 저절로 올라선다
@@ -2330,17 +2334,18 @@ function updatePlayer() {
 function doInhale() {
   const p = P, mx = p.face > 0 ? p.x + p.w : p.x, my = p.y + 7;
   const zone = { x: p.face > 0 ? mx : mx - 76, y: my - 22, w: 76, h: 44 };
+  const [mX, mY] = p.pl ? W.starTurn(p, mx, my) : [mx, my], LZ = o => { if (!p.pl) return o; const [X, Y] = W.starTurn(p, cx(o), cy(o), -1); return { x: X - o.w / 2, y: Y - o.h / 2, w: o.w, h: o.h }; };
   p.inhT++;
-  if (p.inhT % 2 === 0) FX.wind(mx, my, p.face);
+  if (p.inhT % 2 === 0) FX.wind(mX, mY, p.face * (p.pl && Math.cos(p.pa) < 0 ? -1 : 1));
   if (p.inhT % 14 === 0) sfx.inhale();
   const pull = o => {
-    const dx = mx - cx(o), dy = my - cy(o), d = Math.hypot(dx, dy) || 1, sp = 1.4 + Math.max(0, 76 - d) * .06;
+    const dx = mX - cx(o), dy = mY - cy(o), d = Math.hypot(dx, dy) || 1, sp = 1.4 + Math.max(0, 76 - d) * .06;
     o.x += dx / d * Math.min(sp, d); o.y += dy / d * Math.min(sp, d); o.sucked = 2;
     return d < 11;
   };
-  for (const e of W.enemies) if (!e.dead && !e.big && overlap(zone, e)) { if (pull(e)) { e.dead = true; capture(e.d.ab); } }
-  for (const s of W.eshots) if (s.inh && s.life > 0 && overlap(zone, s)) { s.vx *= .6; s.vy *= .6; if (pull(s)) { s.life = 0; capture(null); } }
-  for (const it of W.items) if (!it.dead && it.inh && overlap(zone, it)) { if (pull(it)) { it.dead = true; capture(it.content); } }
+  for (const e of W.enemies) if (!e.dead && !e.big && overlap(zone, LZ(e))) { if (pull(e)) { e.dead = true; capture(e.d.ab); } }
+  for (const s of W.eshots) if (s.inh && s.life > 0 && overlap(zone, LZ(s))) { s.vx *= .6; s.vy *= .6; if (pull(s)) { s.life = 0; capture(null); } }
+  for (const it of W.items) if (!it.dead && it.inh && overlap(zone, LZ(it))) { if (pull(it)) { it.dead = true; capture(it.content); } }
   // 가까운 별 블록은 떼어내서 빨아들인다
   const near = { x: p.face > 0 ? mx : mx - 44, y: my - 14, w: 44, h: 28 };
   tilesIn(near, (x, y) => { if (W.map.get(x, y) === 4) { W.map.set(x, y, 0); repaintTiles(x, y); W.items.push(item('block', x * T + 2, y * T + 2)); FX.burst(x * T + 8, y * T + 8, '#ffd84a', 4, 1); } });
@@ -2668,7 +2673,7 @@ function hurtPlayer(dmg, fromX, force) {
     FX.text(cx(p), p.y - 4, '가드', '#9fe8ff');
   } else {
     p.hp -= dmg; p.inv = 90; p.state = 'hurt'; p.hurtT = 22;
-    p.vx = (Math.sign(cx(p) - fromX) || -p.face) * 2.4; p.vy = -3.6;
+    p.vx = (Math.sign(cx(p) - fromX) || -p.face) * 2.4 * (p.pl && Math.cos(p.pa) < 0 ? -1 : 1); p.vy = -3.6;
     Loop.hitstop = 6; Cam.shake(3, 12); sfx.hurt(); FX.stars(cx(p), cy(p), 5, '#ff9a9a');
     if (p.mouth.length) p.mouth = [];
     if (p.ability && dmg >= 10) dropAbility(Math.sign(cx(p) - fromX) * 1.8 || 1.8);
@@ -4252,7 +4257,8 @@ function heroTinted(n, ab) {
 // 2단 점프 때 한 바퀴 공중제비 (앞으로 돈다)
 const swimPose = p => p.swim && p.state === 'normal' && p.mouth.length === 0;
 const swimRot = p => { const v = Math.hypot(p.vx, p.vy), a = v > .5 ? clamp(Math.atan2(p.vy, Math.abs(p.vx) + .4), -1.2, 1.2) + (v > 2 ? .95 : .7) : .12 + Math.sin(p.t * .05) * .06; p.swA = (p.swA || 0) + (a - (p.swA || 0)) * .16; return p.face * p.swA; };
-const flipRot = p => swimPose(p) ? swimRot(p) : p.djT > 0 && p.state === 'normal' && !p.on ? p.face * (1 - p.djT / 20) * Math.PI * 2 : 0;
+const flipRot = p => (p.pl ? p.pa : 0) + flipRot0(p);
+const flipRot0 = p => swimPose(p) ? swimRot(p) : p.djT > 0 && p.state === 'normal' && !p.on ? p.face * (1 - p.djT / 20) * Math.PI * 2 : 0;
 function drawAtlas(n, x, y, w, flip, alpha = 1, rot = 0) {
   const F = HERO_HD.frames[n]; if (!F || !himgOK) return false; const h = w * F.h / F.w;
   G0.save(); G0.globalAlpha = alpha; G0.translate(x, y); if (rot) G0.rotate(rot); if (flip) G0.scale(-1, 1); G0.drawImage(HIMG, F.x, F.y, F.w, F.h, -w / 2, -h / 2, w, h); G0.restore(); return true;
@@ -4612,6 +4618,7 @@ function designFront(ab, s, p, t, hand) {
 
 function drawBigBar(e) { const F = RR.fx, w = 34, x = cx(e) - w / 2, y = e.y - 12; F.rect(x - 1, y - 1, w + 2, 5, 0x0a1622, .8); F.rect(x, y, w * Math.max(0, e.hp / e.maxHp), 3, 0xff8a3a, 1); }
 function drawEnemyHDw(e) {
+  if (e.rot) { const r = e.rot; G0.save(); G0.translate(cx(e), cy(e)); G0.rotate(r); G0.translate(-cx(e), -cy(e)); e.rot = 0; drawEnemyHDw(e); e.rot = r; G0.restore(); return; }
   if (e.flip) { G0.save(); G0.translate(0, 2 * cy(e)); G0.scale(1, -1); e.flip = false; drawEnemyHDw(e); e.flip = true; G0.restore(); return; }
   const fl = e.flash > 0 && e.flash % 2;
   if (fl) G0.globalAlpha = .45;
@@ -4675,7 +4682,7 @@ function renderHD() {
     if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) { const f = P.fs === undefined || P.fs > .98 ? 1 : Math.abs(P.fs) < .12 ? .12 : P.fs; if (f !== 1) { G0.save(); G0.translate(0, cy(P)); G0.scale(1, f); G0.translate(0, -cy(P)); drawKarbai(P); G0.restore(); } else drawKarbai(P); }
     PROP.drawFront(G0, camX, vw, Loop.frame);
     drawHint();
-    for (const s of W.shots) { SO(); drawShot(s); }
+    for (const s of W.shots) { SO(); if (s.ra) { G0.save(); G0.translate(cx(s), cy(s)); G0.rotate(s.ra); G0.translate(-cx(s), -cy(s)); drawShot(s); G0.restore(); } else drawShot(s); }
     SO();
     drawFX();
     if (SEA) { G0.globalCompositeOperation = 'source-over'; drawFlows(); drawSeaFront(G0, SEA, camX, camY, vw, vh, W.sea, Loop.frame); drawInk(camX, camY, vw, vh); PROP.drawDark(G0, camX, camY, vw, vh, Loop.frame); } else { drawAmbient(th, camX, camY); if (W.area.dark) PROP.drawDark(G0, camX, camY, vw, vh, Loop.frame); }
