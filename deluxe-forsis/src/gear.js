@@ -17,7 +17,7 @@ export function gearProps(C) {
   return {
     reset() { W.wheels = []; W.presses = []; W.saws = []; W.pressHit = null; W.conv = 0; },
     add(e, x, y) {
-      if (e.t === 'wheel') { const R = (e.R || 4) * T, n = e.n || 4, d = e.dir || 1, per = e.per || 440, q = { x, y, R, n, d, per }; W.wheels.push(q); for (let i = 0; i < n; i++) W.asts.push({ crane: true, wheel: q, x, y, x0: x, y0: y - R, L: 1.25 * T, dip: 0, px: x, path: f => { const a = i * TAU / n + d * f * TAU / per; return [x + Math.cos(a) * R, y + Math.sin(a) * R]; } }); }
+      if (e.t === 'wheel') { const R = (e.R || 4) * T, n = e.n || 4, d = e.dir || 1, per = e.per || 440, q = { x, y, R, n, d, per, mt: e.mt }; W.wheels.push(q); for (let i = 0; i < n; i++) W.asts.push({ crane: true, wheel: q, x, y, x0: x, y0: y - R, L: 1.25 * T, dip: 0, px: x, path: f => { const a = i * TAU / n + d * (e.mt ? W.mc : f) * TAU / per; return [x + Math.cos(a) * R, y + Math.sin(a) * R]; } }); }
       else if (e.t === 'press') { const w = (e.w || 3) * T; W.presses.push({ x0: x, x1: x + w, top: y, y, st: 0, t: -(e.ph || 0), per: e.per || 170, lure: !!e.lure, gy: 0, cool: 0 }); }
       else if (e.t === 'saw') W.saws.push({ xa: x, ya: y, xb: (e.x1 === undefined ? e.x : e.x1) * T, yb: (e.y1 === undefined ? e.y : e.y1) * T, per: e.per || 200, ph: e.ph || 0, x, y, r: e.r || 12 });
       else return false; return true;
@@ -49,7 +49,7 @@ export function gearProps(C) {
       lay(.4, 190, (X, i) => { g.fillStyle = '#2a2f50'; g.fillRect(X, y - 2, 14, h + 4); g.fillStyle = '#3a4068'; g.fillRect(X + 2, y - 2, 3, h + 4); g.fillStyle = '#2a2f50'; g.fillRect(X - 4, 118, 22, 7); g.fillRect(X, 190 - HS(i, 6) * 30, 190, 9); g.fillStyle = '#4a527e'; g.fillRect(X, 191 - HS(i, 6) * 30, 190, 2); if (HS(i, 7) < .5) { const u = (t * .01 + i * .3) % 1; g.fillStyle = `rgba(230,230,250,${.35 * (1 - u)})`; g.beginPath(); g.arc(X + 60 + u * 16, 184 - HS(i, 6) * 30 - u * 46, 5 + u * 12, 0, TAU); g.fill(); } });
     },
     draw(g, x, w, t) {
-      const see = X => X > x - 120 && X < x + w + 120; for (const q of W.wheels) if (see(q.x)) wheel(g, q, W, t);
+      const see = X => X > x - 120 && X < x + w + 120; for (const q of W.wheels) if (see(q.x)) wheel(g, q, W, q.mt ? W.mc : t);
       for (const q of W.saws) if (see(q.x)) { g.strokeStyle = '#12121f'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(q.xa, q.ya); g.lineTo(q.xb + .1, q.yb); g.stroke(); g.strokeStyle = '#6a749a'; g.lineWidth = 2; g.stroke(); cog(g, q.x, q.y, q.r + 1.5, 12, t * .3, '#e4ecfa', OL, 1.5, .28); g.fillStyle = '#ff5a4a'; g.beginPath(); g.arc(q.x, q.y, 3.4, 0, TAU); g.fill(); g.stroke(); }
       for (const q of W.presses) if (see(q.x0)) { const c = q.arm > 0 ? '#ffd23a' : q.st === 1 || q.st === 2 ? '#ff5a4a' : '#8a7a4a', gy = q.gy || (q.gy = floorAt(q)); if (q.lure) { const d = q.arm > 0 || q.st ? 2 : 6; g.strokeStyle = OL; g.lineWidth = 1.6; g.fillStyle = c === '#8a7a4a' ? '#ffd23a' : c; g.beginPath(); g.roundRect(q.x0 + 4, gy - d, q.x1 - q.x0 - 8, d + 1, [3, 3, 0, 0]); g.fill(); g.stroke(); if (!q.arm && !q.st && !q.cool) { const Y = gy - 20 + Math.sin(t * .1) * 3, X = (q.x0 + q.x1) / 2; g.fillStyle = '#ffe066'; g.beginPath(); g.moveTo(X - 6, Y - 6); g.lineTo(X + 6, Y - 6); g.lineTo(X, Y + 3); g.closePath(); g.fill(); g.stroke(); } } g.fillStyle = c; g.globalAlpha = q.arm > 0 || q.st === 1 ? .6 + .4 * Math.sin(t * .5) : .55; for (let X = q.x0; X < q.x1 - 2; X += 8) { g.beginPath(); g.moveTo(X, gy + 4); g.lineTo(X + 4, gy); g.lineTo(X + 8, gy); g.lineTo(X + 4, gy + 4); g.fill(); } g.globalAlpha = 1; }
     },
