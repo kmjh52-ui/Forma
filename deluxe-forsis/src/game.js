@@ -11,6 +11,7 @@ import { palaceProps, STAGE28 } from './palace.js';
 import { stormProps, STAGE29 } from './storm.js';
 import { moonProps, drawHoles, STAGE31 } from './moon.js';
 import { MORE_AI } from './world3.js';
+import { skyProps, STAGE41 } from './sky.js';
 import { throneProps, SHADE, STAGE39 } from './throne.js';
 import { keepProps, STAGE38 } from './keep.js';
 import { forestProps, STAGE37 } from './forest.js';
@@ -193,6 +194,9 @@ const Sound = (() => {
     mirror: { bpm: 126,
       mel: [72,76,79,0,83,0,79,0, 71,74,79,0,81,79,78,0, 69,72,76,0,81,0,76,0, 77,76,74,72,71,0,67,0],
       bass: [48,0,55,48,0,55,48,0, 43,0,50,43,0,50,43,0, 45,0,52,45,0,52,45,0, 41,0,48,41,43,0,50,43] },
+    nox1: { bpm: 138,
+      mel: [57,0,64,0,69,0,72,71, 69,0,64,0,65,0,64,0, 62,0,69,0,74,0,77,76, 74,0,71,0,68,0,64,0],
+      bass: [33,45,33,45,33,45,40,45, 29,41,29,41,29,41,36,41, 38,50,38,50,38,50,45,50, 28,40,28,40,28,40,32,40] },
     throne39: { bpm: 112,
       mel: [64,0,67,71,0,76,74,0, 72,0,71,67,0,64,0,0, 64,0,67,72,0,79,78,0, 76,74,72,71,67,0,63,0],
       bass: [40,52,47,52,40,52,47,52, 36,48,43,48,36,48,43,48, 33,45,40,45,33,45,40,45, 35,47,42,47,35,47,39,47] },
@@ -338,7 +342,7 @@ Save.load();
 // 갑옷 조각: 1세계 스테이지를 깬 만큼 가진다 (조각 k = 1-(k+1)). 세 개마다 최대 체력 +10
 const kitMask = w => PARTS.slice(w * 9, w * 9 + 9).reduce((m, q, k) => m | ((Save.data.stages[q.id] || {}).clear ? 1 << k : 0), 0);
 const armorOf = () => PARTS.slice(0, 9).reduce((m, q, k) => m | ((Save.data.stages[q.id] || {}).clear ? 1 << k : 0), 0);
-const hpOf = mask => 100 + 10 * Math.floor(popcount(mask) / 3);
+const hpOf = mask => 100 + 10 * Math.floor(popcount(mask) / 3), hpNow = () => hpOf(armorMask) + 5 * Math.floor(popcount(kitMask(3) & 255) / 2);   // 4세계: 빛 조각 두 개마다 +5
 let armorMask = armorOf();
 
 /* =========================================================
@@ -904,7 +908,7 @@ const STAGES = {
   } }
 };
 extendStages(STAGES);
-Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39);
+Object.assign(STAGES, WORLD2, STAGE22, STAGE23, STAGE24, STAGE25, STAGE26, STAGE27, STAGE28, STAGE29, STAGE31, STAGE32, STAGE33, STAGE34, STAGE35, STAGE36, STAGE37, STAGE38, STAGE39, STAGE41);
 const STAGE_ORDER = Object.keys(STAGES);
 const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 
@@ -1146,7 +1150,7 @@ function groundSlam(x, y, pw = 1) {
    ========================================================= */
 const BOSS_KIND = { dummy: { name: '포대 허수아비', hp: 260 }, snow: { name: '눈덩이 대장', hp: 300 }, cactus: { name: '선인장 장군', hp: 320 }, magma: { name: '마그마 골렘', hp: 340 },
   shroom: { name: '버섯 왕', hp: 340 }, thunder: { name: '천둥 구름', hp: 320, w: 40, h: 26 }, ghost: { name: '유령 마법사', hp: 330, w: 28, h: 38 }, knight: { name: '어둠 기사', hp: 440 },
-  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
+  crystal: { name: '수정 골렘', hp: 400, w: 36, h: 44 }, octo: { name: '문어 선장', hp: 300, w: 44, h: 42 }, crab: { name: '해적 유령 게', hp: 300, w: 40, h: 34 }, serpent: { name: '폭풍 바다뱀', hp: 310, w: 46, h: 36 }, mole: { name: '운석 두더지', hp: 350, w: 38, h: 42 }, scorp: { name: '고철 전갈', hp: 560, w: 60, h: 34 }, foreman: { name: '공장장 로봇', hp: 340, w: 42, h: 46 }, racer: { name: '네온 폭주족', hp: 420, w: 52, h: 36 }, core: { name: '고장 난 인공지능', hp: 440, w: 46, h: 40 }, witch: { name: '거울 마녀', hp: 440, w: 32, h: 44 }, wolf: { name: '그림자 늑대', hp: 820, w: 54, h: 34 }, guard38: { name: '마왕의 근위대장', hp: 580, w: 34, h: 58 }, shade: { name: '그림자 썬글라스맨', hp: 560, w: 24, h: 30 }, worm: { name: '별 먹는 벌레', hp: 680, w: 58, h: 60 }, guard: { name: '용궁 수문장', hp: 340, w: 46, h: 62 }, shark: { name: '태엽 상어', hp: 320, w: 62, h: 36 }, whale: { name: '북극 고래', hp: 320, w: 104, h: 58 }, angler: { name: '초롱 아귀', hp: 340, w: 56, h: 44 }, pearl: { name: '진주 조개 여왕', hp: 300, w: 56, h: 56 }, kelp: { name: '해초 거인', hp: 280, w: 46, h: 82 } };
 function makeBoss(k, x, yBottom) { const K = BOSS_KIND[k] || BOSS_KIND.dummy, bw = K.w || 34, bh = K.h || 44; return { k, name: K.name, x, y: yBottom - bh, w: bw, h: bh, vx: 0, vy: 0, hp: K.hp, max: K.hp, t: 0, flash: 0, face: -1, phase: 1, tele: 0, roll: 0, on: true, dead: false, deadT: 0, intro: 90 }; }
 // ── 보스 두뇌: 기술 고르기 ──
 // 보스마다 기술 목록이 있다. 쉬는 틈 → 기술 하나(예고 → 공격 → 빈틈)를 되풀이하고,
@@ -1906,7 +1910,7 @@ function icicles(n) {
 const SEAB = seaBosses({ W, Loop, item: (...a) => item(...a), P: () => P, vh: () => view.vh, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer, overlap, moveX: (...a) => moveX(...a), ABILITY });
 // 구역 장치 묶음: 같은 이름의 일을 차례로 시킨다
 const propSet = L => { const all = n => (...a) => { let r = false; for (const q of L) if (q[n]) r = q[n](...a) || r; return r; }; return { reset: all('reset'), skip: all('skip'), land: all('land'), update: all('update'), drawBack: all('drawBack'), draw: all('draw'), drawFront: all('drawFront'), drawDark: all('drawDark'), add: (...a) => L.some(q => q.add(...a)) }; };
-const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
+const PROP = propSet([seaProps, kelpProps, pearlProps, deepProps, iceProps, cityProps, palaceProps, stormProps, moonProps, scrapProps, gearProps, neonProps, stationProps, mirrorProps, forestProps, keepProps, throneProps, skyProps, () => ({ add: () => false, draw(g, x, w, t) { drawHoles(g, W, t); } })].map(f => f({ drawHero: o => drawKarbai(o), toast, shot, damageEnemy: (...a) => damageEnemy(...a), moveY: (...a) => moveY(...a), frame: () => Loop.frame, capture: a => capture(a), breakTile: (x, y) => breakTile(x, y), repaint: (x, y) => repaintTiles(x, y), Input, W, P: () => P, T, cx, cy, sfx, FX, Cam, rnd, clamp, overlap, item, hurtPlayer, spawnEnemy, ABILITY, bitCount: () => bitCount(), moveX, gotCrystal: id => Save.stage(W.stage.id).crystals.includes(id) })));
 function updateBoss() {
   const b = W.boss; if (!b) return;
   if (b.dead) {
@@ -2092,7 +2096,7 @@ const PH = { grav: .34, maxFall: 5.8, walk: 1.7, run: 3.0, acc: .28, airAcc: .2,
   jump: -6.3, jump2: -5.9, jumpFull: -5.2, cut: -2.4, coyote: 6, buffer: 7, hGrav: .12, hFall: 1.05, hFlap: -2.7, hRun: 1.25, fullRun: 1.25 };
 function makePlayer(x, y, old) {
   return { x, y, w: 12, h: 14, vx: 0, vy: 0, face: 1, on: false, state: 'normal', t: 0,
-    hp: old ? old.hp : hpOf(armorMask), maxHp: hpOf(armorMask), ability: old ? old.ability : null, mouth: [], crouch: false,
+    hp: old ? old.hp : hpNow(), maxHp: hpNow(), ability: old ? old.ability : null, mouth: [], crouch: false,
     coy: 0, buf: 0, inv: 0, candy: 0, sqx: 1, sqy: 1, anim: 0, topY: y, drop: 0, god: old ? old.god : false,
     inhT: 0, capT: 0, abT: 0, charge: 0, swT: 0, newAb: null, hurtT: 0, rollT: 0, slideT: 0, burnT: 0, stoneT: 0,
     spawn: { x, y }, safe: { x, y }, safeT: 0 };
@@ -2694,7 +2698,7 @@ function updateRescue() {
 }
 // 제목 화면의 갑옷 버튼: 모은 개수를 보여 주고, 새 조각을 아직 안 봤으면 반짝인다
 // 모음 화면은 갑옷부터, 2세계에 들어서면 방패도 함께 보여 준다
-const kitCount = () => 1 + ['2-1', '3-1'].filter(id => Save.data.unlocked.includes(id)).length, kitAll = () => KITS.reduce((n, _, w) => n + popcount(kitMask(w)), 0);
+const kitCount = () => 1 + ['2-1', '3-1', '4-1'].filter(id => Save.data.unlocked.includes(id)).length, kitAll = () => KITS.reduce((n, _, w) => n + popcount(kitMask(w)), 0);
 function armorButton() { const b = document.getElementById('bArmor'), w = kitCount() - 1, n = popcount(kitMask(w)), all = kitAll(); b.textContent = `${KITS[w].name} ${n}/9`; b.classList.toggle('new', all > (Save.data.armorTold || 0)); }
 function startAlbum(k = 0) { const kit = Math.floor(k / 9), sel = k % 9; album.kit = kit; album.kits = kitCount(); Save.data.armorTold = kitAll(); Save.write(); toastEl.classList.remove('show'); toTitle(); scene = 'album'; document.body.classList.add('story'); bPause.textContent = '닫기'; album.sel = sel; album.t = 0; album.mask = kitMask(kit); }
 const albumKit = w => { if (w < 0 || w >= album.kits || w === album.kit) return; album.kit = w; album.mask = kitMask(w); album.sel = 0; sfx.flap(); };

@@ -31,19 +31,32 @@ export const PARTS = [
   { id: '3-6', part: '칼날 뿌리', got: '칼날 뿌리를 되찾았어요!', who: '거울 미로 요정', say: '거울 속 네가 먼저 웃던걸?', bg: ['#2a2a5a', '#7a8ac8', '#e8f0ff', '#a8b0d8', '#5a6090'], pal: 'witch' },
   { id: '3-7', part: '칼날 가운데', got: '칼날 가운데를 되찾았어요!', who: '숲지기 하얀 늑대', say: '어둠 속에서도 길은 있단다.', bg: ['#0c1430', '#24405a', '#a0d8c0', '#3a5a5a', '#1e2e3a'], pal: 'wolf' },
   { id: '3-8', part: '칼끝', got: '칼끝을 되찾았어요!', who: '옛 솔라 근위대장', say: '수호기사는 탑 꼭대기에 있다. 서둘러라.', bg: ['#1a1030', '#4a2a60', '#e0a0a0', '#6a5a80', '#3a2e50'], pal: 'guard38' },
-  { id: '3-9', part: '달빛 보석', got: '달빛 보석을 되찾았어요!', who: '또 하나의 나', say: '이제 같이 가자.', bg: ['#0a0820', '#2a2060', '#c0c8ff', '#5a5a90', '#2a2a50'], pal: 'shade' }
+  { id: '3-9', part: '달빛 보석', got: '달빛 보석을 되찾았어요!', who: '또 하나의 나', say: '이제 같이 가자.', bg: ['#0a0820', '#2a2060', '#c0c8ff', '#5a5a90', '#2a2a50'], pal: 'shade' },
+  { id: '4-1', part: '첫째 빛 조각', got: '첫째 빛 조각을 얻었어요!', who: '별 씨앗 애벌레', say: '배가 고팠을 뿐이야. 별은 돌려줄게.', bg: ['#05050f', '#1c1a4a', '#5a4a90', '#e0a83a', '#3c3a66'], pal: 'worm' },
+  { id: '4-2', part: '둘째 빛 조각', got: '둘째 빛 조각을 얻었어요!', who: '꿈속의 허수아비', say: '거꾸로 보니 하늘도 밭 같구나!', bg: ['#2a5a4a', '#6ab07a', '#e8f0a0', '#5a8a4a', '#2a3a3a'], pal: 'crook' },
+  { id: '4-3', part: '셋째 빛 조각', got: '셋째 빛 조각을 얻었어요!', who: '별빛 해파리', say: '내 번개는 원래 길을 비추는 빛이야.', bg: ['#0a1a4a', '#2a5aa0', '#a0e0ff', '#3a6ab0', '#1a2a60'], pal: 'jellyq' },
+  { id: '4-4', part: '넷째 빛 조각', got: '넷째 빛 조각을 얻었어요!', who: '옛 공장 거인', say: '이제 서두르지 않을래. 같이 쉬자.', bg: ['#1a1a30', '#5a4a5a', '#ffc890', '#6a6a80', '#3a3a50'], pal: 'giant' },
+  { id: '4-5', part: '다섯째 빛 조각', got: '다섯째 빛 조각을 얻었어요!', who: '작은 별의 왕', say: '다시 빛나는 건 이렇게 따뜻하구나.', bg: ['#0a0820', '#3a2a5a', '#ffb87a', '#5a4a70', '#2a2040'], pal: 'starking' },
+  { id: '4-6', part: '여섯째 빛 조각', got: '여섯째 빛 조각을 얻었어요!', who: '시계탑 지기', say: '네 친구를 가둬서 미안해. 자, 문을 열게.', bg: ['#141a30', '#4a5a7a', '#ffe0a0', '#6a7a90', '#3a4458'], pal: 'warden' },
+  { id: '4-7', part: '일곱째 빛 조각', got: '일곱째 빛 조각을 얻었어요!', who: '별똥별 쌍둥이', say: '우리 둘이 함께면 하나도 안 무서워!', bg: ['#04040c', '#1a1a40', '#6a6ac0', '#3a3a70', '#1a1a38'], pal: 'twins' },
+  { id: '4-8', part: '여덟째 빛 조각', got: '여덟째 빛 조각을 얻었어요!', who: '하늘 문지기', say: '어서 와. 문은 늘 열려 있어야지.', bg: ['#0c0c24', '#3a3a7a', '#ffe8b0', '#6a6aa0', '#34345e'], pal: 'gatekeeper' },
+  { id: '4-9', part: '빛의 핵', got: '빛의 핵을 되찾았어요!', who: '작은 그늘 이클립', say: '…고마워. 나의 빛.', bg: ['#1a1a4a', '#5a5ab0', '#fff0c0', '#7a7ad0', '#3a3a80'], pal: 'eclipse' }
 ];
 
 /* ---------- 갑옷 조각 (한 벌로 맞췄을 때의 자리에 그린다. 가운데가 0,0, 높이 약 130) ---------- */
 /** 보물 묶음: 0 갑옷(1세계) · 1 방패(2세계). 번호 k의 묶음은 k/9, 그 안의 자리는 k%9 */
+/** 빛 조각에 담긴 이클립의 기억 */
+const MEMO = ['나는 그림자를 돌봤어', '모두 빛만 좋아했지', '아무도 쉬러 오지 않았어', '그래서 문을 닫았어', '빛을 버리면 편할 줄 알았어', '배가 더 고파졌어', '별을 삼켜도 추웠어', '누가 와 주길 기다렸어'];
 export const KITS = [
   { name: '갑옷', title: '빛의 갑옷', done: '금 간 갑옷 완성!', say: '금이 가 있지만, 꽤 든든해요.', next: ['다음 목적지는', '바다의 위성 마레온'], perk: n => [`최대 체력 ${100 + 10 * Math.floor(n / 3)}`, n < 9 ? `${3 - n % 3}개 더 모으면 체력이 늘어요` : ''] },
   { name: '방패', title: '빛의 방패', done: '금 간 방패 완성!', say: '막으면 날아온 것을 튕겨 내요.', next: ['다음 목적지는', '그림자의 위성 베리온'], perk: n => [n < 3 ? '아직 힘이 깨어나기 전' : n < 6 ? '막을 때 피해가 절반!' : n < 9 ? '작은 공격은 다 막아요!' : '막으면 되돌려 줘요!', n < 9 ? `${3 - n % 3}개 더 모으면 더 단단해져요` : ''] },
-  { name: '검', title: '빛의 검', done: '금 간 검 완성!', say: '휘두르면 빛의 칼날이 날아가요.', next: ['다음 목적지는', '검은 구멍 녹스'], perk: n => [n < 3 ? '아직 힘이 깨어나기 전' : n < 6 ? '연속 공격 끝에 빛의 칼날!' : n < 9 ? '칼날이 멀리 날아가요!' : '칼날이 적을 뚫고 가요!', n < 9 ? `${3 - n % 3}개 더 모으면 더 날카로워져요` : ''] }
+  { name: '검', title: '빛의 검', done: '금 간 검 완성!', say: '휘두르면 빛의 칼날이 날아가요.', next: ['다음 목적지는', '검은 구멍 녹스'], perk: n => [n < 3 ? '아직 힘이 깨어나기 전' : n < 6 ? '연속 공격 끝에 빛의 칼날!' : n < 9 ? '칼날이 멀리 날아가요!' : '칼날이 적을 뚫고 가요!', n < 9 ? `${3 - n % 3}개 더 모으면 더 날카로워져요` : ''] },
+  { name: '빛', title: '빛의 조각', done: '빛이 모두 모였어요!', say: '흩어진 빛이 하나가 됐어요.', next: ['이제', '모두의 별로'], perk: n => [n < 2 ? '하나 더 모으면 체력 +5!' : `최대 체력 +${5 * Math.floor(Math.min(8, n) / 2)}`, n > 0 && n < 9 ? '이클립의 기억: ' + MEMO[n - 1] : ''] }
 ];
 const AT = [[0, 47], [0, 12], [0, 23], [27, -21], [-27, -21], [0, -8], [0, -47], [0, 0], [0, -4], [0, 6], [0, 6], [0, 44], [-20, 2], [20, 2], [0, -34], [0, 0], [0, -4], [0, -4], [0, 60], [0, 44], [8, 52], [-17, 28], [17, 28], [0, 13], [0, -14], [0, -48], [0, 29]];
 const PIECE_S = [1.05, 1.15, 1.3, 1.6, 1.6, .7, 1.12, .92, 2.3, 1.6, 1.6, 1.5, 1.15, 1.15, 1.35, .82, 1.5, 2.6, 2.3, 1.8, 1.5, 1.4, 1.4, 1.6, 1.25, 1.2, 2.5];
-const ORDER1 = [5, 0, 7, 2, 8, 1, 3, 4, 6], ORDER2 = [9, 10, 11, 12, 13, 14, 15, 16, 17], ORDER3 = [19, 20, 18, 23, 24, 25, 21, 22, 26];
+const ORDER1 = [5, 0, 7, 2, 8, 1, 3, 4, 6], ORDER2 = [9, 10, 11, 12, 13, 14, 15, 16, 17], ORDER3 = [19, 20, 18, 23, 24, 25, 21, 22, 26], ORDER4 = [27, 28, 29, 30, 31, 32, 33, 34, 35];
+for (let i = 0; i < 9; i++) { const a = i * TAU / 8 - TAU / 4; AT.push(i < 8 ? [Math.cos(a) * 36, Math.sin(a) * 36] : [0, 0]); PIECE_S.push(i < 8 ? 1.5 : 1.7); }
 const blue = (g, y0, y1) => { const q = g.createLinearGradient(-30, y0, 20, y1); q.addColorStop(0, '#d8f8ff'); q.addColorStop(.45, '#6cc4ee'); q.addColorStop(1, '#2a72c0'); return q; };
 /** 방패 바깥선 */
 const shieldPath = (g, m = 0) => { g.beginPath(); g.moveTo(0, -56 + m); g.quadraticCurveTo(24, -46 + m, 46 - m, -48 + m); g.quadraticCurveTo(50 - m, 24, 0, 66 - m * 1.3); g.quadraticCurveTo(-50 + m, 24, -46 + m, -48 + m); g.quadraticCurveTo(-24, -46 + m, 0, -56 + m); g.closePath(); };
@@ -67,7 +80,13 @@ function swordPiece(g, k) {
   else if (k <= 7) { g.beginPath(); if (k === 5) { g.moveTo(-10, 25); g.lineTo(-11, 3); g.lineTo(-4, 0); g.lineTo(3, 4); g.lineTo(11, 0); g.lineTo(10, 25); } else if (k === 6) { g.moveTo(-11, 3); g.lineTo(-11, -29); g.lineTo(-3, -33); g.lineTo(4, -28); g.lineTo(11, -32); g.lineTo(11, 0); g.lineTo(3, 4); g.lineTo(-4, 0); } else { g.moveTo(-11, -29); g.lineTo(-10, -48); g.quadraticCurveTo(-7, -60, 0, -67); g.quadraticCurveTo(7, -60, 10, -48); g.lineTo(11, -32); g.lineTo(4, -28); g.lineTo(-3, -33); } g.closePath(); fs(steel(-66, 25)); g.save(); g.clip(); g.fillStyle = 'rgba(120,230,255,.55)'; g.fillRect(-1.6, -56, 3.2, 90); g.restore(); }
   else { g.beginPath(); g.arc(0, 29, 7.6, 0, TAU); const q = g.createRadialGradient(-2, 26, 1, 0, 29, 8); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#b8c8ff'); q.addColorStop(1, '#5a5ae0'); fs(q); g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(.6, 29, 4.4, -1.9, 1.9); g.quadraticCurveTo(3, 29, -.8, 24.9); g.fill(); }
 }
+/** 빛 조각: 여덟 갈래로 빛나는 조각과 가운데 핵 */
+function lightPiece(g, k) {
+  g.lineJoin = 'round'; g.strokeStyle = '#7a4a10'; g.lineWidth = 1.7; if (k < 8) { g.save(); g.rotate(k * TAU / 8); const q = g.createLinearGradient(-9, -54, 9, -18); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, k % 2 ? '#ffe27a' : '#a8f0ff'); q.addColorStop(1, k % 2 ? '#f0a02a' : '#4a9ae0'); g.fillStyle = q; g.beginPath(); g.moveTo(0, -58); g.lineTo(11, -34); g.lineTo(5, -17); g.lineTo(-5, -17); g.lineTo(-11, -34); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(0, -55); g.lineTo(-8, -34); g.lineTo(-1, -34); g.closePath(); g.fill(); g.restore(); }
+  else { const q = g.createRadialGradient(-4, -4, 1, 0, 0, 16); q.addColorStop(0, '#ffffff'); q.addColorStop(.5, '#fff0a0'); q.addColorStop(1, '#ffa83a'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 2.4 : 9, a = i * TAU / 8; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); }
+}
 function piece(g, k, icon = false) {
+  if (k >= 27) return lightPiece(g, k - 27);
   if (k >= 18) return swordPiece(g, k - 18);
   if (k >= 9) return shieldPiece(g, k - 9);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.7;
@@ -113,10 +132,10 @@ const GHOST = [];
 function ghost(k) { let c = GHOST[k]; if (c) return c; c = GHOST[k] = document.createElement('canvas'); c.width = 480; c.height = 600; const q = c.getContext('2d'); q.translate(240, 320); q.scale(4, 4); piece(q, k); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#5c6c98'; q.fillRect(0, 0, 480, 600); return c; }
 /** 갑옷 한 벌: mask에 든 조각만 색이 있다. hide = 아직 날아오는 조각 */
 export function drawSuit(g, mask, x, y, s, { hide = -1, crack = false, kit = 0 } = {}) {
-  const ORDER = [ORDER1, ORDER2, ORDER3][kit]; mask <<= kit * 9;
+  const ORDER = [ORDER1, ORDER2, ORDER3, ORDER4][kit], has = k => mask >> (k - kit * 9) & 1;
   g.save(); g.translate(x, y); g.scale(s, s);
-  g.globalAlpha = .3; for (const k of ORDER) if (!(mask >> k & 1) || k === hide) g.drawImage(ghost(k), -60, -80, 120, 150); g.globalAlpha = 1;
-  for (const k of ORDER) if ((mask >> k & 1) && k !== hide) piece(g, k);
+  g.globalAlpha = .3; for (const k of ORDER) if (!has(k) || k === hide) g.drawImage(ghost(k), -60, -80, 120, 150); g.globalAlpha = 1;
+  for (const k of ORDER) if (has(k) && k !== hide) piece(g, k);
   if (crack && kit === 2) { g.strokeStyle = '#4a3a90'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[-10, -20], [-4, -16], [-6, -8], [1, -3]], [[9, 14], [4, 10], [6, 4]], [[-7, -52], [-2, -48], [-3, -42]]]) { g.beginPath(); L.forEach(([a, b]) => g.lineTo(a, b)); g.stroke(); } }
   else if (crack && kit) { g.strokeStyle = '#1a3a66'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[26, -40], [20, -28], [27, -18], [22, -6]], [[-32, 14], [-24, 20], [-27, 30], [-18, 40]], [[8, 58], [4, 48], [10, 40]]]) { g.beginPath(); L.forEach(([a, b]) => g.lineTo(a, b)); g.stroke(); } }
   else if (crack) { g.strokeStyle = '#6a4a2a'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[12, -14], [7, -6], [12, 0], [8, 9], [12, 17]], [[-14, 3], [-9, 8], [-12, 16]], [[8, -60], [5, -54], [9, -50]], [[-33, -28], [-29, -22], [-34, -17]], [[14, 36], [10, 43], [14, 50]]]) { g.beginPath(); L.forEach(p => g.lineTo(...p)); g.stroke(); } }
@@ -273,7 +292,7 @@ export const popcount = m => { let n = 0; for (; m; m >>= 1) n += m & 1; return 
 /** 갑옷 모음 화면의 칸 자리 (그리기와 누르기가 함께 쓴다) */
 export function albumCells(w, h) { const c = Math.min(50, w * .125, h * .21), gap = c * .16, x0 = w / 2 + (w > 380 ? 26 : 2), y0 = h * (h < 250 ? .15 : .2); return Array.from({ length: 9 }, (_, k) => ({ x: x0 + (k % 3) * (c + gap), y: y0 + Math.floor(k / 3) * (c + gap), s: c })); }
 /** 갑옷·방패 고르는 꼬리표 자리 */
-export function albumTabs(w, h, n) { const c = albumCells(w, h), y = c[0].y - 25; return Array.from({ length: n }, (_, i) => ({ x: c[0].x + i * 52, y, w: 48, h: 20 })); }
+export function albumTabs(w, h, n) { const c = albumCells(w, h), y = c[0].y - 25; return Array.from({ length: n }, (_, i) => ({ x: c[0].x + i * Math.min(52, (w - c[0].x - 4) / n), y, w: Math.min(48, (w - c[0].x - 4) / n - 4), h: 20 })); }
 export function drawAlbum(g, { sel, t, mask, kit = 0, kits = 1 }, w, h, hero, hint, hpOf) {
   const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#141c4c'); q.addColorStop(.6, '#30357a'); q.addColorStop(1, '#5c4a90'); g.fillStyle = q; g.fillRect(0, 0, w, h); stars(g, w, h * .9, t, 70, .7);
   const cells = albumCells(w, h), n = popcount(mask), sx = (cells[0].x) / 2; glow(g, sx, h * .5, 120, '255,232,150', .12 + n * .04);
