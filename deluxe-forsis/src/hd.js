@@ -383,7 +383,7 @@ function specialTile(g, v, tx, ty, th) {
   if (v === 2 && th && th.plank) { g.fillStyle = '#3e2010'; g.fillRect(-.3, .2, 16.6, 6.4); g.fillStyle = '#b87a42'; g.fillRect(-.3, 1, 16.6, 4.8); g.fillStyle = '#eebf84'; g.fillRect(-.3, 1, 16.6, 1.4); g.fillStyle = '#ffcc33'; g.fillRect(6.6, .2, 2.8, 6.4); return; }
   if (v === 2 && th && th.panel) { g.fillStyle = th.dirtDk; g.fillRect(-.3, .2, 16.6, 6.6); g.fillStyle = th.grass; g.fillRect(-.3, .8, 16.6, 5); g.fillStyle = th.grassLit; g.fillRect(-.3, .8, 16.6, 1.3); g.fillStyle = th.dirtDk; for (let i = 0; i < 4; i++) g.fillRect(1.4 + i * 4, 3, 1.8, 2); }
   else if (v === 2) {   // 구름 발판
-    if (RETRO) { g.fillStyle = '#3f6aa0'; for (const [x, y, r] of [[3.5, 6.5, 4.2], [8.5, 5.6, 5], [13, 6.8, 4]]) { g.beginPath(); g.arc(x, y + .8, r, 0, TAU); g.fill(); } g.fillRect(-.3, 6, 16.6, 4); }
+    if (RETRO) { g.fillStyle = '#3f6aa0'; for (const [x, y, r] of [[3.5, 6.5, 4.5], [8.5, 5.6, 5.3], [13, 6.8, 4.3]]) for (const d of [.1, 1.4]) { g.beginPath(); g.arc(x, y + d, r, 0, TAU); g.fill(); } }
     g.fillStyle = '#c8d8ec'; for (const [x, y, r] of [[3.5, 6.5, 3.6], [8.5, 5.6, 4.4], [13, 6.8, 3.4]]) { g.beginPath(); g.arc(x, y + 1.2, r, 0, TAU); g.fill(); }
     g.fillStyle = '#ffffff'; for (const [x, y, r] of [[3.5, 6.5, 3.6], [8.5, 5.6, 4.4], [13, 6.8, 3.4]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
     g.fillStyle = '#eef6ff'; g.fillRect(1, 6.5, 14, 2.8);

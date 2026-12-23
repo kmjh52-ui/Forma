@@ -184,9 +184,9 @@ export const GTEX = {
 export const DECOR = {
   meadow: [flowers, .5], flipmead: [flowers, .5], dusk: [['grass.t', 'bush.t', 'stump.t', 'haybale.t'], .3], snow: [['rock.t', 'icicle.t', 'snowdrop.t', 'pinecone.t'].filter(k => k !== 'icicle.t'), .22], desert: [['cactus_plain.t', 'agave_plant.t', 'rock.t', 'bone.t', 'tumbleweed.t'], .28],
   volcano: [['coal.t', 'lavarock.t', 'deadtree.t', 'bone.t'], .26], forest: [['mushroom.t', 'fern.t', 'glowing_mushroom.t', 'moss.t', 'grass.t', 'blue_entoloma.t'], .5], haunt: [['gravestone.t', 'deadtree.t', 'bone.t', 'nightbloom.t'], .3],
-  castle: [['bush.t', 'stonelantern.t', 'rose.t'], .16], cave: [['crystal.t', 'glowing_mushroom.t', 'rock.t', 'ironore.t'], .36], moon: [['rock.t', 'mithrilore.t', 'ironore.t'], .26], scrap: [['steeldrum.t', 'tire.t', 'screwnut.t', 'trafficcone.t', 'bolt.t'], .32],
+  castle: [['bush.t', 'stonelantern.t', 'rose.t'], .16], cave: [['crystal.t', 'glowing_mushroom.t', 'rock.t', 'ironore.t'], .36], moon: [['rock.t', 'mithrilore.t', 'ironore.t'], .26], scrap: [['tire.t', 'trafficcone.t', 'tire.t', 'rock.t'], .24],
   factory: [['bolt.t', 'screwnut.t', 'steeldrum.t', 'coilspring.t'], .16], neon: [['trafficcone.t', 'hydrant.t', 'vendingmachine.t'], .12], shade: [['glowing_mushroom.t', 'fern.t', 'blue_entoloma.t', 'grass.t'], .4], mirror: [['quartz.t', 'crystal.t'], .14],
-  nox: [['crystal.t', 'grass.t', 'rock.t'], .24], skysea: [['coral.t', 'conch.t', 'seaweed.t', 'seashell.t'], .34], ruinfac: [['bolt.t', 'screwnut.t', 'ancientgear.t', 'tire.t'], .2], starfield: [['starfragment.t', 'rock.t', 'amethyst.t'], .3], gloom: [['deadtree.t', 'rock.t'], .16], heart: [['amethyst.t', 'rock.t'], .16]
+  nox: [['crystal.t', 'grass.t', 'rock.t'], .24], skysea: [['coral.t', 'conch.t', 'seaweed.t', 'seashell.t'], .34], ruinfac: [['bolt.t', 'screwnut.t', 'ancientgear.t', 'tire.t'], .2], starfield: [['rock.t', 'moss.t', 'ironore.t'], .26], gloom: [['deadtree.t', 'rock.t'], .16], heart: [['amethyst.t', 'rock.t'], .16]
 };
 /** 물속 바닥 장식 */
 export const SEADECOR = { branch: ['branchcoral.t', 'coral.t'], tube: ['anemone.t', 'moss.t'], fan: ['seashell.t', 'coral.t'], weed: ['seaweed.t'], star: ['conch.t', 'seashell.t', 'rock.t'] };
@@ -195,7 +195,7 @@ export const ANIM = ['windmill', 'windmill.s', 'volcano', 'volcano.s', 'sky_wate
 export const AB_ART = { fire: 'flame', cutter: 'boomerang', stone: 'rock', spark: 'lightning', beam: 'magicwand', sword: 'ironsword', ice: 'snowflake', bomb: 'explosive', wing: 'feather', hammer: 'hammer', fighter: 'boxingglove', tornado: 'tornado', ninja: 'shuriken', gravity: 'blackhole', parasol: 'umbrella', bubble: 'raindrop', mirror: 'mirror', magnet: 'magnet', cook: 'fryingpan' };
 /** 물건: 이름.i높이 = 큰 그림을 곱게 줄이고 어두운 테두리를 두른 것 */
 export const ITEM = { food: 'apple.i24', tomato: 'tomato.i28', candy: 'lollipop.i32', key: 'key.i28', crystal: 'diamond.i22', bit: 'star.i20', star: 'star.i20' };
-export const THINGS = [...new Set(Object.values(ITEM)), 'star.i32', 'diamond.i14', 'treasurechest.i30', 'mimicbox.i34', 'mysterydoor.s', 'explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', ...Object.values(AB_ART).flatMap(n => [n + '.i22', n + '.i16'])];
-ANIM.push('explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', 'treasurechest.i30', 'mimicbox.i34');
+export const THINGS = [...new Set(Object.values(ITEM)), 'star.i32', 'diamond.i14', 'treasurechest.i30', 'mimicbox.i34', 'mysterydoor.s', 'explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', 'raindrop.i16', 'snowflake.i18', 'tumbleweed.i36', 'icicle.i32', 'lavarock.i26', 'flame.i26', 'star.i26', ...Object.values(AB_ART).flatMap(n => [n + '.i22', n + '.i16'])];
+ANIM.push('explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', 'treasurechest.i30', 'mimicbox.i34', 'flame.i26');
 /** 쓰는 그림 이름 모두 (모음 만들 때) */
 export const used = () => { const S = new Set(THINGS); for (const k in SCN) { const c = SCN[k]; if (c.orb) S.add(c.orb[0]); for (const m of c.more || []) S.add(m[0]); for (const m of c.cl ? c.cl[0] : []) S.add(m); for (const m of c.top || []) S.add(m); for (const l of c.L) for (const p of l.p) for (const n of p[0]) S.add(n); } for (const k in DECOR) for (const n of DECOR[k][0]) S.add(n); for (const k in SEADECOR) for (const n of SEADECOR[k]) S.add(n); return [...S]; };

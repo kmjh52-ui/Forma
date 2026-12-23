@@ -3956,6 +3956,14 @@ function drawShot(s) {
 function drawEShot(s) {
   if (drawSeaShot(g, s, Loop.frame)) return;
   const F = RR.fx, B = RR.batch, X = cx(s), Y = cy(s);
+  if (RETRO && newBG()) {   // 새 그림으로 날아오는 것들
+    const fall = s.k === 'icicle' && !s.shard, n = s.k === 'drop' ? s.flake ? 'snowflake.i18' : 'raindrop.i16' : fall ? s.star ? 'star.i26' : s.rock ? 'lavarock.i26' : 'icicle.i32' : s.k === 'ball' && s.magma ? 'lavarock.i26' : s.k === 'roller' && s.tumble ? 'tumbleweed.i36' : s.k === 'flame' ? 'flame.i26' : null;
+    if (n) {
+      if (fall && s.wait > 0) { let ty = 0; while (ty < W.map.h && !solidT(W.map.get(Math.floor(X / T), ty))) ty++; FA(); F.ellipse(X, ty * T - 1, 7 - s.wait * .06, 2, 0x2a2440, .35 + (46 - Math.min(46, s.wait)) * .01); }
+      const turn = s.k === 'roller' ? s.rot : s.magma && s.k === 'ball' || s.rock && !(s.wait > 0) ? Loop.frame * .12 : 0, dx = s.wait > 0 && s.wait % 6 < 3 ? 1 : 0; if (s.k === 'flame' || s.magma || s.rock) lite(X, Y, 0xff8a3a, 32, .9, 'point', .4);
+      if (turn) { g.save(); g.translate(X, Y); g.rotate(Math.round(turn * 2.55) / 2.55); art(g, n, 0, 0); g.restore(); } else art(g, n, X + dx, Y, { i: Loop.frame >> 2 & 3 && n === 'flame.i26' ? (Loop.frame >> 2) % 6 : 0 }); if (s.k === 'ball' && Loop.frame % 4 === 0) FX.add({ x: X, y: Y, vx: rnd(-.3, .3), vy: -.4, life: 16, max: 16, r: 2, c: 'rgba(90,76,80,.7)', k: 'puff' }); return;
+    }
+  }
   if (s.k === 'ball' && s.snow) { B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 5.5, 0xeef6ff); B.style(S_ACT); B.rect(Math.round(X) - 3, Math.round(Y) - 3, 2, 2, 0xffffff); B.rect(Math.round(X) + 1, Math.round(Y) + 2, 3, 1, 0xb8cce6); }
   else if (s.k === 'ball' && s.magma) {
     B.style(S_ROUND); B.circle(Math.round(X) + .5, Math.round(Y) + .5, 5.5, 0x4a3438); B.style(S_ACT);
