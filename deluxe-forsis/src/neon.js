@@ -1,4 +1,5 @@
 // 네온 도시(3-4): 줄지어 나는 차 지붕 타기 · 쌩 지나가는 차 · 네온 빛줄기 · 달리는 화물차 위에서 싸우는 보스 네온 폭주족, 그리고 구역
+import { newBG, sceneShift } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, plus, flies, HS } from './world3.js';
@@ -35,7 +36,7 @@ export function neonProps(C) {
       for (const q of W.trails) { q.t++; if (q.t < q.life - 6 && q.t > 16 && p.x + p.w > q.x0 && p.x < q.x1 && p.y + p.h > q.y - 7 && p.y < q.y) C.hurtPlayer(9, cx(p) + p.face); } W.trails = W.trails.filter(q => q.t < q.life);
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'neon') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#0c0a2a'); G.addColorStop(.6, '#38185e'); G.addColorStop(1, '#a03a86'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4); const run = W.area.road ? t * 3.4 : 0;
+      if (!W.area || W.area.theme !== 'neon') return; if (newBG()) { if (W.area.road) sceneShift(t * 3.4); return; } const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#0c0a2a'); G.addColorStop(.6, '#38185e'); G.addColorStop(1, '#a03a86'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4); const run = W.area.road ? t * 3.4 : 0;
       for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.25 + .35 * HS(i, 3)})`; g.fillRect(x + HS(i, 1) * w, y + HS(i, 2) * h * .5, 1.2, 1.2); }
       g.fillStyle = '#ffd0f0'; g.beginPath(); g.arc(x + w * .76, y + h * .24, 22, 0, TAU); g.fill(); g.fillStyle = 'rgba(200,100,190,.35)'; for (const [a, b, r] of [[-7, -4, 5], [6, 6, 7], [8, -9, 3]]) { g.beginPath(); g.arc(x + w * .76 + a, y + h * .24 + b, r, 0, TAU); g.fill(); }
       const lay = (par, st, k, c, sc) => { const o = x * par - run * (1 - par); for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) { const X = i * st + o, bw = st * (.62 + HS(i, k) * .3), H = (60 + HS(i, k + 1) * 90) * sc, Y = 232 - H; g.fillStyle = c; g.fillRect(X, Y, bw, H + 60); if (HS(i, k + 2) < .4) { g.fillRect(X + bw * .45, Y - 22, 3, 24); g.fillStyle = t % 60 < 30 ? '#ff5a6a' : '#5a2040'; g.beginPath(); g.arc(X + bw * .45 + 1.5, Y - 23, 2, 0, TAU); g.fill(); }

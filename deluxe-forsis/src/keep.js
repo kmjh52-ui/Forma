@@ -1,4 +1,5 @@
 // 마왕성(3-8): 흔들리는 쇠공 · 튀어나오는 가시 · 무너지는 발판 · 이어지는 싸움 · 보스 마왕의 근위대장(갑옷을 하나씩 깨기), 그리고 구역
+import { newBG } from './scene.js';
 import { guardArt, cel } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, floats, HS } from './world3.js';
@@ -23,7 +24,7 @@ export function keepProps(C) {
       for (const q of W.crumbs) { if (q.st > 0) { q.st++; if (q.st === 42) { q.off = true; sfx.stone(); for (let i = 0; i < 5; i++) FX.add({ x: q.x + (i - 2) * 7, y: q.y + 6, vx: (i - 2) * .4, vy: 1 + i % 2, life: 30, max: 30, r: 3, c: '#8478ac', g: .2 }); } if (q.st > 190) { q.off = false; q.st = 0; q.back = 0; } } else if (p.ast === q && p.on) { q.st = 1; sfx.capture(); } q.back = Math.min(1, q.back + .06); }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'keep') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#1a1034'); G.addColorStop(1, '#4a2450'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+      if (!W.area || W.area.theme !== 'keep' || newBG()) return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#1a1034'); G.addColorStop(1, '#4a2450'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
       const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       g.fillStyle = 'rgba(255,255,255,.035)'; lay(.75, 34, (X, i) => { for (let k = 0; k < 9; k++) if (HS(i, k) < .5) g.fillRect(X + (k % 2) * 17, 20 + k * 24, 30, 20); });
       lay(.72, 176, (X, i) => { const y0 = 58; g.fillStyle = '#2c1c4a'; g.beginPath(); g.moveTo(X + 38, 196); g.lineTo(X + 38, y0 + 40); g.quadraticCurveTo(X + 40, y0 + 6, X + 70, y0 - 12); g.quadraticCurveTo(X + 100, y0 + 6, X + 102, y0 + 40); g.lineTo(X + 102, 196); g.closePath(); g.fill(); const S = g.createLinearGradient(0, y0, 0, 190); S.addColorStop(0, '#1a0c3a'); S.addColorStop(1, '#a03a6a'); g.fillStyle = S; g.beginPath(); g.moveTo(X + 45, 190); g.lineTo(X + 45, y0 + 42); g.quadraticCurveTo(X + 47, y0 + 14, X + 70, y0); g.quadraticCurveTo(X + 93, y0 + 14, X + 95, y0 + 42); g.lineTo(X + 95, 190); g.closePath(); g.fill();

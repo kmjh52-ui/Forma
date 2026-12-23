@@ -1,4 +1,5 @@
 // 용궁(2-8): 물살 문(타면 쏘아진다) · 솟는 물기둥(위에 올라선다) · 물 장막 · 보스 용궁 수문장, 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { composeSea, Q, arena, en, food, cr, MORE_ENEMY } from './sea.js';
 const TAU = Math.PI * 2, HS = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -40,7 +41,7 @@ export function palaceProps(C) {
     },
     drawBack(g, x, y, w, h, t) {
       if (!W.area || !W.area.palace) return; const f = (W.map.floor || 12) * T;
-      for (const wet of [0, 1]) { const y0 = wet ? Math.max(y, W.sea) : y - 2, y1 = wet ? y + h + 2 : Math.min(y + h + 2, W.sea); if (y1 <= y0) continue; g.save(); g.beginPath(); g.rect(x - 2, y0, w + 4, y1 - y0); g.clip();
+      if (!newBG()) for (const wet of [0, 1]) { const y0 = wet ? Math.max(y, W.sea) : y - 2, y1 = wet ? y + h + 2 : Math.min(y + h + 2, W.sea); if (y1 <= y0) continue; g.save(); g.beginPath(); g.rect(x - 2, y0, w + 4, y1 - y0); g.clip();
         for (let L = 0; L < 2; L++) { const k = L ? .42 : .22, ox = x * (1 - k), st = L ? 150 : 110, n0 = Math.floor((x - ox) / st) - 1; for (let i = n0; i < n0 + w / st + 3; i++) farPav(g, i * st + ox + HS(i, L) * 40, f, (L ? 84 : 60) + HS(i, L + 3) * 26, L ? 2 + HS(i, 9 + L) * 2 | 0 : 3, wet ? L ? ['rgba(150,60,80,.5)', 'rgba(24,96,110,.6)', 'rgba(240,200,110,.5)'] : ['rgba(90,70,120,.35)', 'rgba(30,86,120,.42)', 'rgba(220,200,140,.25)'] : L ? ['#c06a6a', '#3a8a92', '#f0cc78'] : ['#b48aa8', '#7ab0bc', '#e8d4a8']); } g.restore(); }
       for (const q of W.pavs) if (q.x < x + w + 40 && q.x + q.w > x - 40) pavilion(g, q, t);
     },

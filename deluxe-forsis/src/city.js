@@ -1,4 +1,5 @@
 // 물에 잠긴 도시(2-7): 물 높이를 바꾸는 손잡이 · 물이 차면 닫히는 문 · 잠긴 건물들 · 보스 태엽 상어, 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { composeSea, Q, arena, en, food, cr, MORE_ENEMY } from './sea.js';
 const TAU = Math.PI * 2, HS = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -28,7 +29,7 @@ export function cityProps(C) {
     },
     drawBack(g, x, y, w, h, t) {
       if (!W.area || !W.area.city) return; const f = (W.map.floor || 12) * T;
-      for (const wet of [0, 1]) { const y0 = wet ? Math.max(y, W.sea) : y - 2, y1 = wet ? y + h + 2 : Math.min(y + h + 2, W.sea); if (y1 <= y0) continue; g.save(); g.beginPath(); g.rect(x - 2, y0, w + 4, y1 - y0); g.clip();
+      if (!newBG()) for (const wet of [0, 1]) { const y0 = wet ? Math.max(y, W.sea) : y - 2, y1 = wet ? y + h + 2 : Math.min(y + h + 2, W.sea); if (y1 <= y0) continue; g.save(); g.beginPath(); g.rect(x - 2, y0, w + 4, y1 - y0); g.clip();
       for (let L = 0; L < 2; L++) { const k = L ? .4 : .2, ox = x * (1 - k), n0 = Math.floor((x - ox) / 52) - 1; g.fillStyle = wet ? L ? 'rgba(40,66,104,.55)' : 'rgba(60,92,134,.36)' : L ? '#5c6290' : '#8a84b2'; for (let i = n0; i < n0 + w / 52 + 3; i++) { const X = i * 52 + ox + HS(i, L) * 14, H = 60 + HS(i, L + 4) * (L ? 90 : 140), W2 = 28 + HS(i, L + 8) * 18; g.fillRect(X, f - H, W2, H + 4); if (HS(i, L + 2) > .6) { g.beginPath(); g.moveTo(X, f - H); g.lineTo(X + W2 / 2, f - H - 20); g.lineTo(X + W2, f - H); g.fill(); } const c = g.fillStyle; g.fillStyle = L ? 'rgba(255,226,140,.34)' : 'rgba(255,226,140,.18)'; for (let a = 0; a < 3; a++) for (let b = 0; b < H / 18 - 1; b++) if (HS(i * 7 + a, b + L * 9) > .55) g.fillRect(X + 5 + a * W2 / 3.4, f - H + 8 + b * 18, 5, 7); g.fillStyle = c; } } g.restore(); }
       for (const q of W.blds) if (q.x < x + w + 20 && q.x + q.w > x - 20) building(g, q, t);
     },

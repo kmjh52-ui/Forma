@@ -1,4 +1,5 @@
 // 운석 들판(3-1): 낮은 중력 · 예고 뒤 떨어지는 운석(바위도 깬다) · 밟으면 가라앉는 떠돌이 바위 · 보스 운석 두더지, 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, plus, flies, HS, nightSky } from './world3.js';
@@ -43,7 +44,7 @@ export function moonProps(C) {
       }
       W.mets = W.mets.filter(q => q.t < q.wait); for (const s of W.scars) s.t++; W.scars = W.scars.filter(s => s.t < 200);
     },
-    drawBack(g, x, y, w, h, t) { if (W.area && W.area.night) nightSky(g, x, y, w, h, t); },
+    drawBack(g, x, y, w, h, t) { if (W.area && W.area.night && !newBG()) nightSky(g, x, y, w, h, t); },
     draw(g, x, w, t) {
       if (W.area && W.area.gk) for (let i = Math.floor(x / 150); i < (x + w) / 150 + 1; i++) { const X = i * 150 + HS(i, 3) * 90, y = ground(X), r = 9 + HS(i, 4) * 9; if (y >= W.map.ph || ground(X - r) !== y || ground(X + r) !== y) continue; g.fillStyle = '#8a82a8'; g.beginPath(); g.ellipse(X, y + 2.4, r, 2.6, 0, 0, TAU); g.fill(); g.fillStyle = '#5c5474'; g.beginPath(); g.ellipse(X, y + 3, r * .78, 1.8, 0, 0, TAU); g.fill(); }
       for (const s of W.scars) { g.globalAlpha = Math.min(1, (200 - s.t) / 80); g.fillStyle = '#2a1a2a'; g.beginPath(); g.ellipse(s.x, s.y + 1.4, 17, 3, 0, 0, TAU); g.fill(); g.fillStyle = `rgba(255,140,60,${Math.max(0, .9 - s.t / 90)})`; g.beginPath(); g.ellipse(s.x, s.y + 1.4, 10, 1.8, 0, 0, TAU); g.fill(); g.globalAlpha = 1; }

@@ -42,6 +42,7 @@ import { RETRO, HD_THEME, createHD, drawSignHD, drawDoorHD, drawEnemyHD, drawIte
 import { crisp, RPX } from './retro.js';
 import HERO_HD from './hd/hero.json';
 import heroURL from './hd/hero.webp';
+import { drawLand } from './scene.js';
 // 그래픽 모드: 기본은 HD(1080p 기준 벡터·고해상도 그림), 주소에 ?gfx=pixel 을 붙이면 예전 도트 그래픽
 const HDMODE = !/[?&]gfx=pixel\b/.test(location.search);
 const HDR = createHD();
@@ -1020,7 +1021,7 @@ function loadArea(stageId, areaName, keepPlayer, cp = 0) {   // cp: 중간 저�
   else { Object.assign(P, { x: sx * T + 2, y: sy * T + 2, vx: 0, vy: 0, state: 'normal' }); P.spawn = { x: P.x, y: P.y }; P.safe = { ...P.spawn }; }
   if (FALL.n >= 3 && FALL.at === `${stageId}:${areaName}:${cp}`) { W.items.push(item('food', P.x + 22, P.y - 6, { phys: true })); toast('힘내요! 과일을 하나 더 두었어요', 2200); }
   Cam.snap(P, W.map);
-  GFX.setArea({ map: W.map, theme: HDMODE ? a.theme : SEA_ALIAS[a.theme] || a.theme, signs: W.signs.map(sg => ({ x: sg.x, y: sg.y, w: signW(sg.s) })), doors: W.doors, seed: 7 });
+  W.map.scn = a.theme === 'gate' ? 'gate' + (a.gt === undefined ? 3 : a.gt) : null; GFX.setArea({ map: W.map, theme: HDMODE ? a.theme : SEA_ALIAS[a.theme] || a.theme, signs: W.signs.map(sg => ({ x: sg.x, y: sg.y, w: signW(sg.s) })), doors: W.doors, seed: 7 });
   Sound.play(a.bgm);
   saveRun(); if (W.rush) { rushStars(); toast(`${W.rush.i + 1}번째 보스 · ${W.boss.name}`, 2000); }
   if (a.way && !cp) toast(`${{ main: 1, a2: 2 }[areaName] || 3}구역 · ${a.name}`, 2200);
@@ -4798,7 +4799,7 @@ function renderHD() {
   if (SEA) { drawSeaBack(G0, SEA, camX, camY, vw, vh, W.sea, map.ph, Loop.frame); for (const sg of W.signs) if (sg.y > W.sea && Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s))); drawDecor(G0, SEA, map, camX, vw, camY, vh, W.sea, Loop.frame); }
   if (!title && SEA) PROP.drawBack(G0, camX, camY, vw, vh, Loop.frame);
   if (!title) { FA(); drawLava(); G0.globalCompositeOperation = 'source-over'; }
-  HDR.drawTiles(G0, camX, camY, vw, vh);
+  HDR.drawTiles(G0, camX, camY, vw, vh); if (RETRO) drawLand(G0, title ? 'meadow' : W.area.theme, map, camX, camY, vw, vh);
   if (!title) { drawVents(); drawDevices(); G0.globalCompositeOperation = 'source-over'; PROP.draw(G0, camX, vw, Loop.frame); }
   if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSign(sg);
   if (!title && !sgn) actors();

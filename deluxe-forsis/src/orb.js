@@ -1,4 +1,5 @@
 // 하늘에 뜬 바다(4-3): 떠 있는 커다란 물방울(안에서는 헤엄, 밖으로 튀어 오르기) · 움직이는/터지는/번개 치는 물방울 · 보스 별빛 해파리(번개가 흐르지 않는 틈 찾기), 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, flies, HS } from './world3.js';
@@ -22,7 +23,7 @@ export function orbProps(C) {
       }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'skysea') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#0a1038'); G.addColorStop(.5, '#1a4088'); G.addColorStop(1, '#4aa8cc'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+      if (!W.area || W.area.theme !== 'skysea' || newBG()) return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#0a1038'); G.addColorStop(.5, '#1a4088'); G.addColorStop(1, '#4aa8cc'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
       for (let i = 0; i < 40; i++) { g.globalAlpha = .3 + .5 * Math.abs(Math.sin(t * .02 + i * 1.7)); g.fillStyle = i % 5 ? '#ffffff' : '#ffe08a'; g.fillRect(x + ((HS(i, 1) * w - x * .04) % w + w) % w, y + HS(i, 2) * h * .8, 1.3, 1.3); } g.globalAlpha = 1;
       const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       // 하늘을 가로지르는 바다 띠와 고래

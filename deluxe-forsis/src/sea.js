@@ -1,4 +1,5 @@
 // 바다(2세계): 물속 풍경 · 산호와 해초 · 바다 적 그림 · 바다 구역을 이어 붙이는 조각들
+import { drawSeaScene, seaDecor } from './scene.js';
 import { ell, eye } from './hd.js';
 const TAU = Math.PI * 2, H = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
@@ -21,13 +22,14 @@ SEA_THEME.storm = { ...SEA_THEME.reef, sky: ['#2c3060', '#4a5488', '#8a8cb0'], s
 /** 도트 모드에서는 가까운 색의 옛 테마를 빌려 쓴다 */
 export const SEA_ALIAS = { reef: 'desert', wreck: 'desert', kelp: 'meadow', pearl: 'dusk', deep: 'cave', ice: 'snow', city: 'castle', palace: 'castle', storm: 'haunt' };
 
+for (const k in SEA_THEME) if (SEA_THEME[k].sea) SEA_THEME[k].sea.k = k;
 /* ---------- 물속 배경 ---------- */
 export function drawSeaBack(g, S, x, y, w, h, top, ph, t) {   // S = 테마.sea, (x,y,w,h) = 보이는 곳, top = 물 높이
   const y0 = Math.max(y, top); if (y0 >= y + h) return;
   g.save(); g.beginPath(); g.rect(x - 1, y0, w + 2, y + h - y0 + 1); g.clip();
   const q = g.createLinearGradient(0, Math.max(0, top), 0, ph); S.c.forEach((c, i) => q.addColorStop(i / (S.c.length - 1), c)); g.fillStyle = q; g.fillRect(x - 1, y0, w + 2, y + h - y0 + 1);
   const base = y + h;
-  for (let L = 0; L < 2; L++) {   // 먼 바위 언덕과 산호 그림자 두 겹
+  if (!drawSeaScene(g, S.k, x, y, w, h, ph)) for (let L = 0; L < 2; L++) {   // 먼 바위 언덕과 산호 그림자 두 겹
     const f = L ? .45 : .22, ox = x * (1 - f), hh = (px) => (L ? 26 : 54) + Math.sin(px * .013 + L * 2) * 16 + Math.sin(px * .031 + L) * 8 + (ph - y - h) * (L ? -.3 : -.14);
     g.fillStyle = S.hill[L]; g.beginPath(); g.moveTo(x - 4, base + 2); for (let i = -4; i <= w + 8; i += 7) g.lineTo(x + i, base - hh(x + i - ox)); g.lineTo(x + w + 8, base + 2); g.fill();
     const n0 = Math.floor((x - ox) / 38) - 1; g.lineCap = 'round'; g.strokeStyle = S.hill[L];
@@ -62,7 +64,7 @@ export function drawDecor(g, S, map, x, w, y, h, top, t) {
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (let tx = Math.max(0, Math.floor(x / 16) - 1); tx <= Math.min(map.w - 1, Math.ceil((x + w) / 16) + 1); tx++) for (let ty = Math.max(1, Math.floor(y / 16)); ty <= Math.min(map.h - 1, Math.ceil((y + h) / 16)); ty++) {
     if (map.get(tx, ty) !== 1 || map.get(tx, ty - 1) !== 0 || ty * 16 < top + 20 || H(tx, ty * 7) > .42) continue;
-    const k = S.decor[Math.floor(H(tx, ty * 3 + 1) * S.decor.length)], C = CC[k], [c, c2] = C[Math.floor(H(tx, ty + 4) * C.length)], X = tx * 16 + 3 + H(tx, 8) * 10, Y = ty * 16 + 1.5, s = .75 + H(tx, 9) * .55;
+    const k = S.decor[Math.floor(H(tx, ty * 3 + 1) * S.decor.length)], C = CC[k], [c, c2] = C[Math.floor(H(tx, ty + 4) * C.length)], X = tx * 16 + 3 + H(tx, 8) * 10, Y = ty * 16 + 1.5, s = .75 + H(tx, 9) * .55; if (seaDecor(g, k, X, Y, tx)) continue;
     g.save(); g.translate(X, Y); g.scale(s, s); const sw = Math.sin(t * .03 + tx);
     if (k === 'branch') for (const [col, lw] of [['rgba(60,20,50,.75)', 4], [c, 2.7], [c2, .8]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -8); g.lineTo(-1, -15); g.moveTo(0, -5); g.quadraticCurveTo(-6, -6, -7, -12); g.moveTo(0, -7); g.quadraticCurveTo(6, -8, 6.5, -14); g.moveTo(-5.4, -7.6); g.lineTo(-9, -9); g.moveTo(5.6, -10); g.lineTo(9, -11); g.stroke(); }
     else if (k === 'tube') for (const [dx, hh] of [[-5, 9], [4.6, 11], [0, 15]]) { g.fillStyle = c; g.strokeStyle = 'rgba(50,20,70,.8)'; g.lineWidth = .8; g.beginPath(); g.moveTo(dx - 2.2, 0); g.lineTo(dx - 2.8, -hh); g.lineTo(dx + 2.8, -hh); g.lineTo(dx + 2.2, 0); g.fill(); g.stroke(); g.fillStyle = c2; g.beginPath(); g.ellipse(dx, -hh, 2.8, 1.2, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = 'rgba(50,20,70,.7)'; g.beginPath(); g.ellipse(dx, -hh, 1.5, .6, 0, 0, TAU); g.fill(); }

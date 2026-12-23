@@ -40,6 +40,7 @@
 - **레트로 그림**: 배경·땅은 점으로 직접 찍고(`src/retro.js`, 테마 색에서 색 묶음을 만든다), 적·보스·장치·이야기는 점 하나 = 게임 반 칸인 작은 종이에 그린 뒤 크게 펼친다(`onPaper`). 주인공과 글자는 선명하게 따로. 주소에 `?look=smooth` 를 붙이면 예전의 매끈한 그림
 - **적 그림**: 작은 적 90종은 깃허브의 자유 그림 모음 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) (CC0-1.0, 누구나 자유롭게)에서 가져왔다. 어떤 적이 어떤 그림인지는 `src/mobmap.js`, 움직임은 `src/mobs.js`, 그림 모음은 `node tools/mobs.mjs` 로 다시 만든다
 - **보스 그림**: 보스와 친구들도 같은 자유 그림 모음 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) (CC0-1.0)에서 가져와 색을 바꾸고 모자·왕관·무기를 씌웠다. 어떤 보스가 어떤 그림인지는 `src/bossmap.js`, 움직임과 장식은 `src/bossart.js`, 그림 모음은 `node tools/bosses.mjs` 로 다시 만든다 (3-9 그림자는 주인공의 그림자라 그대로)
+- 배경·땅 그림: 산·나무·마을·성·행성·산호 같은 그림 314장과 땅 무늬는 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) (CC0-1.0, 자유 이용)에서 골라 `deluxe-forsis/tools/scenery.mjs` 로 한 장에 모으고, `src/scenes.js` 의 짜임대로 여러 겹 쌓아 움직인다
 - 스테이지마다 1구역 → 2구역 → 3구역 → 보스. 가장 빨리 달려도 2분이 넘게 걸림 (`src/zones.js`: 조각을 이어 붙여 만드는 2·3구역)
   - 열쇠 3개를 모아야 열리는 문, 갇혀서 적을 모두 물리치는 싸움터(3구역 끝은 대장 적), 올라타면 출발하는 탈것
   - 스타 크리스탈은 스테이지마다 5개. 싸움터를 이기거나 문을 열면 중간 저장

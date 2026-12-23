@@ -1,4 +1,5 @@
 // 폭풍의 눈(2-9): 솟았다 내려가는 바다 · 번개와 피뢰침 · 소용돌이 · 보스 폭풍 바다뱀(몸을 밟고 올라가 머리 때리기), 그리고 구역
+import { newBG } from './scene.js';
 import { snakeHead } from './bossart.js';
 import { composeSea, Q, arena, en, food, cr, MORE_ENEMY } from './sea.js';
 const TAU = Math.PI * 2, HS = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -40,7 +41,7 @@ export function stormProps(C) {
     drawBack(g, x, y, w, h, t) {
       if (!W.area || !W.area.gale) return; const sea = Math.min(W.sea, y + h + 4), X = x + w * .62;
       g.save(); g.beginPath(); g.rect(x - 2, y - 2, w + 4, Math.max(0, sea - y + 2)); g.clip();   // 하늘에 도는 구름과 가운데 뚫린 눈
-      const K = g.createLinearGradient(0, y, 0, y + 190); K.addColorStop(0, '#2e335f'); K.addColorStop(.6, 'rgba(46,51,95,.92)'); K.addColorStop(1, 'rgba(46,51,95,0)'); g.fillStyle = K; g.fillRect(x - 2, y - 2, w + 4, 194);
+      const K = g.createLinearGradient(0, y, 0, y + 190); K.addColorStop(0, '#2e335f'); K.addColorStop(.6, 'rgba(46,51,95,.92)'); K.addColorStop(1, 'rgba(46,51,95,0)'); if (!newBG()) { g.fillStyle = K; g.fillRect(x - 2, y - 2, w + 4, 194); }
       const G = g.createRadialGradient(X, y + 34, 4, X, y + 34, 120); G.addColorStop(0, 'rgba(255,238,180,.95)'); G.addColorStop(.35, 'rgba(255,214,150,.5)'); G.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = G; g.fillRect(x, y - 2, w + 2, 180); g.lineCap = 'round';
       g.save(); g.translate(X, y + 34); g.scale(1, .36); for (let r = 6; r > 0; r--) for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + r * .5 - t * .004 * (1 + 3 / r), R = 26 + r * 34; g.strokeStyle = ['#6a74a8', '#5a6298', '#4c5488', '#40477a', '#363c6c', '#2e335f'][r - 1]; g.lineWidth = 26 + r * 5; g.beginPath(); g.arc(0, 0, R, a, a + .52); g.stroke(); } g.restore();
       if (W.zapFlash > 0) { g.fillStyle = `rgba(240,244,255,${W.zapFlash * .11})`; g.fillRect(x - 2, y - 2, w + 4, h + 4); } g.restore();

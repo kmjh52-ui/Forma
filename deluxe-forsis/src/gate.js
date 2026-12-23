@@ -1,4 +1,5 @@
 // 마왕의 문(4-8): 네 세계의 장치가 모두 나온다 · 보스 문지기 거신(문을 두드려 열기), 그리고 구역
+import { newBG } from './scene.js';
 import { gateArt, cel } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, plus, HS, arena3 } from './world3.js';
@@ -24,7 +25,7 @@ export function gateProps(C) {
   return {
     reset() {}, add: () => false,
     drawBack(g, x, y, w, h, t) {
-      if (!here()) return; const gt = W.area.gt === undefined ? 3 : W.area.gt; noxSky(g, x, y, w, h, t, 0, { a: '#0a0a1e', b: TINT[gt][1], c: '#4a3e66' }); const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
+      if (!here() || newBG()) return; const gt = W.area.gt === undefined ? 3 : W.area.gt; noxSky(g, x, y, w, h, t, 0, { a: '#0a0a1e', b: TINT[gt][1], c: '#4a3e66' }); const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.8, 300, (X, i) => { const k = W.boss ? i & 3 : (gt + (i & 1 ? 0 : i >> 1)) & 3, B = y + h, H = h * .78, L = X + 70, R = L + 130; g.fillStyle = '#1c1a40'; g.beginPath(); g.moveTo(L - 22, B); g.lineTo(L - 22, B - H * .66); g.arc((L + R) / 2, B - H * .66, 87, Math.PI, 0); g.lineTo(R + 22, B); g.fill(); g.fillStyle = '#100e28'; g.beginPath(); g.moveTo(L, B); g.lineTo(L, B - H * .62); g.arc((L + R) / 2, B - H * .62, 65, Math.PI, 0); g.lineTo(R, B); g.fill(); g.strokeStyle = 'rgba(224,184,90,.28)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(L, B); g.lineTo(L, B - H * .62); g.arc((L + R) / 2, B - H * .62, 65, Math.PI, 0); g.lineTo(R, B); g.moveTo((L + R) / 2, B); g.lineTo((L + R) / 2, B - H * .62 - 65); g.stroke(); g.globalAlpha = .3 + .1 * Math.sin(t * .03 + i); emblem(g, k, (L + R) / 2, B - H * .62 - 8, 20, TINT[k][0]); g.globalAlpha = 1; });
       lay(.5, 170, (X, i) => { const B = y + h; g.fillStyle = '#0d0c22'; g.fillRect(X, y - 2, 20, h + 4); g.fillRect(X - 5, B - 60, 30, 64); g.fillRect(X - 4, y + h * .12, 28, 8); if (i % 2) { const Y = y + h * .16, s = Math.sin(t * .03 + i) * 3; g.fillStyle = 'rgba(60,50,110,.9)'; g.beginPath(); g.moveTo(X + 34, Y); g.lineTo(X + 62, Y); g.lineTo(X + 62 + s, Y + 62); g.lineTo(X + 48 + s, Y + 50); g.lineTo(X + 34 + s, Y + 62); g.closePath(); g.fill(); g.globalAlpha = .55; emblem(g, gt, X + 48 + s * .4, Y + 24, 9, TINT[gt][0]); g.globalAlpha = 1; } });
     }

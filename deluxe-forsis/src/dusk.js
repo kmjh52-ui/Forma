@@ -1,4 +1,5 @@
 // 빛이 사라진 길(4-7): 빛이 닿으면 다리가 생기고 그늘 가시가 사라진다(별 등은 그 자리를, 꼬마 별빛은 주인공 둘레를 비춘다) · 보스 어둠 쌍둥이(비슷하게 쓰러뜨리기), 그리고 구역
+import { newBG } from './scene.js';
 import { twinArt } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, plus, floats, HS, arena3 } from './world3.js';
@@ -29,7 +30,7 @@ export function duskProps(C) {
       for (const q of W.dths) { const n = Math.round((q.x1 - q.x) / 16); q.on = q.on || []; for (let i = 0; i < n; i++) { const X = q.x + i * 16 + 8, l = lit(X, q.y - 8); q.on[i] = (q.on[i] === undefined ? 1 : q.on[i]) + ((l ? 0 : 1) - (q.on[i] === undefined ? 1 : q.on[i])) * .14; if (!l && q.on[i] > .6 && Math.abs(cx(p) - X) < 10 && p.y + p.h > q.y - 11 && p.y < q.y) C.hurtPlayer(10, X + (cx(p) < X ? 1 : -1)); } }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!here()) return; noxSky(g, x, y, w, h, t, 0, { a: '#03040c', b: '#10143a', c: '#34306a' }); const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
+      if (!here() || newBG()) return; noxSky(g, x, y, w, h, t, 0, { a: '#03040c', b: '#10143a', c: '#34306a' }); const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.7, 150, (X, i) => { const H = h * (.3 + HS(i, 1) * .34); g.fillStyle = '#0a0d24'; g.beginPath(); g.moveTo(X, y + h + 4); g.lineTo(X + 20, y + h - H); g.lineTo(X + 34, y + h - H - 26); g.lineTo(X + 48, y + h - H); g.lineTo(X + 70, y + h + 4); g.fill(); g.fillStyle = 'rgba(255,220,130,.13)'; g.fillRect(X + 31, y + h - H + 12, 6, 9); });
       lay(.45, 120, (X, i) => { const Y = y + h; g.strokeStyle = '#070918'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + 6, Y - 60 - HS(i, 3) * 40, X + 24, Y - 92 - HS(i, 3) * 50); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(X + 8, Y - 58); g.quadraticCurveTo(X - 8, Y - 78, X - 14, Y - 96); g.stroke(); });
     },

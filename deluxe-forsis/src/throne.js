@@ -1,4 +1,5 @@
 // 빈 왕좌(3-9): 내가 지나온 길을 그대로 따라오는 그림자 · 그림자만 누르는 단추 · 보스 그림자 썬글라스맨(내 능력을 그대로 따라 함), 그리고 구역
+import { newBG } from './scene.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, flies, floats, HS } from './world3.js';
 import { ell, star5Path } from './hd.js';
@@ -31,7 +32,7 @@ export function throneProps(C) {
       for (const q of W.sgates) q.a += ((q.open ? 0 : 1) - q.a) * .12;
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'throne') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#0a0c26'); G.addColorStop(.6, '#22285c'); G.addColorStop(1, '#4c5296'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+      if (!W.area || W.area.theme !== 'throne') return; if (newBG()) { if (W.map.w < 40) throneSeat(g, 224, 222, t); return; } const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#0a0c26'); G.addColorStop(.6, '#22285c'); G.addColorStop(1, '#4c5296'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
       const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.8, 150, (X, i) => { const y0 = 40; g.fillStyle = '#161a44'; g.beginPath(); g.roundRect(X + 20, y0, 78, 190, [39, 39, 0, 0]); g.fill(); const S = g.createLinearGradient(0, y0, 0, 200); S.addColorStop(0, '#0c1038'); S.addColorStop(1, '#6a72c0'); g.fillStyle = S; g.beginPath(); g.roundRect(X + 27, y0 + 7, 64, 178, [32, 32, 0, 0]); g.fill(); for (let k = 0; k < 7; k++) { g.fillStyle = `rgba(255,255,255,${.35 + .35 * Math.sin(t * .04 + k * 2 + i)})`; g.beginPath(); g.arc(X + 34 + HS(i, k) * 50, y0 + 22 + HS(k, i) * 110, .9 + HS(i, k + 9) * .7, 0, TAU); g.fill(); } if (i % 3 === 0) { g.fillStyle = '#eef2ff'; g.beginPath(); g.arc(X + 60, y0 + 48, 15, 0, TAU); g.fill(); g.fillStyle = 'rgba(238,242,255,.16)'; g.beginPath(); g.arc(X + 60, y0 + 48, 26, 0, TAU); g.fill(); } g.strokeStyle = '#161a44'; g.lineWidth = 3; g.beginPath(); g.moveTo(X + 59, y0 + 6); g.lineTo(X + 59, 190); g.moveTo(X + 27, 120); g.lineTo(X + 91, 120); g.stroke();
         g.fillStyle = 'rgba(210,220,255,.06)'; g.beginPath(); g.moveTo(X + 30, 120); g.lineTo(X + 90, 120); g.lineTo(X + 40, 226); g.lineTo(X - 40, 226); g.closePath(); g.fill(); });

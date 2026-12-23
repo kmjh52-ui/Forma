@@ -1,4 +1,5 @@
 // 별들의 무덤(4-5): 작은 별 둘레를 빙글빙글 걷는다 · 별마다 다른 중력(가벼운 별·무거운 별) · 가시·도는 돌 · 보스 작은 별의 왕(별 뒤에 숨고, 떨어진 왕을 돌아가서 때리기), 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, plus, flies, HS, MORE_AI } from './world3.js';
@@ -47,7 +48,7 @@ export function starProps(C) {
       for (const it of W.items) { if (!it.phys || it.sucked > 0 || !W.spaces.some(z => it.x > z.x && it.x < z.x1)) continue; if (it.sX === undefined) { it.sX = it.x; it.sY = it.y; } const [q] = nearest(W, it.sX + it.w / 2, it.sY + it.h / 2), dx = it.sX + it.w / 2 - q.x, dy = it.sY + it.h / 2 - q.y, D = Math.hypot(dx, dy) || 1, k = D - Math.max(q.r + it.h / 2, D - 2); it.sX -= dx / D * k; it.sY -= dy / D * k; it.x = it.sX; it.y = it.sY; it.vx = it.vy = 0; }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'starfield') return; noxSky(g, x, y, w, h, t, 0, { a: '#070518', b: '#241a4c', c: '#6a4068' }); const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
+      if (!W.area || W.area.theme !== 'starfield' || newBG()) return; noxSky(g, x, y, w, h, t, 0, { a: '#070518', b: '#241a4c', c: '#6a4068' }); const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.82, 170, (X, i) => { const r = 9 + HS(i, 2) * 13, Y = y + h * (.35 + HS(i, 3) * .5); g.save(); g.translate(X + 60, Y); g.rotate(HS(i, 4) * 6); g.fillStyle = '#3a2c66'; g.strokeStyle = '#3a2c66'; g.lineWidth = r * .5; g.lineJoin = 'round'; star5Path(g, 0, 0, r, 0); g.fill(); g.stroke(); g.restore(); g.strokeStyle = 'rgba(190,170,240,.55)'; g.lineWidth = 1.3; for (const d of [-1, 1]) { g.beginPath(); g.arc(X + 60 + d * r * .34, Y - r * .1, r * .16, .2, Math.PI - .2); g.stroke(); } });
       lay(.62, 240, (X, i) => { const r = 26 + HS(i, 5) * 22, Y = y + h * (.72 + HS(i, 6) * .3); g.fillStyle = '#1d1740'; g.beginPath(); g.arc(X + 100, Y, r, 0, TAU); g.fill(); g.strokeStyle = 'rgba(140,110,210,.35)'; g.lineWidth = 3; g.beginPath(); g.ellipse(X + 100, Y, r * 1.6, r * .4, -.3, 0, TAU); g.stroke(); });
     },

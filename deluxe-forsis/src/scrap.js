@@ -1,4 +1,5 @@
 // 고철 사막(3-2): 자석 기중기 발판 · 단추로 들어 올리는 철문 · 떨어지는 고철 뭉치 · 철벽 · 새 능력 자석 · 보스 고철 전갈, 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, plus, flies, HS, nightSky } from './world3.js';
@@ -62,7 +63,7 @@ export function scrapProps(C) {
       for (const s of W.shots) if (s.k === 'scrap') s.a = (s.a || 0) + .3;
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'scrap') return; g.globalAlpha = .55; nightSky(g, x, y, w, h, t); g.globalAlpha = 1;
+      if (!W.area || W.area.theme !== 'scrap' || newBG()) return; g.globalAlpha = .55; nightSky(g, x, y, w, h, t); g.globalAlpha = 1;
       for (const [k, par, c, hh] of [[1, .7, '#6a4068', 70], [2, .45, '#55324f', 48]]) { g.fillStyle = c; const Y = 226, st = 210; for (let i = Math.floor((x * (1 - par)) / st) - 1; i < (x * (1 - par) + w) / st + 1; i++) { const X = i * st + x * par + HS(i, k) * 60, r = 60 + HS(i, k + 5) * 40, H = hh * (.7 + HS(i, k + 9) * .6); g.beginPath(); g.moveTo(X - r, Y); for (let j = 0; j <= 9; j++) { const u = j / 9; g.lineTo(X - r + u * r * 2, Y - Math.sin(u * Math.PI) * H - HS(i * 9 + j, k) * 12); } g.lineTo(X + r, Y); g.fill(); const R = 14 + HS(i, k + 2) * 10, gy = Y - H * .8; g.beginPath(); for (let j = 0; j < 24; j++) { const a = j * TAU / 24 + i, q = j % 4 < 2 ? R : R * .78; g.lineTo(X + 20 + Math.cos(a) * q, gy + Math.sin(a) * q); } g.closePath(); g.arc(X + 20, gy, R * .4, 0, TAU, true); g.fill();
         if (k === 1 && HS(i, 12) < .6) { const cxx = X - r * 1.1, top = Y - 128; g.fillRect(cxx - 3, top, 6, 130); g.fillRect(cxx - 20, top + 6, 78, 5); g.fillRect(cxx + 48, top + 8, 1.6, 26); g.beginPath(); g.arc(cxx + 49, top + 38, 7, Math.PI, 0); g.fill(); } } }
     },

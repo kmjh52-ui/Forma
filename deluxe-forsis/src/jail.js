@@ -1,4 +1,5 @@
 // 멈춘 시간의 감옥(4-6): 종을 울리면 시간이 멈춘다(떨어지는 벽돌·날아가는 바늘이 발판이 되고, 적과 추가 멈춘다) · 보스 시간의 간수(종을 울려 공격을 멈추기), 수호기사 구출, 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, plus, floats, HS } from './world3.js';
@@ -32,7 +33,7 @@ export function jailProps(C) {
       for (const q of W.pends) { q.a = Math.sin(W.tc * .062 + q.ph) * .95; q.bx = q.x + Math.sin(q.a) * q.L; q.by = q.y + Math.cos(q.a) * q.L; if (!(W.tz > 0) && Math.hypot(cx(p) - q.bx, cy(p) - q.by) < 19) C.hurtPlayer(12, q.bx); }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!here()) return; const c = W.tc || 0; noxSky(g, x, y, w, h, t, 0, { a: '#080a1a', b: '#1c2850', c: '#4a5878' }); const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
+      if (!here() || newBG()) return; const c = W.tc || 0; noxSky(g, x, y, w, h, t, 0, { a: '#080a1a', b: '#1c2850', c: '#4a5878' }); const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.82, 330, (X, i) => { const Y = y + h * (.36 + HS(i, 2) * .2), r = 38 + HS(i, 3) * 20; g.fillStyle = '#16203e'; g.beginPath(); g.moveTo(X + 60, y + h + 4); g.lineTo(X + 72, Y - r - 14); g.lineTo(X + 120, Y - r - 58); g.lineTo(X + 168, Y - r - 14); g.lineTo(X + 180, y + h + 4); g.fill(); g.globalAlpha = .75; clock(g, X + 120, Y, r, c, { face: '#3a4a74', ol: '#101830', ink: '#a8b8dc', rim: '#5a6a94', lw: 3 }); g.globalAlpha = 1; });
       lay(.62, 210, (X, i) => { cog(g, X + 60, y + h * (.62 + HS(i, 5) * .3), 24 + HS(i, 6) * 16, 10, c * .008 * (i % 2 ? 1 : -1), '#1e2a50', null); });
       lay(.45, 96, (X, i) => { g.fillStyle = 'rgba(12,16,36,.85)'; if (i % 5 === 0) { g.fillRect(X, y - 2, 12, h + 4); g.fillRect(X - 3, y + h * .2, 18, 6); } else { g.fillRect(X + 30, y - 2, 4, h * (.22 + HS(i, 7) * .12)); g.beginPath(); g.moveTo(X + 27, y + h * (.22 + HS(i, 7) * .12) - 3); g.lineTo(X + 32, y + h * (.22 + HS(i, 7) * .12) + 8); g.lineTo(X + 37, y + h * (.22 + HS(i, 7) * .12) - 3); g.fill(); } });

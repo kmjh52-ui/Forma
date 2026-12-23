@@ -1,4 +1,5 @@
 // 빨려드는 하늘(4-1): 달리는 뒤로 하늘로 빨려 가는 땅 조각 · 밟으면 솟는 땅 · 보스 별 먹는 벌레(쫓기며 별을 받아쳐 먹이기), 그리고 구역
+import { newBG, sceneShift } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, flies, HS } from './world3.js';
@@ -36,7 +37,7 @@ export function skyProps(C) {
       for (const q of W.chunks) if (q.st > 0) { q.st++; if (q.st === 22) { q.off = true; sfx.puff(); FX.dust(q.x0, q.y0 + 10, 4); } }
       for (const q of W.lifts) { const on = p.ast === q && p.on; if (q.st === 0) { if (on) { q.st = 1; sfx.slide(); } } else if (q.st === 1) { q.k = Math.min(1, q.k + 1.3 / q.up * (q.k > .94 ? .5 : 1)); if (q.k >= 1) { q.st = 2; q.w8 = 0; } } else if (q.st === 2) { if (++q.w8 > 80 && !on) { q.st = 3; } } else { q.k = Math.max(0, q.k - 3 / q.up); if (q.k <= 0) q.st = 0; } q.ly = q.y0 - q.up * q.k; }
     },
-    drawBack(g, x, y, w, h, t) { if (W.area && W.area.theme === 'nox') noxSky(g, x, y, w, h, t, W.tread || 0); },
+    drawBack(g, x, y, w, h, t) { if (W.area && W.area.theme === 'nox') { if (newBG()) sceneShift(W.tread || 0); else noxSky(g, x, y, w, h, t, W.tread || 0); } },
     draw(g, x, w, t) {
       for (const q of W.chunks) { const k = q.st > 22 ? (q.st - 22) / 60 : 0; if (k >= 1 || q.x0 < x - 80 || q.x0 > x + w + 80) continue; const s = q.st > 0 && q.st <= 22 ? Math.sin(q.st * 2) * 1.6 : 0; g.save(); if (k) { g.globalAlpha = 1 - k; g.translate(q.x0 + k * 40, q.y0 - k * k * 190); g.rotate((q.id % 2 ? 1 : -1) * k * 1.6); g.scale(1 - k * .5, 1 - k * .5); turf(g, -q.L, 0, q.L * 2, t, 40, q.id); } else turf(g, q.x0 - q.L + s, q.y0, q.L * 2, t, 40, q.id); g.restore(); }
       for (const q of W.lifts) if (q.x > x - 60 && q.x < x + w + 60) { g.strokeStyle = 'rgba(255,224,138,.35)'; g.lineWidth = 2; g.setLineDash([3, 6]); g.beginPath(); g.moveTo(q.x, q.y0 - q.up); g.lineTo(q.x, q.y0); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,224,138,.22)'; g.beginPath(); g.ellipse(q.x, q.y + 20, q.L * .9, 9 + Math.sin(t * .1) * 2, 0, 0, TAU); g.fill(); turf(g, q.x - q.L, q.y, q.L * 2, t, 22, q.id); g.fillStyle = '#fff0a0'; const u = q.st === 1 ? (t * .08) % 1 * 4 : Math.sin(t * .08) * 1.4; for (const d of [0, 6]) { g.beginPath(); g.moveTo(q.x - 6, q.y + 18 - d - u); g.lineTo(q.x, q.y + 12 - d - u); g.lineTo(q.x + 6, q.y + 18 - d - u); g.lineTo(q.x, q.y + 15 - d - u); g.closePath(); g.fill(); } }

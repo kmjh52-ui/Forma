@@ -1,4 +1,5 @@
 // 톱니 공장(3-3): 도는 톱니 바퀴 발판 · 쿵쿵 누르는 기계 · 오가는 톱날 · 보스 공장장 로봇(누르는 기계로 유인하기), 그리고 구역
+import { newBG } from './scene.js';
 import { body as bossBody } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, plus, floats, HS } from './world3.js';
@@ -43,7 +44,7 @@ export function gearProps(C) {
       if (W.conv && p.on) { const v = p.vx; p.vx = W.conv; C.moveX(W.map, p); p.vx = v; }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'factory') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#23284a'); G.addColorStop(.7, '#454468'); G.addColorStop(1, '#6e5260'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+      if (!W.area || W.area.theme !== 'factory' || newBG()) return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#23284a'); G.addColorStop(.7, '#454468'); G.addColorStop(1, '#6e5260'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
       const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.75, 150, (X, i) => { g.fillStyle = '#ffb86a'; g.globalAlpha = .5 + .1 * Math.sin(t * .03 + i); g.beginPath(); g.roundRect(X + 20, 92, 56, 62, [28, 28, 0, 0]); g.fill(); g.globalAlpha = 1; g.strokeStyle = '#2e3154'; g.lineWidth = 4; g.beginPath(); g.moveTo(X + 48, 90); g.lineTo(X + 48, 156); g.moveTo(X + 18, 124); g.lineTo(X + 78, 124); g.stroke(); });
       lay(.6, 230, (X, i) => { const r = 46 + HS(i, 2) * 22, d = i % 2 ? 1 : -1; cog(g, X + 60, 150 - HS(i, 3) * 40, r, 14, t * .004 * d, '#343a60', null); cog(g, X + 60 + r * 1.28, 176, r * .55, 9, -t * .008 * d, '#3e446c', null); });

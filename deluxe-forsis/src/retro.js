@@ -1,13 +1,13 @@
 // 레트로 그림 — 점 하나가 게임 반 칸(0.5)인 도트 배경과 땅을 직접 찍는다
 //   색은 정해 둔 것만 쓰고, 번짐 대신 점을 섞어(디더) 명암을 낸다. 가로로 이어지게(주기) 그려 끝없이 흘러간다
-const H2 = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const col = h => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; };
+export const H2 = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+export const col = h => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; };
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
-const dith = (x, y) => BAY[(y & 3) * 4 + (x & 3)];
-const mod = (a, n) => ((a % n) + n) % n;
+export const dith = (x, y) => BAY[(y & 3) * 4 + (x & 3)];
+export const mod = (a, n) => ((a % n) + n) % n;
 export const RPX = .5;   // 점 하나의 크기(게임 단위)
 
-class Dots {
+export class Dots {
   constructor(w, h) { this.w = w; this.h = h; this.c = document.createElement('canvas'); this.c.width = w; this.c.height = h; this.g = this.c.getContext('2d'); this.im = this.g.createImageData(w, h); this.d = new Uint32Array(this.im.data.buffer); }
   set(x, y, c) { if (y >= 0 && y < this.h) this.d[y * this.w + mod(x, this.w)] = c; }
   get(x, y) { return y >= 0 && y < this.h ? this.d[y * this.w + mod(x, this.w)] : 0; }
@@ -17,9 +17,9 @@ class Dots {
   done() { this.g.putImageData(this.im, 0, 0); return this.c; }
 }
 /** 가로로 이어지는 부드러운 굴곡 -1..1 */
-const wave = (x, W, seed, parts) => parts.reduce((s, [n, a], i) => s + a * Math.sin(x / W * Math.PI * 2 * n + H2(i, seed) * 6.28), 0);
+export const wave = (x, W, seed, parts) => parts.reduce((s, [n, a], i) => s + a * Math.sin(x / W * Math.PI * 2 * n + H2(i, seed) * 6.28), 0);
 /** 점 단위 잡음(격자 n칸) 0..1 */
-function noise(x, y, n, seed, W) { const p = W ? Math.round(W / n) : 0, gx = x / n, gy = y / n, x0 = Math.floor(gx), y0 = Math.floor(gy), f = gx - x0, h = gy - y0, s = f * f * (3 - 2 * f), t = h * h * (3 - 2 * h), v = (a, b) => H2((p ? mod(a, p) : a) + seed * 31, b + seed * 17); return (v(x0, y0) * (1 - s) + v(x0 + 1, y0) * s) * (1 - t) + (v(x0, y0 + 1) * (1 - s) + v(x0 + 1, y0 + 1) * s) * t; }
+export function noise(x, y, n, seed, W) { const p = W ? Math.round(W / n) : 0, gx = x / n, gy = y / n, x0 = Math.floor(gx), y0 = Math.floor(gy), f = gx - x0, h = gy - y0, s = f * f * (3 - 2 * f), t = h * h * (3 - 2 * h), v = (a, b) => H2((p ? mod(a, p) : a) + seed * 31, b + seed * 17); return (v(x0, y0) * (1 - s) + v(x0 + 1, y0) * s) * (1 - t) + (v(x0, y0 + 1) * (1 - s) + v(x0 + 1, y0 + 1) * s) * t; }
 
 const C = {
   sky: ['#3f9be6', '#55aeee', '#70c1f4', '#8fd4f8', '#b2e6fa', '#d6f5f8'].map(col),
@@ -37,7 +37,7 @@ const C = {
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mixH = (a, b, k) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
-const M = (a, b, k) => col(mixH(a, b, k)), lite = (a, k) => M(a, '#ffffff', k), dark = (a, k) => M(a, '#0a0820', k);
+export const M = (a, b, k) => col(mixH(a, b, k)); const lite = (a, k) => M(a, '#ffffff', k), dark = (a, k) => M(a, '#0a0820', k);
 const C0 = C;
 /** 테마(HD_THEME 모양) → 레트로 색 묶음. 초원은 손으로 고른 색을 그대로 쓴다 */
 function palette(th, name) {
@@ -212,12 +212,12 @@ function dirtSheet() {
     const edge = b - a; d[y * w + x] = edge < 1.7 ? 3 : P[2] < .14 && edge > 3 ? (dy + dx * .4 < -2 ? 5 : dy > 3 ? 7 : 6) : edge < 4.4 && dy + dx * .4 < -2.5 ? 0 : edge < 4.6 && dy > 2 ? 2 : 1; }
   return DIRT = { w, h, d };
 }
-export function groundDots(m, tx, ty, th, name) {
+export function groundDots(m, tx, ty, th, name, X_) {
   const G = gpal(th, name), fc = face[FACE[name]], cap = CAP[name] || 'grass';
   const N = 32, B = 10, D = new Dots(N + B * 2, N + B * 2), T = dirtSheet(), P = [...G.dirt, ...G.stone], put = (x, y, c) => { if (x >= -B && x < N + B && y >= -B && y < N + B) D.d[(y + B) * D.w + x + B] = c; };
   const cut = (x, y) => { const R = 7; for (const [a, b, cx, cy] of [[!m.u && !m.l, x < R && y < R, R, R], [!m.u && !m.r, x >= N - R && y < R, N - R - 1, R], [!m.d && !m.l, x < R && y >= N - R, R, N - R - 1], [!m.d && !m.r, x >= N - R && y >= N - R, N - R - 1, N - R - 1]]) if (a && b && (x - cx) ** 2 + (y - cy) ** 2 > (R + .4) ** 2) return true; return false; };
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    if (cut(x, y)) continue; const X = tx * N + x, Y = ty * N + y; let c = fc ? fc(X, Y) : T.d[mod(Y, T.h) * T.w + mod(X, T.w)];
+    if (cut(x, y)) continue; const X = tx * N + x, Y = ty * N + y; if (X_) { let v = X_.d[mod(Y, X_.h) * X_.w + mod(X, X_.w)]; const ex = Math.min(m.l ? 99 : x, m.r ? 99 : N - 1 - x), ey = m.d ? 99 : N - 1 - y; if (ex < 1 || ey < 1 || cut(x - 1, y) || cut(x + 1, y) || cut(x, y + 1)) v = P[4]; else { if (ex < 3 || ey < 3) v = X_.dk(v, .72); if (!m.u && y > 9 && y < 17 + dith(X, Y) * 3) v = X_.dk(v, .68); } put(x, y, v); continue; } let c = fc ? fc(X, Y) : T.d[mod(Y, T.h) * T.w + mod(X, T.w)];
     const ex = Math.min(m.l ? 99 : x, m.r ? 99 : N - 1 - x), ey = m.d ? 99 : N - 1 - y; if (ex < 1 || ey < 1 || cut(x - 1, y) || cut(x + 1, y) || cut(x, y + 1)) c = 4; else if ((ex < 3 || ey < 3) && c < 3) c = Math.min(3, c + 1); if (!m.u && y > 9 && y < 17 + dith(X, Y) * 3 && c < 4) c = Math.min(3, c + 1);
     put(x, y, P[c]);
   }

@@ -1,4 +1,5 @@
 // 거울 미로(3-6): 같은 색 거울로 순간이동 · 혼자 움직이는 거울 속 나 · 새 능력 거울(되비추기) · 보스 거울 마녀(그림자가 있는 진짜 찾기), 그리고 구역
+import { newBG } from './scene.js';
 import { witchArt } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, plus, HS } from './world3.js';
@@ -27,7 +28,7 @@ export function mirrorProps(C) {
       for (const q of W.glass) if (Math.abs(cx(p) - q.x - q.w / 2) < q.w * 1.5) q.t++;
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'mirror') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#2a2a6a'); G.addColorStop(1, '#8a92dc'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+      if (!W.area || W.area.theme !== 'mirror' || newBG()) return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#2a2a6a'); G.addColorStop(1, '#8a92dc'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
       const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.7, 120, (X, i) => { g.fillStyle = 'rgba(200,210,255,.16)'; g.beginPath(); g.roundRect(X + 20, 60 + HS(i, 2) * 24, 64, 180, [32, 32, 0, 0]); g.fill(); g.strokeStyle = 'rgba(230,236,255,.35)'; g.lineWidth = 3; g.stroke(); const u = ((t * .4 + i * 50) % 260) - 60; g.save(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 12; g.beginPath(); g.moveTo(X + u, 240); g.lineTo(X + u + 70, 60); g.stroke(); g.restore(); });
       lay(.45, 170, (X, i) => { g.fillStyle = '#4a4a9e'; g.fillRect(X, y - 2, 18, h + 4); g.fillStyle = '#6a6cc4'; g.fillRect(X + 3, y - 2, 4, h + 4); g.fillStyle = '#ffd87a'; g.fillRect(X - 3, 92, 24, 5); g.fillRect(X - 3, 204, 24, 5); for (let k = 0; k < 3; k++) shard(g, X + 70 + HS(i, k) * 70, 74 + k * 34 + Math.sin(t * .02 + i + k) * 7, 6 + HS(k, i) * 5, t * .008 + k, '#a8b8ff'); });

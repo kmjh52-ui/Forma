@@ -1,4 +1,5 @@
 // 우주 정거장(3-5): 중력 문(천장으로 떨어진다) · 중력 발판 · 깜빡 레이저 · 보스 고장 난 인공지능(천장과 바닥의 전원 끄기), 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, plus, flies, HS } from './world3.js';
@@ -26,7 +27,7 @@ export function stationProps(C) {
       for (const q of W.psw) { if (q.hit > 0) q.hit--; if (q.on && W.shots.some(s => s.dmg > 0 && s.life > 0 && overlap(s, { x: q.x, y: q.y, w: 20, h: 22 }))) { q.on = false; q.hit = 14; sfx.capture(); Cam.shake(2, 7); FX.stars(q.x + 10, q.y + 11, 9, '#ffe066'); FX.text(q.x + 10, q.y - 6, '전원 끔!', '#ffe066'); } }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'station') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#2c356a'); G.addColorStop(1, '#4a5690'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
+      if (!W.area || W.area.theme !== 'station' || newBG()) return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#2c356a'); G.addColorStop(1, '#4a5690'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4);
       const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.6, 250, (X, i) => { g.save(); g.beginPath(); g.roundRect(X + 18, 104, 196, 92, 26); g.fillStyle = '#080b22'; g.fill(); g.save(); g.clip(); for (let k = 0; k < 26; k++) { g.fillStyle = `rgba(255,255,255,${.35 + .5 * HS(i, k)})`; g.fillRect(X + 18 + HS(k, i + 1) * 196, 104 + HS(k, i + 9) * 92, 1.4, 1.4); }
         const k = ((i % 3) + 3) % 3, c = [['#a8ecff', '#2a6ac0'], ['#c8f0a0', '#3a8a5a'], ['#e0c0ff', '#6a4ab0']][k], q = g.createRadialGradient(X + 130, 134, 4, X + 140, 152, 44); q.addColorStop(0, c[0]); q.addColorStop(1, c[1]); g.fillStyle = q; g.beginPath(); g.arc(X + 144, 156, 40, 0, TAU); g.fill(); if (k === 2) { g.strokeStyle = 'rgba(255,224,160,.8)'; g.lineWidth = 4; g.beginPath(); g.ellipse(X + 144, 156, 62, 13, -.3, 0, TAU); g.stroke(); } g.restore();

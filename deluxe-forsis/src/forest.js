@@ -1,4 +1,5 @@
 // 그림자 숲(3-7): 등불을 켜면 나타나는 빛의 길 · 빛에 걷히는 그림자 벽 · 반딧불 따라가기 · 보스 그림자 늑대(등불 곁으로 부르기), 그리고 구역
+import { newBG } from './scene.js';
 import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, plus, flies, HS } from './world3.js';
@@ -32,7 +33,7 @@ export function forestProps(C) {
       for (const q of W.glamps) L.push({ x: q.x, y: q.y - 34, r: q.lit > 0 ? 104 * Math.min(1, q.lit / 40 + .3) : 26, k: q.lit > 0 ? 1 : .6 }); for (const e of W.enemies) if (e.k === 'glowCap') L.push({ x: cx(e), y: cy(e), r: 46, k: .9 });
     },
     drawBack(g, x, y, w, h, t) {
-      if (!W.area || W.area.theme !== 'shade') return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#0c1230'); G.addColorStop(.6, '#1e4058'); G.addColorStop(1, '#4a8a88'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = 'rgba(230,250,240,.85)'; g.beginPath(); g.arc(x + w * .72, y + h * .22, 17, 0, TAU); g.fill(); g.fillStyle = 'rgba(230,250,240,.12)'; g.beginPath(); g.arc(x + w * .72, y + h * .22, 34, 0, TAU); g.fill();
+      if (!W.area || W.area.theme !== 'shade' || newBG()) return; const G = g.createLinearGradient(0, y, 0, y + h); G.addColorStop(0, '#0c1230'); G.addColorStop(.6, '#1e4058'); G.addColorStop(1, '#4a8a88'); g.fillStyle = G; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = 'rgba(230,250,240,.85)'; g.beginPath(); g.arc(x + w * .72, y + h * .22, 17, 0, TAU); g.fill(); g.fillStyle = 'rgba(230,250,240,.12)'; g.beginPath(); g.arc(x + w * .72, y + h * .22, 34, 0, TAU); g.fill();
       const lay = (par, st, c, k, wd) => { const o = x * par; g.fillStyle = c; for (let i = Math.floor((x - o) / st) - 2; i < (x - o + w) / st + 2; i++) { const X = i * st + o + HS(i, k) * st * .5, q = wd * (.7 + HS(i, k + 1) * .6), l = Math.sin(i * 3) * 10; g.beginPath(); g.moveTo(X - q * 1.6, 240); g.quadraticCurveTo(X - q * .6, 200, X - q * .5 + l, y - 4); g.lineTo(X + q * .5 + l, y - 4); g.quadraticCurveTo(X + q * .6, 200, X + q * 1.8, 240); g.fill(); for (let j = 0; j < 3; j++) { const Y = 70 + j * 34 + HS(i, j) * 16, d = j % 2 ? 1 : -1, L = 26 + HS(j, i) * 24; g.beginPath(); g.moveTo(X + l * .4, Y + 6); g.quadraticCurveTo(X + d * L * .6, Y, X + d * L, Y - 18); g.quadraticCurveTo(X + d * L * .5, Y - 6, X + l * .4, Y - 5); g.fill(); g.beginPath(); g.arc(X + d * L, Y - 20, 9 + HS(i, j + 5) * 8, 0, TAU); g.arc(X + d * (L + 10), Y - 15, 7, 0, TAU); g.fill(); }
         if (HS(i, k + 7) < .45 && (t + i * 37) % 200 > 8) { g.fillStyle = 'rgba(255,232,120,.75)'; for (const d of [-4, 4]) { g.beginPath(); g.ellipse(X + l * .5 + d, 128 + HS(i, k + 3) * 30, 2, 2.8, 0, 0, TAU); g.fill(); } g.fillStyle = c; } } };
       lay(.78, 74, '#1a3a52', 1, 11); g.fillStyle = 'rgba(140,220,210,.12)'; g.fillRect(x - 2, 178 + Math.sin(t * .01) * 4, w + 4, 50); lay(.55, 128, '#122a40', 20, 19);

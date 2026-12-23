@@ -1,4 +1,5 @@
 // 부서진 공장(4-4): 모든 기계가 함께 움직였다 멈춘다(움직일 때는 위험, 멈춘 순간 지나가기) · 불기둥·쾅 망치·건너가는 발판·바퀴 · 보스 옛 공장 거인(멈춘 순간 몸을 타고 오르기), 그리고 구역
+import { newBG } from './scene.js';
 import { giantArt, fist as ironFist } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, plus, flies, HS } from './world3.js';
@@ -35,7 +36,7 @@ export function ruinProps(C) {
       }
     },
     drawBack(g, x, y, w, h, t) {
-      if (!here()) return; noxSky(g, x, y, w, h, t, 0, { a: '#06060f', b: '#1a1c44', c: '#5a3c50' }); const m = W.mc || 0;
+      if (!here() || newBG()) return; noxSky(g, x, y, w, h, t, 0, { a: '#06060f', b: '#1a1c44', c: '#5a3c50' }); const m = W.mc || 0;
       const lay = (par, st, fn) => { const o = x * par; for (let i = Math.floor((x - o) / st) - 1; i < (x - o + w) / st + 1; i++) fn(i * st + o, i); };
       lay(.8, 210, (X, i) => { const Y = 160 + HS(i, 2) * 40; g.fillStyle = '#1a1c3c'; g.beginPath(); g.moveTo(X, y + h + 4); g.lineTo(X, Y); g.lineTo(X + 30, Y - 22); g.lineTo(X + 34, Y + 6); g.lineTo(X + 62, Y - 18); g.lineTo(X + 70, Y - 60); g.lineTo(X + 84, Y - 54); g.lineTo(X + 86, Y + 10); g.lineTo(X + 130, Y + 24); g.lineTo(X + 134, y + h + 4); g.fill(); g.fillStyle = 'rgba(255,190,110,.35)'; for (let k = 0; k < 3; k++) if (HS(i, k + 9) > .4) g.fillRect(X + 12 + k * 38, Y + 22, 10, 14); });
       lay(.62, 260, (X, i) => { const r = 40 + HS(i, 2) * 26, Y = 120 + HS(i, 3) * 60, d = i % 2 ? 1 : -1; g.save(); g.beginPath(); g.rect(X - r - 10, Y - r - 10, r * 2 + 20, r * 1.5 + 10); g.clip(); cog(g, X, Y, r, 13, m * .006 * d, '#262a56', null); g.restore(); cog(g, X + r * 1.35, Y + r * .5, r * .5, 9, -m * .012 * d, '#30345f', null); for (let k = 0; k < 4; k++) { g.save(); g.translate(X - 20 + k * 22, Y + r * .8 + Math.sin(t * .02 + k + i) * 5); g.rotate(t * .006 + k); g.fillStyle = '#30345f'; g.fillRect(-4, -3, 9 - k, 6); g.restore(); } });
