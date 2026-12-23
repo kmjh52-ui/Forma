@@ -9,6 +9,7 @@ const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), pars
 const mix = (a, b, k) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 const rgba = (h, a) => { const [r, g, b] = hex(h); return `rgba(${r},${g},${b},${a})`; };
 
+import { drawSeaEnemy } from './sea.js';
 export const HD_THEME = {
   meadow: {
     sky: ['#2f86d8', '#6db8ee', '#c9ecff'], sun: { x: .74, y: .2, r: .055, c: '#fff8d8', glow: '#fff2b0' },
@@ -484,13 +485,13 @@ export function drawDoorHD(g, d, t) {
 }
 
 // ------------------------------------------------------------ 적 (게임 좌표: 발밑 가운데 기준)
-function ell(g, x, y, rx, ry, c, lit, ol = '#1a1a26', lw = .8) {
+export function ell(g, x, y, rx, ry, c, lit, ol = '#1a1a26', lw = .8) {
   const gr = g.createRadialGradient(x - rx * .35, y - ry * .45, Math.max(.5, rx * .1), x, y, Math.max(rx, ry) * 1.1);
   gr.addColorStop(0, lit); gr.addColorStop(1, c);
   g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill();
   if (ol) { g.strokeStyle = ol; g.lineWidth = lw; g.stroke(); }
 }
-function eye(g, x, y, r, look = 1, mood = 0) {
+export function eye(g, x, y, r, look = 1, mood = 0) {
   g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x, y, r * .8, r, 0, 0, TAU); g.fill(); g.strokeStyle = '#1a1a26'; g.lineWidth = .5; g.stroke();
   g.fillStyle = '#1a1a26'; g.beginPath(); g.ellipse(x + look * r * .25, y + r * .1, r * .45, r * .6, 0, 0, TAU); g.fill();
   g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + look * r * .1, y - r * .3, r * .22, 0, TAU); g.fill();
@@ -503,6 +504,7 @@ export function drawEnemyHD(g, e, t, ab) {
   const k = e.k, x = e.x + e.w / 2, by = e.y + e.h, f = e.face || 1, step = t * .25;
   g.save(); g.translate(x, by); g.scale(f, 1);
   const bob = e.d && e.d.ai === 'walk' ? Math.abs(Math.sin(step)) * -.8 : 0;
+  if (e.d && e.d.sea) { drawSeaEnemy(g, e, t); g.restore(); return; }
   switch (k) {
     case 'walker':
       feet(g, 0, 0, 3.4, '#c0603a', step);

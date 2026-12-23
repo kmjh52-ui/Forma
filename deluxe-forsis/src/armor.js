@@ -1,4 +1,5 @@
 // 갑옷 조각 모으기: 제 모습을 찾은 보스 아홉, 갑옷 조각 아홉, 구해 주는 장면과 모음 화면 (모두 Canvas2D)
+import { SEA_DRAW } from './seaboss.js';
 import { rnd, clamp, glow, stars, gold, silver } from './story.js';
 const TAU = Math.PI * 2, OL = '#4a2a10', ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 const back = k => { k = clamp(k); const c = 1.9; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };   // 살짝 튀며 멈춘다
@@ -12,14 +13,42 @@ export const PARTS = [
   { id: '1-6', part: '등판', got: '등판을 되찾았어요!', who: '단비 구름', say: '무서웠지? 이번엔 단비를 내려 줄게.', bg: ['#4a9cf0', '#a4d8ff', '#ffffff', '#f6fbff', '#bcd8f4'] },
   { id: '1-7', part: '투구', got: '투구를 되찾았어요!', who: '저택의 사서', say: '책에 네 이야기가 있어. 마지막 장만 비었네.', bg: ['#2c2458', '#6a4c98', '#e0a884', '#6a5488', '#3c2e50'] },
   { id: '1-8', part: '가슴판', got: '가슴판을 되찾았어요!', who: '수호기사', say: '이번에는, 끝까지 지키겠다.', bg: ['#262a66', '#7a5ca0', '#ffb890', '#8a82a4', '#4c4666'] },
-  { id: '1-9', part: '심장 보석', got: '심장 보석을 되찾았어요!', who: '동굴지기 골렘', say: '이 보석이 너를 보고 웃는구나.', bg: ['#142050', '#3468a4', '#94e4f4', '#5a80b4', '#2c4474'] }
+  { id: '1-9', part: '심장 보석', got: '심장 보석을 되찾았어요!', who: '동굴지기 골렘', say: '이 보석이 너를 보고 웃는구나.', bg: ['#142050', '#3468a4', '#94e4f4', '#5a80b4', '#2c4474'] },
+  { id: '2-1', part: '손잡이', got: '손잡이를 되찾았어요!', who: '바다 안내원 문어', say: '길 잃은 배는 내가 안내하지.', bg: ['#4cc8ea', '#2f9fe0', '#7fe0f4', '#ffe2a4', '#d8a45c'], pal: 'octo' },
+  { id: '2-2', part: '팔 끈', got: '팔 끈을 되찾았어요!', who: '보물선 지기 소라게', say: '보물은 나눠야 더 반짝이지.', bg: ['#2a5a80', '#3a84a8', '#8ad0dc', '#b08a5a', '#6a4a30'], pal: 'crab' },
+  { id: '2-3', part: '아래판', got: '아래판을 되찾았어요!', who: '해초 숲 정원사', say: '숲이 다시 살랑살랑 춤추네.', bg: ['#1f7a6a', '#3aa880', '#b0f0b8', '#4a9a5a', '#2a5a3a'], pal: 'kelp' },
+  { id: '2-4', part: '왼쪽 판', got: '왼쪽 판을 되찾았어요!', who: '조개 마을 여왕님', say: '네 용기가 진주보다 빛나는구나.', bg: ['#6a8ae0', '#b0a0f0', '#ffd8ec', '#f8d0e0', '#c890b0'], pal: 'pearl' },
+  { id: '2-5', part: '오른쪽 판', got: '오른쪽 판을 되찾았어요!', who: '심해 등대지기 아귀', say: '이 등불로 이제 길을 비출게.', bg: ['#0a1030', '#142a5a', '#2a5a8a', '#24406a', '#142440'], pal: 'angler' },
+  { id: '2-6', part: '위판', got: '위판을 되찾았어요!', who: '얼음 바다 고래 할아버지', say: '배 속을 간지럽힌 게 너였구나!', bg: ['#5a9ad8', '#a8dcf4', '#f0fcff', '#e8f6ff', '#9cc4e0'], pal: 'whale' },
+  { id: '2-7', part: '테두리', got: '테두리를 되찾았어요!', who: '도시 순찰 상어', say: '태엽을 풀어 줘서 고마워.', bg: ['#2a4a6a', '#4a8a9a', '#a8dcc8', '#7a90a0', '#4a5a6a'], pal: 'shark' },
+  { id: '2-8', part: '가운데 문양', got: '가운데 문양을 되찾았어요!', who: '용궁 수문장', say: '이 문은 너에게 늘 열려 있다.', bg: ['#1a4a8a', '#3a90b8', '#ffe0a0', '#e8c060', '#a87830'], pal: 'guard' },
+  { id: '2-9', part: '바다 보석', got: '바다 보석을 되찾았어요!', who: '파도지기 바다뱀', say: '폭풍이 그쳤구나. 고맙다.', bg: ['#2a2a5a', '#4a6aa0', '#ffd8a0', '#6a90b0', '#34506e'], pal: 'serpent' }
 ];
 
 /* ---------- 갑옷 조각 (한 벌로 맞췄을 때의 자리에 그린다. 가운데가 0,0, 높이 약 130) ---------- */
-const AT = [[0, 47], [0, 12], [0, 23], [27, -21], [-27, -21], [0, -8], [0, -47], [0, 0], [0, -4]];
-const PIECE_S = [1.05, 1.15, 1.3, 1.6, 1.6, .7, 1.12, .92, 2.3];
-const ORDER = [5, 0, 7, 2, 8, 1, 3, 4, 6];
+/** 보물 묶음: 0 갑옷(1세계) · 1 방패(2세계). 번호 k의 묶음은 k/9, 그 안의 자리는 k%9 */
+export const KITS = [
+  { name: '갑옷', title: '빛의 갑옷', done: '금 간 갑옷 완성!', say: '금이 가 있지만, 꽤 든든해요.', next: ['다음 목적지는', '바다의 위성 마레온'], perk: n => [`최대 체력 ${100 + 10 * Math.floor(n / 3)}`, n < 9 ? `${3 - n % 3}개 더 모으면 체력이 늘어요` : ''] },
+  { name: '방패', title: '빛의 방패', done: '금 간 방패 완성!', say: '막으면 날아온 것을 튕겨 내요.', next: ['다음 목적지는', '그림자의 위성 베리온'], perk: n => [n < 3 ? '아직 힘이 깨어나기 전' : n < 6 ? '막을 때 피해가 절반!' : n < 9 ? '작은 공격은 다 막아요!' : '막으면 되돌려 줘요!', n < 9 ? `${3 - n % 3}개 더 모으면 더 단단해져요` : ''] }
+];
+const AT = [[0, 47], [0, 12], [0, 23], [27, -21], [-27, -21], [0, -8], [0, -47], [0, 0], [0, -4], [0, 6], [0, 6], [0, 44], [-20, 2], [20, 2], [0, -34], [0, 0], [0, -4], [0, -4]];
+const PIECE_S = [1.05, 1.15, 1.3, 1.6, 1.6, .7, 1.12, .92, 2.3, 1.6, 1.6, 1.5, 1.15, 1.15, 1.35, .82, 1.5, 2.6];
+const ORDER1 = [5, 0, 7, 2, 8, 1, 3, 4, 6], ORDER2 = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+const blue = (g, y0, y1) => { const q = g.createLinearGradient(-30, y0, 20, y1); q.addColorStop(0, '#d8f8ff'); q.addColorStop(.45, '#6cc4ee'); q.addColorStop(1, '#2a72c0'); return q; };
+/** 방패 바깥선 */
+const shieldPath = (g, m = 0) => { g.beginPath(); g.moveTo(0, -56 + m); g.quadraticCurveTo(24, -46 + m, 46 - m, -48 + m); g.quadraticCurveTo(50 - m, 24, 0, 66 - m * 1.3); g.quadraticCurveTo(-50 + m, 24, -46 + m, -48 + m); g.quadraticCurveTo(-24, -46 + m, 0, -56 + m); g.closePath(); };
+function shieldPiece(g, k) {
+  g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = '#123058'; g.lineWidth = 1.7; const fs = c => { g.fillStyle = c; g.fill(); g.stroke(); };
+  if (k === 0) { g.beginPath(); g.roundRect(-14, -1, 28, 9, 4.5); fs(gold(g, -1, 8)); for (const d of [-1, 1]) { g.beginPath(); g.arc(d * 14, 3.5, 6.5, 0, TAU); fs(silver(g, -3, 10)); } }
+  else if (k === 1) { g.beginPath(); g.moveTo(-20, -8); g.quadraticCurveTo(0, -18, 20, -8); g.lineTo(20, 2); g.quadraticCurveTo(0, -7, -20, 2); g.closePath(); fs('#a85a34'); g.beginPath(); g.moveTo(-20, 12); g.quadraticCurveTo(0, 4, 20, 12); g.lineTo(20, 22); g.quadraticCurveTo(0, 14, -20, 22); g.closePath(); fs('#a85a34'); g.beginPath(); g.roundRect(-6, -14, 12, 9, 2); fs(gold(g, -14, -5)); }
+  else if (k <= 5) { g.save(); shieldPath(g, 3); g.clip(); g.beginPath(); if (k === 2) { g.moveTo(-50, 18); g.lineTo(0, 32); g.lineTo(50, 18); g.lineTo(50, 70); g.lineTo(-50, 70); } else if (k === 3) { g.moveTo(-50, -20); g.lineTo(0, -14); g.lineTo(0, 32); g.lineTo(-50, 18); } else if (k === 4) { g.moveTo(50, -20); g.lineTo(0, -14); g.lineTo(0, 32); g.lineTo(50, 18); } else { g.moveTo(-50, -20); g.lineTo(0, -14); g.lineTo(50, -20); g.lineTo(50, -70); g.lineTo(-50, -70); } g.closePath(); fs(k === 3 ? blue(g, -20, 60) : k === 4 ? blue(g, -60, 34) : k === 2 ? blue(g, 0, 80) : blue(g, -56, -4)); g.restore();
+    g.save(); g.beginPath(); if (k === 2) g.rect(-60, 17, 120, 60); else if (k === 5) g.rect(-60, -70, 120, 53); else g.rect(k === 3 ? -60 : 0, -20, 60, 50); g.clip(); shieldPath(g, 3); g.stroke(); g.restore(); }
+  else if (k === 6) { shieldPath(g); g.moveTo(0, -46); const m = 9; g.moveTo(0, -56 + m); g.quadraticCurveTo(-24, -46 + m, -46 + m, -48 + m); g.quadraticCurveTo(-50 + m, 24, 0, 66 - m * 1.3); g.quadraticCurveTo(50 - m, 24, 46 - m, -48 + m); g.quadraticCurveTo(24, -46 + m, 0, -56 + m); fs(gold(g, -56, 66)); g.fillStyle = '#fff6c8'; for (const [x, y] of [[-37, -40], [37, -40], [-31, 20], [31, 20], [0, 52]]) { g.beginPath(); g.arc(x, y, 2.2, 0, TAU); g.fill(); } }
+  else if (k === 7) { for (let i = 0; i < 8; i++) { g.save(); g.translate(0, -4); g.rotate(i * TAU / 8); g.beginPath(); g.moveTo(-4.5, -12); g.lineTo(0, -25); g.lineTo(4.5, -12); g.closePath(); fs(gold(g, -25, -10)); g.restore(); } g.beginPath(); g.arc(0, -4, 14, 0, TAU); fs(gold(g, -18, 10)); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.moveTo(-9, 1); g.quadraticCurveTo(-5, -4, 0, 1); g.quadraticCurveTo(5, 6, 9, 1); g.stroke(); }
+  else { g.beginPath(); g.moveTo(0, -15); g.bezierCurveTo(12, -2, 8, 7, 0, 7); g.bezierCurveTo(-8, 7, -12, -2, 0, -15); g.closePath(); const q = g.createLinearGradient(0, -15, 0, 7); q.addColorStop(0, '#e8ffff'); q.addColorStop(.5, '#4ad4f8'); q.addColorStop(1, '#1a6ad0'); fs(q); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-3, -2, 1.8, 3, .3, 0, TAU); g.fill(); }
+}
 function piece(g, k, icon = false) {
+  if (k >= 9) return shieldPiece(g, k - 9);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.7;
   const fs = c => { g.fillStyle = c; g.fill(); g.stroke(); };
   if (k === 0) for (const d of [-1, 1]) {   // 다리 보호대
@@ -62,11 +91,13 @@ export function drawPart(g, k, x, y, s = 1, rot = 0) { g.save(); g.translate(x, 
 const GHOST = [];
 function ghost(k) { let c = GHOST[k]; if (c) return c; c = GHOST[k] = document.createElement('canvas'); c.width = 480; c.height = 600; const q = c.getContext('2d'); q.translate(240, 320); q.scale(4, 4); piece(q, k); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#5c6c98'; q.fillRect(0, 0, 480, 600); return c; }
 /** 갑옷 한 벌: mask에 든 조각만 색이 있다. hide = 아직 날아오는 조각 */
-export function drawSuit(g, mask, x, y, s, { hide = -1, crack = false } = {}) {
+export function drawSuit(g, mask, x, y, s, { hide = -1, crack = false, kit = 0 } = {}) {
+  const ORDER = kit ? ORDER2 : ORDER1; mask <<= kit * 9;
   g.save(); g.translate(x, y); g.scale(s, s);
   g.globalAlpha = .3; for (const k of ORDER) if (!(mask >> k & 1) || k === hide) g.drawImage(ghost(k), -60, -80, 120, 150); g.globalAlpha = 1;
   for (const k of ORDER) if ((mask >> k & 1) && k !== hide) piece(g, k);
-  if (crack) { g.strokeStyle = '#6a4a2a'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[12, -14], [7, -6], [12, 0], [8, 9], [12, 17]], [[-14, 3], [-9, 8], [-12, 16]], [[8, -60], [5, -54], [9, -50]], [[-33, -28], [-29, -22], [-34, -17]], [[14, 36], [10, 43], [14, 50]]]) { g.beginPath(); L.forEach(p => g.lineTo(...p)); g.stroke(); } }
+  if (crack && kit) { g.strokeStyle = '#1a3a66'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[26, -40], [20, -28], [27, -18], [22, -6]], [[-32, 14], [-24, 20], [-27, 30], [-18, 40]], [[8, 58], [4, 48], [10, 40]]]) { g.beginPath(); L.forEach(([a, b]) => g.lineTo(a, b)); g.stroke(); } }
+  else if (crack) { g.strokeStyle = '#6a4a2a'; g.lineWidth = 1.3; g.lineJoin = 'round'; for (const L of [[[12, -14], [7, -6], [12, 0], [8, 9], [12, 17]], [[-14, 3], [-9, 8], [-12, 16]], [[8, -60], [5, -54], [9, -50]], [[-33, -28], [-29, -22], [-34, -17]], [[14, 36], [10, 43], [14, 50]]]) { g.beginPath(); L.forEach(p => g.lineTo(...p)); g.stroke(); } }
   g.restore();
 }
 
@@ -150,7 +181,7 @@ const FR = [
     if (t % 40 < 20) { g.fillStyle = '#ffffff'; for (const [x, y] of [[-24, -80], [22, -88]]) { g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 1.1 : 4, a = i * TAU / 8; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); } }
   }
 ];
-export function drawFriend(g, k, x, y, s, t) { g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineCap = 'round'; FR[k](g, t, (c, o = OL) => { g.fillStyle = c; g.fill(); g.strokeStyle = o; g.lineWidth = 1.8; g.stroke(); }); g.restore(); }
+export function drawFriend(g, k, x, y, s, t) { g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineCap = 'round'; if (PARTS[k].pal) { g.translate(0, -36); g.scale(1.25, 1.25); SEA_DRAW[PARTS[k].pal](g, { x: -22, y: -21, w: 44, h: 42, face: -1, phase: 1, tele: 0, dizzy: 0, calm: true, t }, t); } else FR[k](g, t, (c, o = OL) => { g.fillStyle = c; g.fill(); g.strokeStyle = o; g.lineWidth = 1.8; g.stroke(); }); g.restore(); }
 // 그늘에 물든 모습: k가 1이면 온통 보라 그림자, 0이면 제 모습
 const SH = typeof document !== 'undefined' ? document.createElement('canvas') : null;
 function shaded(g, i, x, y, s, t, k) {
@@ -175,10 +206,10 @@ function rays(g, x, y, r, t, c, n = 12) { g.save(); g.translate(x, y); g.rotate(
 
 /** 구해 주는 장면. step 0 제 모습 찾기 · 1 갑옷에 조각 끼우기 · 2 갑옷 완성. hero(이름, x, 발 y, 키, 뒤집기, 입은 조각) */
 export function drawRescue(g, { k, step, t, mask, before }, w, h, hero, ok, hpOf) {
-  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); const X = w / 2;
+  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); const X = w / 2, kit = Math.floor(k / 9), KT = KITS[kit], arm = kit ? 511 : mask;
   if (step === 0) {
     const H = h * .76, gy = H * .86, B = PARTS[k].bg, D = Math.min(w * .2, 100), fx = X + D, hx = X - D, s = 1.18, sh = 1 - ease((t - 34) / 26);
-    const q = g.createLinearGradient(0, 0, 0, gy); q.addColorStop(0, B[0]); q.addColorStop(.6, B[1]); q.addColorStop(1, B[2]); g.fillStyle = q; g.fillRect(0, 0, w, H); if (k > 5) stars(g, w, H * .6, t, 46, .8);
+    const q = g.createLinearGradient(0, 0, 0, gy); q.addColorStop(0, B[0]); q.addColorStop(.6, B[1]); q.addColorStop(1, B[2]); g.fillStyle = q; g.fillRect(0, 0, w, H); if (k > 5 && k < 9) stars(g, w, H * .6, t, 46, .8);
     if (sh < 1) { g.globalAlpha = 1 - sh; rays(g, fx, gy - 44, w, t, 'rgba(255,255,255,.13)'); g.globalAlpha = 1; }
     for (const [off, a, c] of [[30, .35, 1], [14, .6, 2]]) { g.globalAlpha = a; g.fillStyle = B[3]; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, gy - off + Math.sin(x * .016 * c + k + c) * 9); g.lineTo(w, H); g.fill(); } g.globalAlpha = 1;
     g.fillStyle = B[4]; g.fillRect(0, gy, w, H); g.fillStyle = B[3]; g.fillRect(0, gy, w, 7); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, gy, w, 1.6);
@@ -188,7 +219,7 @@ export function drawRescue(g, { k, step, t, mask, before }, w, h, hero, ok, hpOf
     for (let i = 0; i < 30; i++) { const u = clamp((t - 10 - rnd(i) * 34) / 46); if (u <= 0 || u >= 1) continue; const a = rnd(i + 40) * TAU; g.globalAlpha = (1 - u) * .75; g.fillStyle = i % 3 ? '#4a2a86' : '#7a4ac8'; g.beginPath(); g.arc(fx + Math.cos(a) * (24 + u * 34), gy - 44 + Math.sin(a) * 30 - u * 78, 9 * (1 - u * .5), 0, TAU); g.fill(); } g.globalAlpha = 1;   // 빠져나가는 그늘
     if (t > 46 && t < 74) glow(g, fx, gy - 44, 40 + (t - 46) * 7, '255,250,220', 1 - (t - 46) / 28);
     const m = clamp((t - 62) / 50), px = fx + (X - fx) * ease(m), py = gy - 50 + (gy - 104 - gy + 50) * ease(m) - Math.sin(m * Math.PI) * 26 + (m >= 1 ? Math.sin(t * .06) * 3 : 0);
-    hero(t > 100 ? 'win' : 'idle', hx, gy + 4, 74, false, before);
+    hero(t > 100 ? 'win' : 'idle', hx, gy + 4, 74, false, kit ? 511 : before);
     if (t > 62) { glow(g, px, py, 54, '255,240,170', .85); rays(g, px, py, 40, t, 'rgba(255,236,150,.4)', 10); drawPart(g, k, px, py, .95 * back((t - 62) / 26)); }
     label(g, PARTS[k].who, fx, 17, 13, '#ffffff', w * .44); const L = lineOf(k), n = Math.floor((t - TALK) / 2); caption(g, w, h, L, PARTS[k].got, n, n >= L.length + PARTS[k].got.length, t, ok);
     g.fillStyle = 'rgba(0,0,0,' + (1 - clamp(t / 18)) + ')'; g.fillRect(0, 0, w, h);
@@ -197,17 +228,18 @@ export function drawRescue(g, { k, step, t, mask, before }, w, h, hero, ok, hpOf
     const n = popcount(mask), done = step === 2, wide = w > 380, sx = wide ? X - 96 : X - 74, sy = h * .5, tx = wide ? X + 74 : X + 82, s = Math.min(1.36, h / 190);
     if (!done) {
       const u = ease((t - 12) / 34), hit = t > 46; if (hit) { glow(g, sx, sy, 130, '255,236,160', .5); if (t < 66) rays(g, sx, sy, 160, t, `rgba(255,240,180,${.3 * (1 - (t - 46) / 20)})`); }
-      drawSuit(g, mask, sx, sy + 4, s, { hide: hit ? -1 : k }); if (!hit) { const ax = sx + AT[k][0] * s, ay = sy + 4 + AT[k][1] * s, x = tx + (ax - tx) * u, y = h * .3 + (ay - h * .3) * u; glow(g, x, y, 46, '255,240,170', .8); drawPart(g, k, x, y, 1.4 - u * .3); }
+      drawSuit(g, mask, sx, sy + 4, s, { hide: hit ? -1 : k, kit }); if (!hit) { const ax = sx + AT[k][0] * s, ay = sy + 4 + AT[k][1] * s, x = tx + (ax - tx) * u, y = h * .3 + (ay - h * .3) * u; glow(g, x, y, 46, '255,240,170', .8); drawPart(g, k, x, y, 1.4 - u * .3); }
       if (t > 46 && t < 74) for (let i = 0; i < 14; i++) { const a = i * TAU / 14, v = (t - 46) / 28; g.globalAlpha = 1 - v; g.fillStyle = '#ffe98a'; g.beginPath(); g.arc(sx + AT[k][0] * s + Math.cos(a) * v * 62, sy + AT[k][1] * s + Math.sin(a) * v * 62, 3 * (1 - v) + .6, 0, TAU); g.fill(); } g.globalAlpha = 1;
-      const hp1 = hpOf(mask), hp0 = hpOf(before), mw = Math.min(190, (w - tx) * 2 - 12); label(g, PARTS[k].part, tx, h * .25, 21, '#ffcc33', mw); label(g, `갑옷 조각 ${n} / 9`, tx, h * .37, 13, '#ffffff', mw);
-      const bw = Math.min(130, mw), hb = hp0 + (hp1 - hp0) * ease((t - 50) / 22), bx = tx - bw / 2, by = h * .47; g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.roundRect(bx - 3, by - 3, bw + 6, 15, 7); g.fill(); g.fillStyle = '#ff5a72'; g.beginPath(); g.roundRect(bx, by, bw * hb / 130, 9, 4.5); g.fill(); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.roundRect(bx + 2, by + 1.4, Math.max(2, bw * hb / 130 - 4), 2.4, 1.2); g.fill();
+      const hp1 = hpOf(mask), hp0 = hpOf(before), mw = Math.min(190, (w - tx) * 2 - 12); label(g, PARTS[k].part, tx, h * .25, 21, '#ffcc33', mw); label(g, `${KT.name} 조각 ${n} / 9`, tx, h * .37, 13, '#ffffff', mw);
+      if (kit) { const [a, b] = KT.perk(n), up = KT.perk(n - 1)[0] !== a, z = t > 50 ? back((t - 50) / 20) : 0; if (z > 0) label(g, a, tx, h * .53, 14 * (up ? Math.max(.01, z) : 1), up ? '#9effa6' : '#d8f4ff', mw); if (b) label(g, b, tx, h * .64, 11, '#bfe4ff', mw); }
+      else { const bw = Math.min(130, mw), hb = hp0 + (hp1 - hp0) * ease((t - 50) / 22), bx = tx - bw / 2, by = h * .47; g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.roundRect(bx - 3, by - 3, bw + 6, 15, 7); g.fill(); g.fillStyle = '#ff5a72'; g.beginPath(); g.roundRect(bx, by, bw * hb / 130, 9, 4.5); g.fill(); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.roundRect(bx + 2, by + 1.4, Math.max(2, bw * hb / 130 - 4), 2.4, 1.2); g.fill();
       if (hp1 > hp0) { const z = t > 50 ? back((t - 50) / 20) : 0; if (z > 0) label(g, `최대 체력 ${hp0} → ${hp1}`, tx, h * .59, 15 * Math.max(.01, z), '#9effa6', mw); }
-      else { label(g, `최대 체력 ${hp1}`, tx, h * .58, 11, '#ffd0d8', mw); if (n < 9) label(g, `${3 - n % 3}개 더 모으면 체력이 늘어요`, tx, h * .66, 11, '#bfe4ff', mw); }
+      else { label(g, `최대 체력 ${hp1}`, tx, h * .58, 11, '#ffd0d8', mw); if (n < 9) label(g, `${3 - n % 3}개 더 모으면 체력이 늘어요`, tx, h * .66, 11, '#bfe4ff', mw); } }
       if (t > 74 && t % 50 < 34) label(g, ok, tx, h * .8, 11, '#9fd8ff', mw);
     } else {
-      rays(g, sx, sy, w, t, 'rgba(255,232,150,.12)', 14); glow(g, sx, sy, 150, '255,232,150', .6); const z = back(t / 26); hero('win', sx, h * .87, 158 * Math.max(.05, z), false, mask);
-      label(g, '금 간 갑옷 완성!', tx, h * .27, 22 * Math.max(.05, back((t - 14) / 22)), '#ffcc33', Math.min(196, (w - tx) * 2 - 12)); const mw = Math.min(200, (w - tx) * 2 - 12);
-      if (t > 40) label(g, '금이 가 있지만, 꽤 든든해요.', tx, h * .43, 12, '#ffffff', mw); if (t > 60) label(g, '최대 체력 130', tx, h * .53, 14, '#9effa6', mw); if (t > 78) { label(g, '다음 목적지는', tx, h * .65, 11, '#bfe4ff', mw); label(g, '바다의 위성 마레온', tx, h * .73, 14, '#7fd6ff', mw); }
+      rays(g, sx, sy, w, t, 'rgba(255,232,150,.12)', 14); glow(g, sx, sy, 150, '255,232,150', .6); const z = back(t / 26); hero('win', sx, h * .87, 158 * Math.max(.05, z), false, arm); if (kit) drawSuit(g, mask, sx - 34, h * .66, .62 * Math.max(.05, z), { kit, crack: true });
+      label(g, KT.done, tx, h * .27, 22 * Math.max(.05, back((t - 14) / 22)), '#ffcc33', Math.min(196, (w - tx) * 2 - 12)); const mw = Math.min(200, (w - tx) * 2 - 12);
+      if (t > 40) label(g, KT.say, tx, h * .43, 12, '#ffffff', mw); if (t > 60) label(g, KT.perk(9)[0], tx, h * .53, 14, '#9effa6', mw); if (t > 78) { label(g, KT.next[0], tx, h * .65, 11, '#bfe4ff', mw); label(g, KT.next[1], tx, h * .73, 14, '#7fd6ff', mw); }
       if (t > 96 && t % 50 < 34) label(g, ok, tx, h * .87, 11, '#9fd8ff', mw);
     }
     g.fillStyle = 'rgba(0,0,0,' + (1 - clamp(t / 12)) + ')'; g.fillRect(0, 0, w, h);
@@ -217,14 +249,17 @@ export function drawRescue(g, { k, step, t, mask, before }, w, h, hero, ok, hpOf
 export const popcount = m => { let n = 0; for (; m; m >>= 1) n += m & 1; return n; };
 
 /** 갑옷 모음 화면의 칸 자리 (그리기와 누르기가 함께 쓴다) */
-export function albumCells(w, h) { const c = Math.min(50, w * .125, h * .21), gap = c * .16, x0 = w / 2 + (w > 380 ? 26 : 2), y0 = h * (h < 250 ? .15 : .2); return PARTS.map((_, k) => ({ x: x0 + (k % 3) * (c + gap), y: y0 + Math.floor(k / 3) * (c + gap), s: c })); }
-export function drawAlbum(g, { sel, t, mask }, w, h, hero, hint, hpOf) {
+export function albumCells(w, h) { const c = Math.min(50, w * .125, h * .21), gap = c * .16, x0 = w / 2 + (w > 380 ? 26 : 2), y0 = h * (h < 250 ? .15 : .2); return Array.from({ length: 9 }, (_, k) => ({ x: x0 + (k % 3) * (c + gap), y: y0 + Math.floor(k / 3) * (c + gap), s: c })); }
+/** 갑옷·방패 고르는 꼬리표 자리 */
+export function albumTabs(w, h, n) { const c = albumCells(w, h), y = c[0].y - 25; return Array.from({ length: n }, (_, i) => ({ x: c[0].x + i * 52, y, w: 48, h: 20 })); }
+export function drawAlbum(g, { sel, t, mask, kit = 0, kits = 1 }, w, h, hero, hint, hpOf) {
   const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#141c4c'); q.addColorStop(.6, '#30357a'); q.addColorStop(1, '#5c4a90'); g.fillStyle = q; g.fillRect(0, 0, w, h); stars(g, w, h * .9, t, 70, .7);
   const cells = albumCells(w, h), n = popcount(mask), sx = (cells[0].x) / 2; glow(g, sx, h * .5, 120, '255,232,150', .12 + n * .04);
-  label(g, '빛의 갑옷', sx, 20, 17, '#ffcc33', cells[0].x - 14); drawSuit(g, mask, sx, h * .5, Math.min(1.32, h / 196, cells[0].x / 112), { crack: n === 9 }); label(g, n === 9 ? '금 간 갑옷 완성!' : `조각 ${n} / 9`, sx, h * .855, 12, '#ffffff', cells[0].x - 14); label(g, `최대 체력 ${hpOf(mask)}`, sx, h * .92, 11, '#ffb0bc', cells[0].x - 14);
+  const KT = KITS[kit]; if (kits > 1) albumTabs(w, h, kits).forEach((q, i) => { g.fillStyle = i === kit ? '#ffcc33' : 'rgba(8,12,34,.6)'; g.beginPath(); g.roundRect(q.x, q.y, q.w, q.h, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; g.stroke(); g.font = '12px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = i === kit ? '#2a1a08' : '#ffffff'; g.fillText(KITS[i].name, q.x + q.w / 2, q.y + q.h / 2 + .5); });
+  label(g, KT.title, sx, 20, 17, '#ffcc33', cells[0].x - 14); drawSuit(g, mask, sx, h * .5, Math.min(1.32, h / 196, cells[0].x / 112), { crack: n === 9, kit }); label(g, n === 9 ? KT.done : `조각 ${n} / 9`, sx, h * .855, 12, '#ffffff', cells[0].x - 14); label(g, kit ? KT.perk(n)[0] : `최대 체력 ${hpOf(mask)}`, sx, h * .92, 11, '#ffb0bc', cells[0].x - 14);
   cells.forEach(({ x, y, s }, k) => { const have = mask >> k & 1, on = k === sel; g.fillStyle = have ? 'rgba(255,236,170,.2)' : 'rgba(8,12,34,.5)'; g.beginPath(); g.roundRect(x, y, s, s, 8); g.fill(); g.strokeStyle = on ? '#ffcc33' : have ? 'rgba(255,236,170,.6)' : 'rgba(255,255,255,.2)'; g.lineWidth = on ? 2.4 : 1.2; g.stroke();
-    if (have) drawPart(g, k, x + s / 2, y + s * .44, s / 58); else { g.globalAlpha = .75; label(g, '?', x + s / 2, y + s * .44, s * .4, '#8a98c8'); g.globalAlpha = 1; } label(g, PARTS[k].id, x + s / 2, y + s * .87, s * .17, have ? '#ffffff' : '#8a98c8'); });
-  const L = cells[0], R = cells[2], mid = (L.x + R.x + R.s) / 2, mw = Math.min((w - mid) * 2 - 8, 230), y = cells[8].y + cells[8].s + 15, P = PARTS[sel], have = mask >> sel & 1;
+    if (have) drawPart(g, k + kit * 9, x + s / 2, y + s * .44, s / 58); else { g.globalAlpha = .75; label(g, '?', x + s / 2, y + s * .44, s * .4, '#8a98c8'); g.globalAlpha = 1; } label(g, PARTS[k + kit * 9].id, x + s / 2, y + s * .87, s * .17, have ? '#ffffff' : '#8a98c8'); });
+  const L = cells[0], R = cells[2], mid = (L.x + R.x + R.s) / 2, mw = Math.min((w - mid) * 2 - 8, 230), y = cells[8].y + cells[8].s + 15, P = PARTS[sel + kit * 9], have = mask >> sel & 1;
   label(g, have ? `${P.part} · ${P.who}` : `${P.id} 보스를 이기면 얻어요`, mid, y, 12, have ? '#ffe066' : '#c8d4f4', mw); label(g, have ? hint : '아직 그늘 속에 있어요', mid, y + 16, 9.5, '#9fd8ff', mw);
 }
 
