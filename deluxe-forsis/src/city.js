@@ -1,4 +1,5 @@
 // 물에 잠긴 도시(2-7): 물 높이를 바꾸는 손잡이 · 물이 차면 닫히는 문 · 잠긴 건물들 · 보스 태엽 상어, 그리고 구역
+import { body } from './bossart.js';
 import { composeSea, Q, arena, en, food, cr, MORE_ENEMY } from './sea.js';
 const TAU = Math.PI * 2, HS = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -98,7 +99,7 @@ export function drawShark(g, b, t, calmFace) {
   const X = b.x + b.w / 2, Y = b.y + b.h / 2, f = b.face || -1, mad = b.phase === 2 && !b.calm, down = b.dizzy > 0, ol = '#1e2638', wg = Math.sin(t * (b.fast ? .5 : .14)) * 6, o = b.calm ? 2 : b.tele > 0 || b.fast ? 9 : down ? 7 + Math.sin(t * .3) * 3 : 3;
   if (b.whirl > 0) { const x = 14 * 16, y = 192 - 66; g.save(); g.translate(x, y); g.scale(1, .62); g.lineCap = 'round'; for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(230,250,255,${.55 * b.whirl})`; g.lineWidth = 3; g.beginPath(); for (let a = 0; a < 26; a++) { const r = 8 + a * 5.4, A = a * .32 + k * TAU / 3 - t * .12; g.lineTo(Math.cos(A) * r, Math.sin(A) * r); } g.stroke(); } g.fillStyle = `rgba(20,50,110,${.6 * b.whirl})`; g.beginPath(); g.arc(0, 0, 16, 0, TAU); g.fill(); g.restore(); }
   if (b.act && b.act.id === 'rush' && b.rt > 0 && b.rt < 36) { g.fillStyle = `rgba(255,80,90,${.2 + .12 * Math.sin(t * .5)})`; g.fillRect(16, b.lane - 17, 416, 34); }
-  g.save(); g.translate(X, Y); if (b.calm) g.scale(.8, .8); g.scale(f, 1); g.lineJoin = 'round'; g.lineCap = 'round'; if (down) g.rotate(Math.sin(t * .16) * .12); if (b.act && b.act.id === 'drill' && b.a !== undefined) g.rotate(f > 0 ? b.a : Math.PI - b.a);
+  if (!b.calm && body(g, 'shark', b, t)) return; g.save(); g.translate(X, Y); if (b.calm) g.scale(.8, .8); g.scale(f, 1); g.lineJoin = 'round'; g.lineCap = 'round'; if (down) g.rotate(Math.sin(t * .16) * .12); if (b.act && b.act.id === 'drill' && b.a !== undefined) g.rotate(f > 0 ? b.a : Math.PI - b.a);
   g.strokeStyle = ol; g.lineWidth = 1.8; key(g, -8, -20, 1.5, t * (b.fast ? 3 : 1));
   g.fillStyle = '#7a8aa4'; g.beginPath(); g.moveTo(-26, -2); g.lineTo(-46, -20 + wg); g.quadraticCurveTo(-38, -2 + wg * .5, -44, 14 + wg); g.lineTo(-26, 6); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#7a8aa4'; g.beginPath(); g.moveTo(2, -16); g.quadraticCurveTo(4, -32, -4, -35); g.lineTo(18, -16); g.closePath(); g.fill(); g.stroke();
   const q = g.createLinearGradient(0, -20, 0, 20); q.addColorStop(0, mad ? '#c8a0b0' : '#c8d6ea'); q.addColorStop(.55, mad ? '#8a5a78' : '#7e90b0'); q.addColorStop(1, '#eef4fa'); g.fillStyle = q; g.beginPath(); g.moveTo(42, -5); g.quadraticCurveTo(26, -19, 0, -19); g.quadraticCurveTo(-22, -17, -30, 0); g.quadraticCurveTo(-20, 17, 4, 18 + o * .3); g.quadraticCurveTo(22, 18 + o * .6, 31, 7 + o); g.lineTo(18, 3); g.closePath(); g.fill(); g.stroke();

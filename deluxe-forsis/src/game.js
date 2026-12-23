@@ -1,3 +1,4 @@
+import { world1 } from './bossart.js';
 import { extendStages } from './zones.js';
 import { WORLD2, SEA_THEME, SEA_ALIAS, SEA_ENEMY, drawSeaBack, drawSeaFront, drawDecor } from './sea.js';
 import { seaBosses, SEA_DRAW, drawSeaShot, bubbleBall } from './seaboss.js';
@@ -3606,6 +3607,7 @@ function drawKnightBossVec(b) {
 }
 function drawBossVec(b) {
   if (b.dead && b.deadT > 100) return;
+  if (world1(g, b, Loop.frame)) return;
   if (SEA_DRAW[b.k]) return SEA_DRAW[b.k](g, b, Loop.frame, W);
   if (b.k === 'snow') return drawSnowBossVec(b);
   if (b.k === 'cactus') return drawCactusBossVec(b);

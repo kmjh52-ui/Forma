@@ -1,4 +1,5 @@
 // 빛이 사라진 길(4-7): 빛이 닿으면 다리가 생기고 그늘 가시가 사라진다(별 등은 그 자리를, 꼬마 별빛은 주인공 둘레를 비춘다) · 보스 어둠 쌍둥이(비슷하게 쓰러뜨리기), 그리고 구역
+import { twinArt } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, plus, floats, HS, arena3 } from './world3.js';
 import { noxSky } from './sky.js';
@@ -94,6 +95,7 @@ export function twinsBoss(C, H) {
   };
 }
 function comet(g, X, Y, f, who, t, o) {   // 별똥별 아이 하나
+  if (!o.calm && twinArt(g, X, Y, f, who, t, o)) return;
   const A = who ? ['#5ac8ff', '#2a5ac8', '#d8f6ff'] : ['#ffcc4a', '#e0782a', '#fff6c8'], D = who ? ['#3a4aa8', '#1c1c58', '#8ab0ff'] : ['#7a3a9a', '#36185a', '#e0a0ff'], c = o.calm ? A : D, bob = o.down ? 0 : Math.sin(t * .08 + who * 2) * 2; g.save(); g.translate(X, Y + bob); g.scale(f, 1); g.lineJoin = g.lineCap = 'round'; const G = g.createRadialGradient(0, 0, 6, 0, 0, 40); G.addColorStop(0, who ? 'rgba(90,200,255,.55)' : 'rgba(255,200,90,.55)'); G.addColorStop(1, 'rgba(120,90,255,0)'); g.fillStyle = G; g.beginPath(); g.arc(0, 0, 40, 0, TAU); g.fill(); if (o.down) g.rotate(-.5);
   g.strokeStyle = OL; g.lineWidth = 2; const w = i => Math.sin(t * .16 + i) * 3; const T = g.createLinearGradient(-34, -8, 6, 0); T.addColorStop(0, c[1]); T.addColorStop(1, c[0]); g.fillStyle = T; g.beginPath(); g.moveTo(3, -15); g.quadraticCurveTo(-14, -20, -31, -18 + w(0)); g.quadraticCurveTo(-23, -12, -21, -9); g.quadraticCurveTo(-30, -8, -38, -2 + w(1)); g.quadraticCurveTo(-26, 0, -21, 4); g.quadraticCurveTo(-26, 8, -30, 14 + w(2)); g.quadraticCurveTo(-14, 17, 3, 15); g.closePath(); g.fill(); g.stroke();
   ell(g, 0, 0, 15.6, 15.2, c[0], c[2], OL); g.fillStyle = who ? '#d8f6ff' : '#fff0a0'; g.lineWidth = 1.6; star5(g, 3, -15.5, 6.6, .2); g.fill(); g.stroke(); g.fillStyle = '#ffffff'; g.lineWidth = 1.7; if (!o.down) for (const [x, y] of [[-6, 14.6], [8, 14.2]]) { g.beginPath(); g.arc(x, y + Math.sin(t * .12 + x) * 1.2, 3.6, 0, TAU); g.fill(); g.stroke(); }

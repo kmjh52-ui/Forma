@@ -1,4 +1,5 @@
 // 그림자 숲(3-7): 등불을 켜면 나타나는 빛의 길 · 빛에 걷히는 그림자 벽 · 반딧불 따라가기 · 보스 그림자 늑대(등불 곁으로 부르기), 그리고 구역
+import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, plus, flies, HS } from './world3.js';
 import { ell, eye, star5Path } from './hd.js';
@@ -100,7 +101,7 @@ export function drawWolf(g, b, t, calmFace) {
   const X = b.x + b.w / 2, B = b.y + b.h, f = b.face || -1, diz = b.dizzy > 0, white = diz || b.calm, mad = b.phase === 2 && !white, c = white ? ['#ffffff', '#c4d0ea', '#3a4468'] : mad ? ['#7a3a90', '#24103e', '#ff9ad8'] : ['#5a4aa8', '#1c143e', '#a894ff'];
   if (b.mk) { g.fillStyle = 'rgba(255,70,60,.25)'; g.strokeStyle = t % 8 < 4 ? '#ff5a4a' : '#ffd0a0'; g.lineWidth = 1.8; g.beginPath(); g.ellipse(b.mk, 223, 32, 5, 0, 0, TAU); g.fill(); g.stroke(); }
   if (b.parr > 0) { const d = b.pd, x = d > 0 ? 24 : 424; g.fillStyle = t % 10 < 6 ? '#ff4a5a' : '#ffe0a0'; g.strokeStyle = OL; g.lineWidth = 1.8; for (let i = 0; i < 3; i++) { const q = x + d * i * 12; g.beginPath(); g.moveTo(q - d * 5, 206); g.lineTo(q + d * 6, 213); g.lineTo(q - d * 5, 220); g.closePath(); g.fill(); g.stroke(); } }
-  g.save(); g.translate(X + (b.shk ? Math.sin(t * 2) * 1.2 : 0), B); g.scale(f, 1); g.lineJoin = g.lineCap = 'round'; const sq = b.sq ? 5 : diz ? 9 : 0, run = b.fast, w = b.wk || 0, air = b.air; g.strokeStyle = c[2]; g.lineWidth = 2;
+  if (!b.calm && body(g, 'wolf', b, t)) return; g.save(); g.translate(X + (b.shk ? Math.sin(t * 2) * 1.2 : 0), B); g.scale(f, 1); g.lineJoin = g.lineCap = 'round'; const sq = b.sq ? 5 : diz ? 9 : 0, run = b.fast, w = b.wk || 0, air = b.air; g.strokeStyle = c[2]; g.lineWidth = 2;
   if (!white) for (let i = 0; i < 6; i++) { const u = (t * .03 + i / 6) % 1; g.fillStyle = `rgba(110,80,200,${.4 * (1 - u)})`; g.beginPath(); g.arc(-24 + i * 9 - u * 12 * (run ? 3 : 1), -20 - i % 3 * 6 - u * 14, 5 + u * 5, 0, TAU); g.fill(); }
   const G = g.createLinearGradient(0, -38, 0, 0); G.addColorStop(0, c[0]); G.addColorStop(1, c[1]); const leg = (x, ph, back) => { const s = air ? (back ? -11 : 11) : run ? Math.sin(w + ph) * 12 : Math.sin(w + ph) * 3, up = run ? Math.max(0, Math.cos(w + ph)) * 6 : 0, y0 = -15 + sq * .5; g.lineWidth = 9; g.strokeStyle = c[2]; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + (back ? -4 : 3), -8, x + s, -3 - up); g.stroke(); g.lineWidth = 5.6; g.strokeStyle = c[1]; g.stroke(); g.lineWidth = 2; g.strokeStyle = c[2]; g.fillStyle = c[0]; g.beginPath(); g.ellipse(x + s + 2, -2.6 - up, 5, 3, 0, 0, TAU); g.fill(); g.stroke(); };
   leg(-14, 2.2, true); leg(13, 3.6, false); const tw = Math.sin(t * .1) * 4; g.fillStyle = G; g.lineWidth = 2; g.beginPath(); g.moveTo(-20, -24 + sq); g.quadraticCurveTo(-34, -30 + tw, -42, -40 + tw + sq); g.quadraticCurveTo(-46, -24 + tw, -34, -17 + sq); g.quadraticCurveTo(-26, -13 + sq, -18, -16 + sq); g.closePath(); g.fill(); g.stroke();

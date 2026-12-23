@@ -1,4 +1,5 @@
 // 빛 없는 심해(2-5): 어둠과 빛 · 앞장서는 등불 물고기 · 톡 치면 켜지는 빛산호 · 보스 초롱 아귀, 그리고 구역
+import { body, bulb } from './bossart.js';
 import { composeSea, Q, arena, en, food, cr, MORE_ENEMY } from './sea.js';
 const TAU = Math.PI * 2, GLOW = 520;
 
@@ -97,7 +98,7 @@ export function drawAngler(g, b, t, calmFace) {
   const X = b.x + b.w / 2, Y = b.y + b.h / 2, f = b.face || -1, red = b.phase === 2 && !b.calm, down = b.dizzy > 0, ol = '#0a0a22', c = red ? '#6a2a58' : '#34407a', lit = red ? '#b85a80' : '#6a80c8', o = b.calm ? 3 : b.tele > 0 || b.fast ? 13 : down ? 8 : 5, wg = Math.sin(t * (b.fast ? .5 : .12)) * 5;
   g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
   const LX = b.calm ? X + f * 32 : b.lampX === undefined ? X + f * 34 : b.lampX, LY = b.calm ? b.y - 14 : b.lampY === undefined ? b.y - 20 : b.lampY; for (const [col, w] of [[ol, 4.4], [lit, 2.4]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(X + f * 6, b.y + 4); g.quadraticCurveTo(X + f * 10, Math.min(LY, b.y) - 22, LX, LY - 3); g.stroke(); }
-  g.save(); g.translate(X, Y); g.scale(f, 1); if (down) g.rotate(.2 + Math.sin(t * .1) * .05);
+  if (b.calm || !body(g, 'angler', b, t)) { g.save(); g.translate(X, Y); g.scale(f, 1); if (down) g.rotate(.2 + Math.sin(t * .1) * .05);
   g.fillStyle = c; g.strokeStyle = ol; g.lineWidth = 1.7; g.beginPath(); g.moveTo(-24, -4); g.lineTo(-42, -17 + wg); g.quadraticCurveTo(-35, 0, -42, 15 + wg); g.lineTo(-24, 7); g.closePath(); g.fill(); g.stroke(); for (const [a, d] of [[-14, -20], [-4, -23]]) { g.beginPath(); g.moveTo(a - 6, d + 4); g.lineTo(a - 5, d - 9); g.lineTo(a + 6, d + 1); g.closePath(); g.fill(); g.stroke(); }
   const q = g.createRadialGradient(-6, -12, 4, 0, 0, 36); q.addColorStop(0, lit); q.addColorStop(1, c); g.fillStyle = q; g.beginPath(); g.moveTo(26, -8 - o * .3); g.quadraticCurveTo(18, -25, -4, -24); g.quadraticCurveTo(-30, -20, -28, 2); g.quadraticCurveTo(-24, 23, 4, 24 + o * .3); g.quadraticCurveTo(24, 24 + o * .5, 33, 8 + o); g.lineTo(6, 6); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#5a1430'; g.beginPath(); g.moveTo(26, -8 - o * .3); g.lineTo(5, 1); g.lineTo(33, 8 + o); g.quadraticCurveTo(24, 2, 26, -8 - o * .3); g.fill(); g.stroke(); if (!b.calm) { g.fillStyle = '#fffbe8'; g.lineWidth = .8; for (let i = 0; i < 5; i++) { const u = i / 5, a = 8 + u * 18, y0 = 0 - u * (8 + o * .3), y1 = 2 + u * (6 + o); g.beginPath(); g.moveTo(a - 2, y0 + .6); g.lineTo(a + .8, y0 + 6 + u * 2); g.lineTo(a + 3, y0 - .8); g.fill(); g.stroke(); g.beginPath(); g.moveTo(a, y1 - .4); g.lineTo(a + 2.6, y1 - 6 - u * 2); g.lineTo(a + 4.6, y1 + 1); g.fill(); g.stroke(); } }
@@ -106,8 +107,9 @@ export function drawAngler(g, b, t, calmFace) {
   else if (down) { g.strokeStyle = ol; g.lineWidth = 1.5; g.fillStyle = '#fff'; g.beginPath(); g.arc(9, -13, 6.4, 0, TAU); g.fill(); g.stroke(); g.beginPath(); for (let a = 0; a < 12; a++) g.lineTo(9 + Math.cos(a + t * .2) * a * .45, -13 + Math.sin(a + t * .2) * a * .45); g.stroke(); }
   else { g.fillStyle = '#ffe14a'; g.lineWidth = 1.5; g.beginPath(); g.arc(9, -13, 6.4, 0, TAU); g.fill(); g.stroke(); g.fillStyle = red ? '#c01020' : '#14142a'; g.beginPath(); g.ellipse(11.4, -12.6, 1.8, 4, 0, 0, TAU); g.fill(); g.lineWidth = 3; g.beginPath(); g.moveTo(1, -21); g.lineTo(17, -16); g.stroke(); }
   g.restore();
+  }
   if (b.lureT > 0) { const G = g.createRadialGradient(LX, LY, 2, LX, LY, 26); G.addColorStop(0, 'rgba(255,240,150,.7)'); G.addColorStop(1, 'rgba(255,240,150,0)'); g.fillStyle = G; g.fillRect(LX - 26, LY - 26, 52, 52); g.fillStyle = '#ff5a5a'; g.strokeStyle = '#6a1018'; g.lineWidth = 1.2; g.beginPath(); g.arc(LX, LY, 6.4, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#5ac84a'; g.beginPath(); g.ellipse(LX + 3, LY - 8, 3.6, 1.8, -.5, 0, TAU); g.fill(); g.stroke(); }
-  else { const off = b.out || down, col = red ? '255,110,110' : '255,236,140'; if (!off) { const G = g.createRadialGradient(LX, LY, 2, LX, LY, 34); G.addColorStop(0, `rgba(${col},.85)`); G.addColorStop(1, `rgba(${col},0)`); g.fillStyle = G; g.fillRect(LX - 34, LY - 34, 68, 68); } g.fillStyle = off ? '#5a6080' : red ? '#ff9a8a' : '#fffbd0'; g.strokeStyle = ol; g.lineWidth = 1.4; g.beginPath(); g.arc(LX, LY, 7, 0, TAU); g.fill(); g.stroke(); }
+  else { const off = b.out || down, col = red ? '255,110,110' : '255,236,140'; if (!off) { const G = g.createRadialGradient(LX, LY, 2, LX, LY, 34); G.addColorStop(0, `rgba(${col},.85)`); G.addColorStop(1, `rgba(${col},0)`); g.fillStyle = G; g.fillRect(LX - 34, LY - 34, 68, 68); } g.fillStyle = off ? '#5a6080' : red ? '#ff9a8a' : '#fffbd0'; g.strokeStyle = ol; g.lineWidth = 1.4; g.beginPath(); g.arc(LX, LY, 7, 0, TAU); g.fill(); g.stroke(); bulb(g, LX, LY, off ? 0 : red ? 2 : 1); }
   g.restore();
 }
 export function drawDeepShot(g, s, t) {

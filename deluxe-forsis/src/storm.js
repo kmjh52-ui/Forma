@@ -1,4 +1,5 @@
 // 폭풍의 눈(2-9): 솟았다 내려가는 바다 · 번개와 피뢰침 · 소용돌이 · 보스 폭풍 바다뱀(몸을 밟고 올라가 머리 때리기), 그리고 구역
+import { snakeHead } from './bossart.js';
 import { composeSea, Q, arena, en, food, cr, MORE_ENEMY } from './sea.js';
 const TAU = Math.PI * 2, HS = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const BW = 44, TIDE = 640;   // 번개 예고 44프레임 · 바다가 한 번 오르내리는 시간
@@ -105,7 +106,7 @@ export function drawSerpent(g, b, t, calmFace) {
   const hx = sd > 0 ? 448 - 72 : 72;
   for (let i = 2; i >= 0; i--) { const x = hx - sd * [60, 122, 184][i], y = [72, 90, 104][i] + Math.sin(b.t * .045 + i * 1.2) * 3 + cs * 110 + 12, blink = b.hot === 1 ? t % 10 < 5 : b.hot === 2; tube(g, [x - 32, sea + 74 + cs * 60, x - 30, y - 8 - (sea - y) * .18, x + 30, y - 8 - (sea - y) * .18, x + 32, sea + 74 + cs * 60], 23, c, fin, t, blink); if (b.hot === 2) for (let j = 0; j < 3; j++) { const a = HS(i * 9 + j, t >> 2) * 50 - 25; g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + a, y - 14); g.lineTo(x + a + 5, y - 22); g.lineTo(x + a - 2, y - 24); g.lineTo(x + a + 4, y - 34); g.stroke(); } if (!(cs > .3) && !b.hot && b.t % 60 < 40 && i === 2 && b.t < 700) { g.fillStyle = '#ffe066'; g.strokeStyle = '#6a4408'; g.lineWidth = 1.2; g.beginPath(); const yy = y - 34 + Math.sin(t * .15) * 2; g.moveTo(x - 6, yy); g.lineTo(x + 6, yy); g.lineTo(x, yy + 8); g.closePath(); g.fill(); g.stroke(); } }
   if (shut) return; const nx = hx + sd * 26; tube(g, [nx, 190, nx + sd * 12, sea - 10, X + sd * 44, Y + 34, X + sd * 10, Y + 4], 25, c, fin, t, b.hot === 2 || b.hot === 1 && t % 10 < 5);
-  g.save(); g.translate(X, Y); g.scale(f, 1); const p = b.act && b.act.id === 'bite' && b.fast ? 1 : b.tele > 0 || b.warn > 0 ? .8 : b.dizzy > 0 ? .5 : .15; if (b.dizzy > 0) g.rotate(.2 + Math.sin(t * .1) * .05); head(g, b, t, c, fin, p, calmFace); g.restore();
+  if (snakeHead(g, b, t, X, Y)) return; g.save(); g.translate(X, Y); g.scale(f, 1); const p = b.act && b.act.id === 'bite' && b.fast ? 1 : b.tele > 0 || b.warn > 0 ? .8 : b.dizzy > 0 ? .5 : .15; if (b.dizzy > 0) g.rotate(.2 + Math.sin(t * .1) * .05); head(g, b, t, c, fin, p, calmFace); g.restore();
 }
 function head(g, b, t, c, fin, o, calmFace) {
   const ol = '#141a3a'; g.strokeStyle = ol; g.lineWidth = 1.8; g.fillStyle = fin; for (const [a, L] of [[-2.7, 26], [-2.3, 28], [-1.9, 22]]) { const s = Math.sin(t * .1 + a) * .08; g.beginPath(); g.moveTo(-8, -6); g.lineTo(-8 + Math.cos(a + s) * L, -4 + Math.sin(a + s) * L); g.lineTo(-2, -12); g.closePath(); g.fill(); g.stroke(); } g.fillStyle = '#fff0c8'; for (const d of [0, 1]) { g.beginPath(); g.moveTo(-6 + d * 8, -13); g.quadraticCurveTo(-14 + d * 8, -24, -24 + d * 8, -26); g.quadraticCurveTo(-14 + d * 8, -28, 0 + d * 7, -15); g.closePath(); g.fill(); g.stroke(); }

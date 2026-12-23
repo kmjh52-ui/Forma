@@ -1,4 +1,5 @@
 // 뒤집힌 초원(4-2): 뛰어들면 위아래가 바뀌는 하늘 연못 · 천장에 매달린 1-1의 초원 · 보스 뒤틀린 허수아비(첫 보스의 공격이 거꾸로), 그리고 구역
+import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, flies, HS } from './world3.js';
 import { RETRO, ell, eye, star5Path } from './hd.js';
@@ -82,7 +83,7 @@ export function drawCrook(g, b, t, calmFace) {
   const X = b.x + b.w / 2, up = b.up && !b.calm, diz = b.dizzy > 0, mad = b.phase === 2 && !b.calm, f = b.face || -1;
   if (b.mk) { const Y = b.to ? 80 : 223; g.fillStyle = 'rgba(255,70,60,.28)'; g.strokeStyle = t % 8 < 4 ? '#ff5a4a' : '#ffd0a0'; g.lineWidth = 2; g.beginPath(); g.ellipse(b.mk, Y, 28, 5, 0, 0, TAU); g.fill(); g.stroke(); }
   if (b.gt > 0) { const d = b.gv ? -1 : 1, u = (62 - b.gt) % 20 / 20; g.globalAlpha = .6; g.fillStyle = b.gv ? '#ff9a4a' : '#35d8f0'; g.strokeStyle = OL; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const x = 52 + i * 69, y = 152 + d * (u * 40 - 20); g.beginPath(); g.moveTo(x - 10, y - d * 4); g.lineTo(x, y + d * 7); g.lineTo(x + 10, y - d * 4); g.lineTo(x + 10, y - d * 11); g.lineTo(x, y); g.lineTo(x - 10, y - d * 11); g.closePath(); g.stroke(); g.fill(); } g.globalAlpha = 1; }
-  g.save(); g.translate(X, up ? b.y : b.y + b.h); if (up) g.scale(1, -1); if (b.rot) { g.translate(0, -b.h / 2); g.rotate(b.rot * Math.PI * f); g.translate(0, b.h / 2); } const sw = Math.sin(t * .07) * (diz ? .16 : .05) + (b.warn > 0 ? Math.sin(t * 1.6) * .04 : 0); g.rotate(sw); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.9;
+  if (!b.calm && body(g, 'crook', b, t)) return; g.save(); g.translate(X, up ? b.y : b.y + b.h); if (up) g.scale(1, -1); if (b.rot) { g.translate(0, -b.h / 2); g.rotate(b.rot * Math.PI * f); g.translate(0, b.h / 2); } const sw = Math.sin(t * .07) * (diz ? .16 : .05) + (b.warn > 0 ? Math.sin(t * 1.6) * .04 : 0); g.rotate(sw); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 1.9;
   g.fillStyle = '#8a5a34'; g.beginPath(); g.roundRect(-3, -14, 6, 14, 2); g.fill(); g.stroke(); g.beginPath(); g.roundRect(-13, -4, 26, 5, 2); g.fill(); g.stroke();
   const spin = b.fast && !b.free, a = spin ? t * .55 : b.tele > 0 ? .5 : diz ? -.5 : Math.sin(t * .06) * .12;   // 팔
   for (const d of [-1, 1]) { g.save(); g.translate(0, -29); if (spin) { g.scale(Math.cos(t * .5 + (d > 0 ? 0 : Math.PI)), 1); } else { g.scale(d, 1); g.rotate(-a); } g.fillStyle = b.calm ? '#5aa0e0' : mad ? '#a03a8a' : '#7a4ab0'; g.beginPath(); g.moveTo(4, -5); g.lineTo(24, -4); g.lineTo(24, 4); g.lineTo(4, 5); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ffe08a'; g.beginPath(); g.moveTo(24, -4); for (let i = 0; i < 4; i++) { g.lineTo(33 + i % 2 * 2, -5 + i * 2.8); g.lineTo(27, -3 + i * 2.4); } g.lineTo(24, 4); g.closePath(); g.fill(); g.stroke(); g.restore(); }

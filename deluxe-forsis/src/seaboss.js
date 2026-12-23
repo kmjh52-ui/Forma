@@ -1,4 +1,5 @@
 // 2세계 보스들의 기술(두뇌)과 그림. C = 게임 쪽 도구 묶음
+import { body } from './bossart.js';
 import { wardenBoss, drawWarden, drawJailShot } from './jail.js';
 import { twinsBoss, drawTwins, drawDuskShot } from './dusk.js';
 import { gatekeeperBoss, drawGatekeeper, drawGateShot } from './gate.js';
@@ -121,7 +122,7 @@ export const SEA_DRAW = {
   crab(g, b, t) { drawCrab(g, b, t, calmFace); },
   octo(g, b, t) {
     const X = b.x + b.w / 2, Y = b.y + b.h / 2, f = b.face, mad = b.phase === 2, c = mad ? '#e8384a' : '#e0607a', lit = mad ? '#ff9a8a' : '#ffb0c0', ol = '#4a1024', tl = b.tele > 0;
-    g.save(); g.translate(X, Y); if (b.dead) g.translate(Math.random() * 3 - 1.5, 0); if (b.under > 0) g.globalAlpha *= .12;
+    if (body(g, 'octo', b, t)) return; g.save(); g.translate(X, Y); if (b.dead) g.translate(Math.random() * 3 - 1.5, 0); if (b.under > 0) g.globalAlpha *= .12;
     for (let i = 0; i < 8; i++) { if (i === 3 || i === 4) continue; const s = i < 4 ? -1 : 1, k = i < 4 ? 3 - i : i - 4, w = Math.sin(t * .08 + i * 1.3), up = tl ? -16 : 0; leg(g, [[s * (5 + k * 4), 9], [s * (14 + k * 9), 20 + w * 4 + up * .4], [s * (12 + k * 11 + w * 4), 28 - k * 7 + w * 5 + up]], 4.6, 1.8, i % 2 ? c : lit, ol); }
     for (const s of [-1, 1]) leg(g, [[s * 4, 11], [s * 6, 22], [s * (8 + Math.sin(t * .08 + s) * 5), 29]], 4.6, 1.8, c, ol);
     const q = g.createRadialGradient(-7, -13, 3, 0, -5, 27); q.addColorStop(0, lit); q.addColorStop(1, c); g.fillStyle = q; g.strokeStyle = ol; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-17, 8); g.bezierCurveTo(-27, -8, -20, -26, 0, -26); g.bezierCurveTo(20, -26, 27, -8, 17, 8); g.quadraticCurveTo(0, 17, -17, 8); g.fill(); g.stroke();

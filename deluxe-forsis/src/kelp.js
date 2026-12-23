@@ -1,4 +1,5 @@
 // 해초 숲(2-3): 숨는 해초 덤불 · 순찰하는 큰 곰치 · 휘감는 덩굴 · 보스 해초 거인, 그리고 구역
+import { body } from './bossart.js';
 import { composeSea, Q, arena, en, food, cr } from './sea.js';
 import { chest } from './wreck.js';
 const TAU = Math.PI * 2;
@@ -102,7 +103,7 @@ export function drawKelp(g, b, t, calmFace) {
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
   if (b.gaze > 0) { const p = [X, b.y + 24]; g.save(); g.translate(...p); const G = g.createRadialGradient(0, 0, 10, 0, 0, 230); G.addColorStop(0, `rgba(255,220,90,${.45 * b.gaze})`); G.addColorStop(1, 'rgba(255,220,90,0)'); g.fillStyle = G; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 230, s > 0 ? -.5 : Math.PI - .5, s > 0 ? .5 : Math.PI + .5); g.fill(); } g.restore(); }
   if (b.roots && !down) for (const r of b.roots) { const x = X + r.dx, y = B; if (r.hp <= 0) { g.fillStyle = '#6a4a2a'; g.beginPath(); g.ellipse(x, y - 2, 8, 4, 0, 0, TAU); g.fill(); continue; } const sh = r.hit ? Math.sin(t * 3) * 2 : 0; for (const [col, w] of [[ol, 13], [r.hit ? '#ffffff' : '#a8743c', 10], ['#e0b070', 2.4]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(X + r.dx * .3, y - 26); g.quadraticCurveTo(x + sh, y - 24, x + sh, y - 3); g.stroke(); } if (t % 60 < 40) { g.fillStyle = '#ffe066'; g.strokeStyle = '#7a4a08'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 5, y - 38); g.lineTo(x + 5, y - 38); g.lineTo(x, y - 31); g.closePath(); g.fill(); g.stroke(); } }
-  g.translate(X, B); if (b.calm) g.scale(.66, .66); if (down) { g.translate(-f * 30, -22); g.rotate(f * 1.35); g.scale(.92, .92); }
+  if (!b.calm && body(g, 'kelp', b, t)) return g.restore(); g.translate(X, B); if (b.calm) g.scale(.66, .66); if (down) { g.translate(-f * 30, -22); g.rotate(f * 1.35); g.scale(.92, .92); }
   const sw = Math.sin(t * .05) * 3;
   for (const s of [-1, 1]) { const up = b.tele > 0 ? -34 : 0; for (const [col, w] of [[ol, 13], [c, 10], [lit, 2]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(s * 16, -48); g.quadraticCurveTo(s * 38, -50 + up * .5, s * (36 + sw), -22 + up); g.stroke(); } g.fillStyle = c2; g.strokeStyle = ol; g.lineWidth = 1.4; for (let i = -1; i <= 1; i++) { g.beginPath(); g.ellipse(s * (36 + sw) + i * 5, -18 + up, 3.6, 8, i * .4, 0, TAU); g.fill(); g.stroke(); } }
   for (let r = 0; r < 4; r++) for (let i = -3; i <= 3; i++) { const y = -8 - r * 17, x = i * (8.6 - r * .7); g.fillStyle = (i + r) % 2 ? c : c2; g.strokeStyle = ol; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - 7, y - 16); g.quadraticCurveTo(x - 8, y + 2, x + sw * .5, y + 9); g.quadraticCurveTo(x + 8, y + 2, x + 7, y - 16); g.closePath(); g.fill(); g.stroke(); }

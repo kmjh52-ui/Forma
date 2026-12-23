@@ -1,4 +1,5 @@
 // 네온 도시(3-4): 줄지어 나는 차 지붕 타기 · 쌩 지나가는 차 · 네온 빛줄기 · 달리는 화물차 위에서 싸우는 보스 네온 폭주족, 그리고 구역
+import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, theme3, plus, flies, HS } from './world3.js';
 import { ell, eye } from './hd.js';
@@ -116,7 +117,7 @@ export function racerBoss(C, H) {
 export function drawRacer(g, b, t, calmFace) {
   const X = b.x + b.w / 2, B = b.y + b.h, f = b.face || -1, mad = b.phase === 2 && !b.calm, diz = b.dizzy > 0, c = mad ? '#ff4a5a' : '#ff4ac8', c2 = mad ? '#ffb03a' : '#35e0ff';
   if (b.mark) { const d = b.mark, x = d > 0 ? 24 : 424, k = t % 10 < 6; g.fillStyle = k ? '#ff4a5a' : '#ffe0a0'; g.strokeStyle = OL; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i < 3; i++) { const q = x + d * i * 13; g.moveTo(q - d * 7, 164); g.lineTo(q + d * 7, 176); g.lineTo(q - d * 7, 188); } g.stroke(); g.fill(); g.fillStyle = 'rgba(255,74,90,.16)'; g.fillRect(0, 162, 448, 30); }
-  if (b.mk) { g.fillStyle = 'rgba(255,70,60,.25)'; g.strokeStyle = t % 8 < 4 ? '#ff5a4a' : '#ffd0a0'; g.lineWidth = 1.8; g.beginPath(); g.ellipse(b.mk, 191, 34, 6, 0, 0, TAU); g.fill(); g.stroke(); } if (b.under) return;
+  if (b.mk) { g.fillStyle = 'rgba(255,70,60,.25)'; g.strokeStyle = t % 8 < 4 ? '#ff5a4a' : '#ffd0a0'; g.lineWidth = 1.8; g.beginPath(); g.ellipse(b.mk, 191, 34, 6, 0, 0, TAU); g.fill(); g.stroke(); } if (b.under || !b.calm && body(g, 'racer', b, t)) return;
   g.save(); g.translate(X, B); g.lineJoin = g.lineCap = 'round'; if (b.spin) { g.strokeStyle = c2; g.lineWidth = 3; for (let i = 0; i < 3; i++) { g.globalAlpha = .7 - i * .2; g.beginPath(); g.ellipse(0, -8 - i * 4, 40 - i * 3, 9, 0, t * .5 + i, t * .5 + i + 3.6); g.stroke(); } g.globalAlpha = 1; g.scale(Math.cos(b.spin) || .1, 1); } else g.scale(f, 1); if (b.fast) g.rotate(-.06); if (diz) g.rotate(Math.sin(t * .14) * .05);
   g.fillStyle = c2; g.globalAlpha = .4; g.beginPath(); g.ellipse(0, 1, 32, 4, 0, 0, TAU); g.fill(); g.globalAlpha = 1; if (b.fast) { g.fillStyle = t % 4 < 2 ? '#ffe14d' : c; g.beginPath(); g.moveTo(-28, -16); g.lineTo(-52 - Math.sin(t) * 6, -12); g.lineTo(-28, -8); g.fill(); }
   g.strokeStyle = OL; g.lineWidth = 2; for (const x of [-20, 21]) { g.fillStyle = '#1a1240'; g.beginPath(); g.arc(x, -8, 8, 0, TAU); g.fill(); g.stroke(); g.strokeStyle = c2; g.lineWidth = 2.2; g.beginPath(); g.arc(x, -8, 5, 0, TAU); g.stroke(); g.strokeStyle = OL; g.lineWidth = 2; }

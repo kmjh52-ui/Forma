@@ -1,4 +1,5 @@
 // 운석 들판(3-1): 낮은 중력 · 예고 뒤 떨어지는 운석(바위도 깬다) · 밟으면 가라앉는 떠돌이 바위 · 보스 운석 두더지, 그리고 구역
+import { body } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, plus, flies, HS, nightSky } from './world3.js';
 import { ell, eye } from './hd.js';
@@ -138,6 +139,7 @@ export function drawMole(g, b, t, calmFace) {
   const f = b.face || -1, X = b.x + b.w / 2, FY = b.fy || 0, mad = b.phase === 2 && !b.calm; g.lineJoin = g.lineCap = 'round';
   if (b.mound) { const x = b.mx; g.fillStyle = '#7a7090'; g.strokeStyle = OL; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x - 25, FY + 1); g.quadraticCurveTo(x - 12, FY - 20 + Math.sin(t * .8) * 2, x, FY - 18); g.quadraticCurveTo(x + 13, FY - 20 - Math.sin(t * .8) * 2, x + 25, FY + 1); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = '#ffb04a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x - 10, FY - 8); g.lineTo(x - 2, FY - 12); g.lineTo(x + 3, FY - 5); g.lineTo(x + 11, FY - 9); g.stroke(); return; }
   if (!b.calm && b.rise < .03) return;
+  if (!b.calm && body(g, 'mole', b, t)) { if (!b.leap && !b.flat) rim(g, X, FY, 1); return; }
   const top = b.calm ? b.y - 2 : FY - b.h * b.rise, inHole = !b.calm && !b.leap && !b.flat, y0 = b.leap || b.flat || b.calm ? b.y : top; g.save(); if (inHole) { g.beginPath(); g.rect(X - 60, FY - 160, 120, 161); g.clip(); }
   g.translate(X, y0); g.scale(f, 1); if (b.flat) { g.translate(0, 8); g.scale(1.22, .8); } if (b.leap) { g.translate(0, 20); g.rotate(Math.min(1.1, Math.max(-.9, b.vy * .16))); g.translate(0, -20); }
   const up = b.act && b.act.id === 'meteor' && b.rise > .5 || b.lift, w = Math.sin(t * .12) * 2; if (b.calm) for (const d of [-1, 1]) { g.fillStyle = '#ff9ab0'; g.strokeStyle = OL; g.lineWidth = 1.5; g.beginPath(); g.ellipse(d * 11, 43, 9, 5, 0, 0, TAU); g.fill(); g.stroke(); }

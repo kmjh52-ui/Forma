@@ -1,4 +1,5 @@
 // 마왕성(3-8): 흔들리는 쇠공 · 튀어나오는 가시 · 무너지는 발판 · 이어지는 싸움 · 보스 마왕의 근위대장(갑옷을 하나씩 깨기), 그리고 구역
+import { guardArt, cel } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, floats, HS } from './world3.js';
 import { ell, eye } from './hd.js';
@@ -99,6 +100,14 @@ export function drawGuard38(g, b, t, calmFace) {
   const n = b.calm ? 0 : b.parts === undefined ? 4 : b.parts, X = b.x + b.w / 2, B = b.y + b.h, f = b.face || -1, diz = b.dizzy > 0 && !b.stuck, mad = b.phase === 2 && !b.calm, c = b.calm ? ['#dfe6f6', '#8a96b8'] : mad ? ['#a85a9a', '#3a1238'] : ['#8a7ac0', '#2c1e54'];
   for (const d of b.deb || []) { g.save(); g.globalAlpha = Math.min(1, (260 - d.t) / 50); g.translate(d.x, d.y); g.rotate(d.a); g.scale(.86, .86); piece(g, d.k, c); g.restore(); }
   if (b.mk) { g.fillStyle = 'rgba(255,70,60,.25)'; g.strokeStyle = t % 8 < 4 ? '#ff5a4a' : '#ffd0a0'; g.lineWidth = 1.8; g.beginPath(); g.ellipse(b.mk, 223, 30, 5, 0, 0, TAU); g.fill(); g.stroke(); }
+  if (!b.calm && guardArt(g, b, t, n, 0, 0)) {   // 그림 위에 칼, 어깨 갑옷, 방패를 얹는다. 맞을수록 하나씩 떨어진다
+    const s2 = b.sq || b.stuck ? 5 : 0, a = b.sa === undefined ? -1.9 : b.sa, k = Math.max(0, Math.min(1, (a + 1.9) / 2.2)), id = 'k38' + mad; g.save(); g.translate(X, B + s2); g.scale(b.whl ? Math.cos(t * .6) || .1 : f, 1);
+    if (b.sl > 0) { g.globalAlpha = b.sl / 12 * .8; g.fillStyle = '#ffe0f0'; g.beginPath(); g.arc(6, -28, 54, -1.5, .75); g.arc(0, -30, 34, .6, -1.3, true); g.closePath(); g.fill(); g.globalAlpha = 1; }
+    cel(g, id + 'sw', 112, 24, -16 + k * 32, -30 + k * 6 - (b.up ? 12 : 0), q => { const G = q.createLinearGradient(0, -6, 0, 6); G.addColorStop(0, '#ffffff'); G.addColorStop(1, '#8a9ac0'); q.strokeStyle = OL; q.lineWidth = 2; q.fillStyle = G; q.beginPath(); q.moveTo(5, -5); q.lineTo(42, -4.4); q.lineTo(52, 0); q.lineTo(42, 4.4); q.lineTo(5, 5); q.closePath(); q.fill(); q.stroke(); q.fillStyle = '#ffd87a'; q.beginPath(); q.roundRect(1, -9, 5.4, 18, 2); q.fill(); q.stroke(); q.fillStyle = '#6a5aa0'; q.beginPath(); q.arc(-3, 0, 5, 0, TAU); q.fill(); q.stroke(); }, .44, a);
+    if (n >= 3) for (const x of [-15, 14]) cel(g, id + 'sh', 28, 26, x, -43, q => piece(q, 2, c), .44, 0, x < 0 ? -1 : 1);
+    if (n >= 4) { const cr = Math.floor((1 - (b.hp / b.max - .8) / .2) * 3); cel(g, id + 'sd' + cr, 34, 54, 20 + (b.fast ? 5 : 0), -24, q => { q.lineJoin = 'round'; q.strokeStyle = OL; q.lineWidth = 2; piece(q, 3, c); if (cr > 0) { q.strokeStyle = OL; q.lineWidth = 2; q.beginPath(); q.moveTo(-4, -18); q.lineTo(0, -9); q.lineTo(-5, -2); if (cr > 1) { q.lineTo(3, 6); q.lineTo(0, 15); q.moveTo(0, -9); q.lineTo(8, -5); } q.stroke(); } }, .44); }
+    g.restore(); return;
+  }
   g.save(); g.translate(X, B); if (b.whl) g.scale(Math.cos(t * .6), 1); else g.scale(f, 1); g.lineJoin = g.lineCap = 'round'; const sq = b.sq ? 5 : b.stuck ? 6 : 0, w = b.wk || 0, bob = b.act || b.dizzy > 0 ? 0 : Math.sin(t * .08) * 1; if (diz) g.rotate(Math.sin(t * .14) * .06);
   g.fillStyle = b.calm ? '#4a7ac8' : '#8a1e48'; g.strokeStyle = OL; g.lineWidth = 2; const cv = Math.sin(t * .1) * 2 + (b.fast ? 8 : 0); g.beginPath(); g.moveTo(-6, -42 + sq); g.quadraticCurveTo(-20 - cv, -26, -23 - cv, -3); g.lineTo(-16 - cv * .6, -7); g.lineTo(-11 - cv * .4, -2); g.lineTo(-6, -8); g.lineTo(6, -40 + sq); g.closePath(); g.fill(); g.stroke();
   for (const [x, p] of [[-7, 0], [7, Math.PI]]) { const s = b.air ? (x > 0 ? 5 : -5) : Math.sin(w + p) * 5, u = Math.max(0, Math.cos(w + p)) * 2; g.strokeStyle = OL; g.lineWidth = 10; g.beginPath(); g.moveTo(x, -16 + sq * .5); g.lineTo(x + s, -5 - u); g.stroke(); g.strokeStyle = '#3e3462'; g.lineWidth = 6.4; g.stroke(); g.strokeStyle = OL; g.lineWidth = 2; const G = g.createLinearGradient(0, -9, 0, 0); G.addColorStop(0, c[0]); G.addColorStop(1, c[1]); g.fillStyle = G; g.beginPath(); g.roundRect(x + s - 6, -8 - u, 14, 8, [5, 6, 2, 2]); g.fill(); g.stroke(); }

@@ -1,4 +1,5 @@
 // 거울 미로(3-6): 같은 색 거울로 순간이동 · 혼자 움직이는 거울 속 나 · 새 능력 거울(되비추기) · 보스 거울 마녀(그림자가 있는 진짜 찾기), 그리고 구역
+import { witchArt } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, plus, HS } from './world3.js';
 import { ell, eye, star5Path } from './hd.js';
@@ -103,7 +104,7 @@ export function witchBoss(C, H) {
   };
 }
 function witch(g, X, Y, f, t, o) {
-  const { mad, diz, calm, tele, calmFace, a = 1 } = o; g.save(); g.globalAlpha = a; g.translate(X, Y); if (diz) g.rotate(.1 + Math.sin(t * .12) * .05); g.scale(f, 1); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 2; const s = Math.sin(t * .09) * 2, dress = mad ? ['#ff9ac0', '#a02a6a'] : ['#b8a0ff', '#4a3aa8'];
+  const { mad, diz, calm, tele, calmFace, a = 1 } = o; if (!calm && witchArt(g, X, Y, f, t, o)) return; g.save(); g.globalAlpha = a; g.translate(X, Y); if (diz) g.rotate(.1 + Math.sin(t * .12) * .05); g.scale(f, 1); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 2; const s = Math.sin(t * .09) * 2, dress = mad ? ['#ff9ac0', '#a02a6a'] : ['#b8a0ff', '#4a3aa8'];
   g.fillStyle = mad ? '#ffd0dc' : '#dcd8ff'; g.beginPath(); g.moveTo(-8, -12); g.quadraticCurveTo(-20, -4, -17 + s, 13); g.quadraticCurveTo(-10, 8, -5, 6); g.lineTo(4, -8); g.closePath(); g.fill(); g.stroke();
   const G = g.createLinearGradient(0, -4, 0, 24); G.addColorStop(0, dress[0]); G.addColorStop(1, dress[1]); g.fillStyle = G; g.beginPath(); g.moveTo(-5, -4); g.lineTo(6, -4); g.quadraticCurveTo(12, 10, 16 + s * .5, 20); for (let i = 0; i < 4; i++) g.lineTo(11 - i * 8 + s * .5, i % 2 ? 20 : 25); g.lineTo(-15 + s * .5, 19); g.quadraticCurveTo(-10, 8, -5, -4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ffffff'; star5Path(g, 1, 8, 4, t * .02); g.fill();
   const up = tele || calm; g.lineWidth = 6; g.beginPath(); g.moveTo(5, 1); g.lineTo(16, up ? -9 : 4 + s * .4); g.stroke(); g.strokeStyle = dress[0]; g.lineWidth = 3; g.stroke(); handMirror(g, 20, (up ? -17 : -3) + s * .4, 7.5, .25, t, up); g.strokeStyle = OL; g.lineWidth = 2;

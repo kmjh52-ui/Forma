@@ -1,4 +1,5 @@
 // 갑옷 조각 모으기: 제 모습을 찾은 보스 아홉, 갑옷 조각 아홉, 구해 주는 장면과 모음 화면 (모두 Canvas2D)
+import { friend } from './bossart.js';
 import { SEA_DRAW } from './seaboss.js';
 import { rnd, clamp, glow, stars, gold, silver } from './story.js';
 const TAU = Math.PI * 2, OL = '#4a2a10', ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
@@ -6,7 +7,7 @@ const back = k => { k = clamp(k); const c = 1.9; return 1 + (c + 1) * (k - 1) **
 
 export const PARTS = [
   { id: '1-1', part: '다리 보호대', got: '다리 보호대를 되찾았어요!', who: '밭지기 허수아비', say: '새들아, 미안해. 이제 대포는 안 쏠게.', bg: ['#6ec2f4', '#cdeeff', '#fff3c4', '#5cc05c', '#9a6236'] },
-  { id: '1-2', part: '장갑', got: '장갑을 되찾았어요!', who: '아이들의 눈사람', say: '내 당근 코, 어디 갔지?', bg: ['#7ab4ea', '#c8e4fa', '#f4faff', '#f4faff', '#a8c0dc'] },
+  { id: '1-2', part: '장갑', got: '장갑을 되찾았어요!', who: '설원의 눈털보', say: '얘들아, 이제 다시 눈싸움하자!', bg: ['#7ab4ea', '#c8e4fa', '#f4faff', '#f4faff', '#a8c0dc'] },
   { id: '1-3', part: '허리띠', got: '허리띠를 되찾았어요!', who: '사막 안내자 선인장', say: '물은 저쪽이야. 가시는 조심하고.', bg: ['#5cb4e4', '#ffe2ac', '#ffd08a', '#f0cc80', '#c88a48'] },
   { id: '1-4', part: '오른쪽 어깨', got: '오른쪽 어깨 갑옷을 되찾았어요!', who: '화산 돌지기', say: '휴, 이제 좀 식었네.', bg: ['#5a4a7c', '#c87a6a', '#ffc48a', '#6e5a58', '#43363a'] },
   { id: '1-5', part: '왼쪽 어깨', got: '왼쪽 어깨 갑옷을 되찾았어요!', who: '숲 잔치 임금님', say: '잔치를 다시 열자! 너도 꼭 와라.', bg: ['#3c9a90', '#a0dcb4', '#e8f8c4', '#4cb45c', '#7a5230'] },
@@ -222,7 +223,7 @@ const FR = [
     if (t % 40 < 20) { g.fillStyle = '#ffffff'; for (const [x, y] of [[-24, -80], [22, -88]]) { g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 1.1 : 4, a = i * TAU / 8; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); } }
   }
 ];
-export function drawFriend(g, k, x, y, s, t) { g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineCap = 'round'; if (PARTS[k].pal) { g.translate(0, -36); g.scale(1.25, 1.25); SEA_DRAW[PARTS[k].pal](g, { x: -22, y: -21, w: 44, h: 42, face: -1, phase: 1, tele: 0, dizzy: 0, calm: true, t }, t); } else FR[k](g, t, (c, o = OL) => { g.fillStyle = c; g.fill(); g.strokeStyle = o; g.lineWidth = 1.8; g.stroke(); }); g.restore(); }
+export function drawFriend(g, k, x, y, s, t, f = -1) { g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineCap = 'round'; if (friend(g, k, t, f)) return g.restore(); if (PARTS[k].pal) { g.translate(0, -36); g.scale(1.25, 1.25); SEA_DRAW[PARTS[k].pal](g, { x: -22, y: -21, w: 44, h: 42, face: -1, phase: 1, tele: 0, dizzy: 0, calm: true, t }, t); } else FR[k](g, t, (c, o = OL) => { g.fillStyle = c; g.fill(); g.strokeStyle = o; g.lineWidth = 1.8; g.stroke(); }); g.restore(); }
 // 그늘에 물든 모습: k가 1이면 온통 보라 그림자, 0이면 제 모습
 const SH = typeof document !== 'undefined' ? document.createElement('canvas') : null;
 function shaded(g, i, x, y, s, t, k) {

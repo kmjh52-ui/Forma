@@ -1,4 +1,5 @@
 // 조개 마을(2-4): 여닫는 조개 발판 · 조개 문 · 조개집과 주민 · 진주 · 보스 진주 조개 여왕, 그리고 구역
+import { body } from './bossart.js';
 import { composeSea, Q, arena, en, food, cr, MORE_ENEMY } from './sea.js';
 const TAU = Math.PI * 2, clampN = (v, a, b) => v < a ? a : v > b ? b : v;
 const OPEN = 130, WARN = 34, SHUT = 76, CYC = OPEN + WARN + SHUT, TOPH = 16;
@@ -132,8 +133,8 @@ export function pearlBoss(C, H) {
 }
 export function drawQueen(g, b, t, calmFace) {
   const X = b.x + b.w / 2, B = b.y + b.h, p2 = b.phase === 2 && !b.calm, down = b.dizzy > 0, ol = '#5a2a5a', f = b.face || -1, sway = Math.sin(t * .05) * 2, up = b.tele > 0 || b.act && b.act.id === 'ring' ? 12 : 0;
-  g.save(); g.translate(X, B); if (b.calm) g.scale(.8, .8); g.lineCap = 'round'; g.lineJoin = 'round';
-  if (b.shut) { fan(g, 34, 42, p2 ? '#d8b0ff' : '#ffe6f4', p2 ? '#8a5ad8' : '#e07ab8', ol, 9); g.fillStyle = '#2a1030'; g.beginPath(); g.ellipse(0, -12, 26, 5, 0, 0, TAU); g.fill(); g.fillStyle = '#ffe066'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 9 + f * 3, -12, 4, 2.6, 0, 0, TAU); g.fill(); } }
+  const art = !b.calm && body(g, 'queen', b, t); g.save(); g.translate(X, B); if (b.calm) g.scale(.8, .8); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (art) {} else if (b.shut) { fan(g, 34, 42, p2 ? '#d8b0ff' : '#ffe6f4', p2 ? '#8a5ad8' : '#e07ab8', ol, 9); g.fillStyle = '#2a1030'; g.beginPath(); g.ellipse(0, -12, 26, 5, 0, 0, TAU); g.fill(); g.fillStyle = '#ffe066'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 9 + f * 3, -12, 4, 2.6, 0, 0, TAU); g.fill(); } }
   else {
     g.save(); g.translate(0, -8); g.rotate(down ? Math.sin(t * .1) * .05 : 0); fan(g, 40, 62, p2 ? '#e8d0ff' : '#fff0f8', p2 ? '#a070e8' : '#ff9ac8', ol, 9); g.restore();
     g.save(); g.translate(sway * .5, down ? 5 : 0); if (down) g.rotate(.16);
@@ -147,9 +148,9 @@ export function drawQueen(g, b, t, calmFace) {
     else { g.strokeStyle = ol; for (const s of [-1, 1]) { const x = s * 5.4 + f; if (down) { g.lineWidth = 1.2; g.beginPath(); for (let a = 0; a < 9; a++) g.lineTo(x + Math.cos(a + t * .2) * a * .4, -42 + Math.sin(a + t * .2) * a * .4); g.stroke(); } else { g.fillStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, -42, 3.4, 4, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = p2 ? '#c01060' : '#4a1a5a'; g.beginPath(); g.arc(x + f * 1.1, -41.4, 1.9, 0, TAU); g.fill(); g.lineWidth = 1.8; g.beginPath(); g.moveTo(x - s * 4, -45); g.lineTo(x + s * 4, -48); g.stroke(); } } g.fillStyle = '#c02a5a'; g.beginPath(); g.ellipse(f, -34.6, down ? 2.4 : 3.2, down ? 3 : 1.6, 0, 0, TAU); g.fill(); }
     for (let i = -2; i <= 2; i++) pearlBall(g, i * 4.4, -27 + (4 - i * i) * .9, 2.2, t); g.restore();
   }
-  const G = g.createLinearGradient(0, -14, 0, 2); G.addColorStop(0, '#fff0f8'); G.addColorStop(1, p2 ? '#8a5ad8' : '#d870b0'); g.fillStyle = G; g.strokeStyle = ol; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-37, -10); for (let i = 0; i < 8; i++) g.quadraticCurveTo(-37 + (i + .5) * 9.25, -15 + (i % 2) * 7, -37 + (i + 1) * 9.25, -10); g.quadraticCurveTo(30, 1, 0, 1); g.quadraticCurveTo(-30, 1, -37, -10); g.closePath(); g.fill(); g.stroke();
-  if (!b.calm && b.veil > 0 && !b.shut) { const a = b.veil / (b.veil0 || 4); g.fillStyle = `rgba(255,200,240,${.1 + .1 * a})`; g.strokeStyle = `rgba(255,255,255,${.35 + .4 * a})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, -34, 44, 46, 0, 0, TAU); g.fill(); g.stroke(); if (a < 1) { g.lineWidth = 1.2; g.beginPath(); for (let i = 0; i < (b.veil0 - b.veil) * 2; i++) { const A = i * 2.1 + .4, x = Math.cos(A) * 42, y = -34 + Math.sin(A) * 44; g.moveTo(x, y); g.lineTo(x * .8 + 4, -34 + (y + 34) * .8); g.lineTo(x * .7 - 3, -34 + (y + 34) * .62); } g.stroke(); } }
-  if (!b.calm && b.veil > 0) for (let i = 0; i < b.veil; i++) { const a = t * .03 + i * TAU / b.veil; pearlBall(g, Math.cos(a) * 46, -34 + Math.sin(a) * 40, 3.6, t); }
+  if (!art) { const G = g.createLinearGradient(0, -14, 0, 2); G.addColorStop(0, '#fff0f8'); G.addColorStop(1, p2 ? '#8a5ad8' : '#d870b0'); g.fillStyle = G; g.strokeStyle = ol; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-37, -10); for (let i = 0; i < 8; i++) g.quadraticCurveTo(-37 + (i + .5) * 9.25, -15 + (i % 2) * 7, -37 + (i + 1) * 9.25, -10); g.quadraticCurveTo(30, 1, 0, 1); g.quadraticCurveTo(-30, 1, -37, -10); g.closePath(); g.fill(); g.stroke(); }
+  if (!b.calm && b.veil > 0 && !b.shut) { const a = b.veil / (b.veil0 || 4); g.fillStyle = `rgba(255,200,240,${.1 + .1 * a})`; g.strokeStyle = `rgba(255,255,255,${.35 + .4 * a})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, -40, 52, 52, 0, 0, TAU); g.fill(); g.stroke(); if (a < 1) { g.lineWidth = 1.2; g.beginPath(); for (let i = 0; i < (b.veil0 - b.veil) * 2; i++) { const A = i * 2.1 + .4, x = Math.cos(A) * 42, y = -34 + Math.sin(A) * 44; g.moveTo(x, y); g.lineTo(x * .8 + 4, -34 + (y + 34) * .8); g.lineTo(x * .7 - 3, -34 + (y + 34) * .62); } g.stroke(); } }
+  if (!b.calm && b.veil > 0) for (let i = 0; i < b.veil; i++) { const a = t * .03 + i * TAU / b.veil; pearlBall(g, Math.cos(a) * 53, -38 + Math.sin(a) * 50, 4, t); }
   g.restore();
 }
 export function drawPearlShot(g, s, t) {

@@ -1,4 +1,5 @@
 // 톱니 공장(3-3): 도는 톱니 바퀴 발판 · 쿵쿵 누르는 기계 · 오가는 톱날 · 보스 공장장 로봇(누르는 기계로 유인하기), 그리고 구역
+import { body as bossBody } from './bossart.js';
 import { MORE_ENEMY, SEA_ENEMY } from './sea.js';
 import { S, area3, arena3, theme3, plus, floats, HS } from './world3.js';
 import { junk } from './scrap.js';
@@ -112,7 +113,7 @@ export function foremanBoss(C, H) {
   };
 }
 export function drawForeman(g, b, t, calmFace) {
-  const f = b.face || -1, X = b.x + b.w / 2, B = b.y + b.h, mad = b.phase === 2 && !b.calm, diz = b.dizzy > 0, k = b.flat || 0, body = mad ? ['#ffb0a0', '#d85a5a', '#7a2a44'] : ['#c8d4ee', '#8290b8', '#454e78']; g.save(); g.translate(X, B); g.scale(f * (1 + k * .28), 1 - k * .36 - (b.sq ? .14 : 0)); if (b.shk) g.translate(Math.sin(t * 2) * 1.2, 0); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 2;
+  const f = b.face || -1, X = b.x + b.w / 2, B = b.y + b.h, mad = b.phase === 2 && !b.calm, diz = b.dizzy > 0, k = b.flat || 0, body = mad ? ['#ffb0a0', '#d85a5a', '#7a2a44'] : ['#c8d4ee', '#8290b8', '#454e78']; if (!b.calm && bossBody(g, 'foreman', b, t)) return; g.save(); g.translate(X, B); g.scale(f * (1 + k * .28), 1 - k * .36 - (b.sq ? .14 : 0)); if (b.shk) g.translate(Math.sin(t * 2) * 1.2, 0); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 2;
   const wk = Math.sin(b.wk || 0) * 4 * (b.calm ? 0 : 1); for (const d of [-1, 1]) { g.fillStyle = '#3a4064'; g.beginPath(); g.rect(d * 9 - 4 + wk * d * .5, -12, 8, 8); g.fill(); g.stroke(); g.fillStyle = '#ffcc33'; g.beginPath(); g.roundRect(d * 10 - 8 + wk * d, -6 - Math.max(0, wk * d), 17, 7, 3); g.fill(); g.stroke(); }
   const arm = (d, back) => { const out = b.fists > (back ? 1 : 0), up = b.tele > 0 || b.calm && d > 0 ? -.9 : 0, x = d * 20, y = -32, hx = x + d * 8 + 2, hy = diz ? -10 : up ? -46 : -16 + Math.sin(t * .1 + d) * 1.5; g.lineWidth = 9; g.strokeStyle = OL; g.beginPath(); g.moveTo(x, y); g.lineTo(hx, hy); g.stroke(); g.strokeStyle = '#5a648e'; g.lineWidth = 5.4; g.stroke(); g.strokeStyle = OL; g.lineWidth = 2; if (!out) glove(g, hx, hy, 9, d > 0 ? 1 : -1, body); else { g.fillStyle = '#3a4064'; g.beginPath(); g.arc(hx, hy, 4.4, 0, TAU); g.fill(); g.stroke(); } };
   arm(-1, true); const G = g.createLinearGradient(-22, 0, 22, 0); G.addColorStop(0, body[0]); G.addColorStop(.5, body[1]); G.addColorStop(1, body[2]); g.fillStyle = G; g.strokeStyle = OL; g.lineWidth = 2; g.beginPath(); g.moveTo(-18, -11); g.lineTo(-22, -34); g.quadraticCurveTo(-22, -42, -14, -42); g.lineTo(14, -42); g.quadraticCurveTo(22, -42, 22, -34); g.lineTo(18, -11); g.quadraticCurveTo(0, -7, -18, -11); g.closePath(); g.fill(); g.stroke();

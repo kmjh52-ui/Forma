@@ -1,4 +1,5 @@
 // 2-2 보스 해적 유령 게: 단단한 보물상자 껍데기를 쓰고 있다. 껍데기가 벗겨지면 허둥지둥 달아난다 (그때가 기회)
+import { body } from './bossart.js';
 const TAU = Math.PI * 2;
 export function crabBoss(C, H) {
   const { W, cx, cy, T, sfx, FX, Cam, rnd, clamp, bossBrain, bossTouch, dropBits, toast, hurtPlayer } = C, { floor, bubbles } = H, P = () => C.P(), SH = 48;
@@ -60,7 +61,7 @@ export function drawCrab(g, b, t, calmFace) {
   const X = b.x + b.w / 2, Y = b.y + b.h / 2, f = b.face || -1, gh = b.phase === 2 && !b.calm, c = b.calm ? '#ff8a5a' : gh ? '#4ae0d0' : '#ff7a5a', lit = b.calm ? '#ffc8a0' : gh ? '#c8fff4' : '#ffbca0', ol = gh ? '#0e4a58' : '#5a1a14', on = !(b.naked > 0), run = b.calm ? 0 : t * (b.fast ? .9 : .3);
   if (b.claw && b.claw.aim) { g.save(); g.translate(X, Y - 4); g.rotate(b.claw.a); g.fillStyle = `rgba(255,70,80,${.2 + .14 * Math.sin(t * .6)})`; g.fillRect(0, -8, 206, 16); g.restore(); }
   if (b.sh) { g.save(); g.translate(b.sh.x, b.sh.y); g.rotate(b.sh.r); shellBox(g, gh, true); g.restore(); }
-  g.save(); g.translate(X, Y);
+  if (!b.calm && body(g, 'crab', b, t)) return; g.save(); g.translate(X, Y);
   if (gh) { const G = g.createRadialGradient(0, 0, 8, 0, 0, 46); G.addColorStop(0, 'rgba(90,255,225,.38)'); G.addColorStop(1, 'rgba(90,255,225,0)'); g.fillStyle = G; g.fillRect(-46, -46, 92, 92); }
   if (b.ball) { shellBox(g, gh, false); return g.restore(); }
   g.lineCap = 'round'; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const w = Math.sin(run + i * 2 + s) * 3, x0 = s * (9 + i * 2), x1 = s * (18 + i * 5) + w; for (const [col, lw] of [[ol, 5.4], [c, 3.4]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x0, 9); g.lineTo(x1, 6 - i); g.lineTo(x1 + s * 2, 17); g.stroke(); } }

@@ -1,4 +1,5 @@
 // 시작 이야기: 장면 여섯 개. 그림은 모두 Canvas2D로 그린다 (좌표: 가로 vw, 세로 vh ≈ 262)
+import { eclipseArt } from './bossart.js';
 const TAU = Math.PI * 2;
 export const INTRO = [
   { bgm: 'title', lines: ['우주 한가운데에 빛의 별 솔라가 있었어요.', '세 위성은 그 빛을 받으며 평화롭게 살았어요.'] },
@@ -69,6 +70,7 @@ function hole(g, x, y, r, t) {
 }
 // 그늘 마왕 이클립: 초승달 뿔, 누더기 그림자 망토, 가슴에 소용돌이치는 배고픈 구멍
 export function eclip(g, x, y, s, t) {
+  if (eclipseArt(g, x, y + Math.sin(t * .04) * 3, s, t, {})) return;
   g.save(); g.translate(x, y + Math.sin(t * .04) * 3); g.scale(s, s); glow(g, 0, 4, 82, '120,50,190', .6);
   g.lineJoin = 'round'; g.strokeStyle = '#8a5ce0'; g.lineWidth = 1.6;
   g.beginPath(); g.moveTo(-20, -24); g.bezierCurveTo(-46, -8, -48, 24, -44 + Math.sin(t * .06) * 3, 48);
