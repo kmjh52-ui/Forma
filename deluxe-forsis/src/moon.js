@@ -25,7 +25,7 @@ export function moonProps(C) {
       const p = P(), f = C.frame();
       if (W.gk < 1 && !W.gkTold) { W.gkTold = true; C.toast('몸이 가벼워요! 높이, 멀리 뛰어 봐요', 2000); }
       for (const q of W.asts) {   // 떠돌이 바위: 밟으면 천천히 가라앉고, 내려오면 다시 떠오른다
-        const on = p.ast === q && p.on; if (on && q.dip === 0) sfx.land(); q.dip = clamp(q.dip + (on ? .5 : -.7), 0, 52); q.px = q.x; const y = q.y0 + q.dip + Math.sin(f * .03 + q.ph) * 2; q.x = q.x0 + Math.sin(f * .012 + q.ph) * q.ax;
+        const on = p.ast === q && p.on; if (q.crane) { q.px = q.x; q.x = q.x0 + Math.sin(f * TAU / q.per + q.ph) * q.ax; if (on) { const v = p.vx; p.vx = q.x - q.px; C.moveX(W.map, p); p.vx = v; } continue; } if (on && q.dip === 0) sfx.land(); q.dip = clamp(q.dip + (on ? .5 : -.7), 0, 52); q.px = q.x; const y = q.y0 + q.dip + Math.sin(f * .03 + q.ph) * 2; q.x = q.x0 + Math.sin(f * .012 + q.ph) * q.ax;
         if (on) { p.y += y - q.y; const v = p.vx; p.vx = q.x - q.px; C.moveX(W.map, p); p.vx = v; if (f % 9 === 0) FX.add({ x: q.x + rnd(-q.L, q.L), y: y + 12, vx: 0, vy: .5, life: 26, max: 26, r: rnd(1, 2), c: '#8a80a8' }); } q.y = y;
       }
       for (const z of W.mzone) {
@@ -46,7 +46,7 @@ export function moonProps(C) {
     draw(g, x, w, t) {
       if (W.area && W.area.gk) for (let i = Math.floor(x / 150); i < (x + w) / 150 + 1; i++) { const X = i * 150 + HS(i, 3) * 90, y = ground(X), r = 9 + HS(i, 4) * 9; if (y >= W.map.ph || ground(X - r) !== y || ground(X + r) !== y) continue; g.fillStyle = '#8a82a8'; g.beginPath(); g.ellipse(X, y + 2.4, r, 2.6, 0, 0, TAU); g.fill(); g.fillStyle = '#5c5474'; g.beginPath(); g.ellipse(X, y + 3, r * .78, 1.8, 0, 0, TAU); g.fill(); }
       for (const s of W.scars) { g.globalAlpha = Math.min(1, (200 - s.t) / 80); g.fillStyle = '#2a1a2a'; g.beginPath(); g.ellipse(s.x, s.y + 1.4, 17, 3, 0, 0, TAU); g.fill(); g.fillStyle = `rgba(255,140,60,${Math.max(0, .9 - s.t / 90)})`; g.beginPath(); g.ellipse(s.x, s.y + 1.4, 10, 1.8, 0, 0, TAU); g.fill(); g.globalAlpha = 1; }
-      for (const q of W.asts) if (q.x > x - 60 && q.x < x + w + 60) rock(g, q);
+      for (const q of W.asts) if (!q.crane && q.x > x - 60 && q.x < x + w + 60) rock(g, q);
     },
     drawFront(g, x, w, t) {
       for (const q of W.mets) {
