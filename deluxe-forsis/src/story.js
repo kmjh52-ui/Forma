@@ -8,11 +8,11 @@ export const INTRO = [
   { bgm: 'title', lines: ['그때, 마지막 빛 한 줄기가 누리온에 떨어졌어요.', '그 자리에서 한 용사가 눈을 떴어요.'] },
   { bgm: 'stage', lines: ['갑옷 조각을 모아 빛을 되찾아요!', '가자, 썬글라스맨!'] }
 ];
-const rnd = i => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
-function glow(g, x, y, r, c, a = 1) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.4, `rgba(${c},${a * .35})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
-function sky(g, w, h, a, b, c) { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, a); q.addColorStop(.6, b); q.addColorStop(1, c); g.fillStyle = q; g.fillRect(0, 0, w, h); }
-function stars(g, w, h, t, n = 90, a = 1) { for (let i = 0; i < n; i++) { const r = .4 + rnd(i) * .9; g.globalAlpha = a * (.35 + .55 * Math.abs(Math.sin(t * .02 + i * 1.7))); g.fillStyle = i % 7 ? '#ffffff' : '#ffe9a0'; g.beginPath(); g.arc(rnd(i + 200) * w, rnd(i + 400) * h, r, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+export const rnd = i => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+export function glow(g, x, y, r, c, a = 1) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.4, `rgba(${c},${a * .35})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+export function sky(g, w, h, a, b, c) { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, a); q.addColorStop(.6, b); q.addColorStop(1, c); g.fillStyle = q; g.fillRect(0, 0, w, h); }
+export function stars(g, w, h, t, n = 90, a = 1) { for (let i = 0; i < n; i++) { const r = .4 + rnd(i) * .9; g.globalAlpha = a * (.35 + .55 * Math.abs(Math.sin(t * .02 + i * 1.7))); g.fillStyle = i % 7 ? '#ffffff' : '#ffe9a0'; g.beginPath(); g.arc(rnd(i + 200) * w, rnd(i + 400) * h, r, 0, TAU); g.fill(); } g.globalAlpha = 1; }
 function space(g, w, h, t, dark = 0) { sky(g, w, h, dark ? '#07060f' : '#0d1238', dark ? '#120c26' : '#231f5c', dark ? '#1c1030' : '#4a3178'); glow(g, w * .2, h * .3, h * .6, dark ? '60,30,90' : '90,90,220', .28); glow(g, w * .85, h * .55, h * .55, dark ? '70,20,80' : '200,90,190', .2); stars(g, w, h, t); }
 // 별 솔라 (k: 밝기)
 function sola(g, x, y, r, t, k = 1) {
@@ -35,8 +35,8 @@ function moon(g, x, y, r, k, t, dim = 0) {
   g.fillStyle = `rgba(10,6,24,${.62 * dim})`; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
 }
 const OL = '#4a2a10';
-function gold(g, y0, y1) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#fff6c8'); q.addColorStop(.5, '#ffd04a'); q.addColorStop(1, '#d88a1c'); return q; }
-function silver(g, y0, y1) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#ffffff'); q.addColorStop(.6, '#cfe2f6'); q.addColorStop(1, '#8aa6cc'); return q; }
+export function gold(g, y0, y1) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#fff6c8'); q.addColorStop(.5, '#ffd04a'); q.addColorStop(1, '#d88a1c'); return q; }
+export function silver(g, y0, y1) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#ffffff'); q.addColorStop(.6, '#cfe2f6'); q.addColorStop(1, '#8aa6cc'); return q; }
 // 빛의 무구: 0 갑옷 1 방패 2 검 (높이 약 50)
 export function relic(g, k, x, y, s = 1, rot = 0) {
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.lineJoin = 'round'; g.strokeStyle = OL; g.lineWidth = 1.8;

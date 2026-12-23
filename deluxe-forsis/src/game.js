@@ -1,5 +1,6 @@
 import { extendStages } from './zones.js';
 import { INTRO, drawStory, storyLen } from './story.js';
+import { PARTS, drawRescue, rescueLen, drawAlbum, albumCells, paintArmor, popcount } from './armor.js';
 import { createGfx, Z, makeStyle, hexToLinear, materialId } from './px.js';
 import { createHD, drawSignHD, drawDoorHD, drawEnemyHD, drawItemHD, drawPedestalHD, star5Path, sparkle } from './hd.js';
 import HERO_HD from './hd/hero.json';
@@ -283,6 +284,10 @@ const Save = {
   stage(id) { return this.data.stages[id] || (this.data.stages[id] = { clear: false, best: 0, crystals: [] }); }
 };
 Save.load();
+// 갑옷 조각: 1세계 스테이지를 깬 만큼 가진다 (조각 k = 1-(k+1)). 세 개마다 최대 체력 +10
+const armorOf = () => PARTS.reduce((m, q, k) => m | ((Save.data.stages[q.id] || {}).clear ? 1 << k : 0), 0);
+const hpOf = mask => 100 + 10 * Math.floor(popcount(mask) / 3);
+let armorMask = armorOf();
 
 /* =========================================================
    4. 타일맵 & 충돌
@@ -841,7 +846,8 @@ const nextStage = id => STAGE_ORDER[STAGE_ORDER.indexOf(id) + 1] || null;
 const W = { stage: null, areaName: '', area: null, map: null, enemies: [], shots: [], eshots: [], items: [], doors: [], signs: [], boss: null,
   time: 0, crystals: new Set(), cleared: 0, showHit: false };
 let P = null;            // 플레이어
-let scene = 'title';     // title | story | play | pause | clear
+let scene = 'title';     // title | story | rescue | album | play | pause | clear
+const isMenu = () => scene === 'title' || scene === 'story' || scene === 'rescue' || scene === 'album';
 let fade = 0, fadeTo = null;
 
 function loadArea(stageId, areaName, keepPlayer, cp = 0) {   // cp: 중간 저장 자리(칸)
@@ -1947,7 +1953,7 @@ const PH = { grav: .34, maxFall: 5.8, walk: 1.7, run: 3.0, acc: .28, airAcc: .2,
   jump: -6.3, jump2: -5.9, jumpFull: -5.2, cut: -2.4, coyote: 6, buffer: 7, hGrav: .12, hFall: 1.05, hFlap: -2.7, hRun: 1.25, fullRun: 1.25 };
 function makePlayer(x, y, old) {
   return { x, y, w: 12, h: 14, vx: 0, vy: 0, face: 1, on: false, state: 'normal', t: 0,
-    hp: old ? old.hp : 100, maxHp: 100, ability: old ? old.ability : null, mouth: [], crouch: false,
+    hp: old ? old.hp : hpOf(armorMask), maxHp: hpOf(armorMask), ability: old ? old.ability : null, mouth: [], crouch: false,
     coy: 0, buf: 0, inv: 0, candy: 0, sqx: 1, sqy: 1, anim: 0, topY: y, drop: 0, god: old ? old.god : false,
     inhT: 0, capT: 0, abT: 0, charge: 0, swT: 0, newAb: null, hurtT: 0, rollT: 0, slideT: 0, burnT: 0, stoneT: 0,
     spawn: { x, y }, safe: { x, y }, safeT: 0 };
@@ -2462,11 +2468,44 @@ function hurtPlayer(dmg, fromX, force) {
 
 function stageClear() {
   const id = W.stage.id, s = Save.stage(id);
-  s.clear = true; if (!s.best || W.time < s.best) s.best = W.time;
+  const before = armorMask, k = PARTS.findIndex(q => q.id === id); s.clear = true; armorMask = armorOf(); if (!s.best || W.time < s.best) s.best = W.time;
   for (const c of W.crystals) if (!s.crystals.includes(c)) s.crystals.push(c);
   const nx = nextStage(id); if (nx && !Save.data.unlocked.includes(nx)) Save.data.unlocked.push(nx);
   Save.write();
-  scene = 'clear'; W.cleared = 1; sfx.fanfare(); Sound.play('title');
+  // 처음 구해 준 보스면 제 모습을 찾는 장면을 먼저 보여 준다
+  if (k >= 0 && !(Save.data.rescued || []).includes(id)) startRescue(k, before, false); else showClear();
+}
+function showClear() { document.body.classList.remove('story'); bPause.textContent = '일시정지'; scene = 'clear'; W.cleared = 1; sfx.fanfare(); Sound.play('title'); }
+// ── 구해 주는 장면과 갑옷 모음 화면 ──
+const rescue = { k: 0, step: 0, t: 0, mask: 0, before: 0, album: false }, album = { sel: 0, t: 0, mask: 0 };
+function startRescue(k, before, fromAlbum) { Object.assign(rescue, { k, step: 0, t: 0, mask: fromAlbum ? (2 << k) - 1 : armorMask, before: fromAlbum ? (1 << k) - 1 : before, album: fromAlbum }); scene = 'rescue'; document.body.classList.add('story'); bPause.textContent = '건너뛰기'; Sound.play('title'); }
+function endRescue() {
+  const id = PARTS[rescue.k].id, L = Save.data.rescued || (Save.data.rescued = []); if (!L.includes(id)) { L.push(id); Save.write(); }
+  if (rescue.album) startAlbum(rescue.k); else showClear();
+}
+function nextRescue() {
+  const len = rescueLen(rescue.k, rescue.step); if (rescue.t < len) { rescue.t = len; return; }
+  const gained = rescue.mask !== rescue.before || rescue.album, last = popcount(rescue.mask) === 9 && rescue.k === 8;
+  if (rescue.step === 0 && gained) rescue.step = 1; else if (rescue.step <= 1 && last) { rescue.step = 2; sfx.fanfare(); } else return endRescue();
+  rescue.t = 0; sfx.flap();
+}
+function updateRescue() {
+  const t = ++rescue.t, st = rescue.step, go = titleTap || Input.pressed('a'); titleTap = false;
+  if (st === 0) { if (t === 12) sfx.freeze(); if (t === 48) sfx.heal(); if (t === 64) sfx.fanfare(); } else if (st === 1 && t === 47) { sfx.guard(); if (hpOf(rescue.mask) > hpOf(rescue.before)) sfx.heal(); }
+  if (Input.pressed('start')) endRescue(); else if (go && (st || t > 50)) nextRescue();   // 싸우던 버튼 연타로 장면이 바로 넘어가지 않게
+}
+// 제목 화면의 갑옷 버튼: 모은 개수를 보여 주고, 새 조각을 아직 안 봤으면 반짝인다
+function armorButton() { const b = document.getElementById('bArmor'), n = popcount(armorMask); b.textContent = `갑옷 ${n}/9`; b.classList.toggle('new', n > (Save.data.armorTold || 0)); }
+function startAlbum(sel = 0) { Save.data.armorTold = popcount(armorMask); Save.write(); toastEl.classList.remove('show'); toTitle(); scene = 'album'; document.body.classList.add('story'); bPause.textContent = '닫기'; album.sel = sel; album.t = 0; album.mask = armorMask; }
+function endAlbum() { document.body.classList.remove('story'); bPause.textContent = '일시정지'; toTitle(); }
+function openPart(k) { if (armorMask >> k & 1) startRescue(k, 0, true); else { album.sel = k; sfx.flap(); } }
+function updateAlbum() {
+  album.t++; const tap = titleTap; titleTap = false; let s = album.sel;
+  for (const [key, d] of [['left', -1], ['right', 1], ['up', -3], ['down', 3]]) if (Input.pressed(key) && s + d >= 0 && s + d < 9) s += d;
+  if (s !== album.sel) { album.sel = s; sfx.flap(); }
+  if (Input.pressed('start')) return endAlbum();
+  if (tap) { const k = albumCells(tap.w, tap.h).findIndex(c => tap.ux > c.x - 3 && tap.ux < c.x + c.s + 3 && tap.uy > c.y - 3 && tap.uy < c.y + c.s + 3); if (k >= 0) { if (k === album.sel) openPart(k); else { album.sel = k; sfx.flap(); } } }
+  else if (Input.pressed('a')) openPart(album.sel);
 }
 
 /* =========================================================
@@ -3320,14 +3359,15 @@ function drawText(o) {
 const fmt = f => { const s = f / 60; return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor(s * 10 % 10)}`; };
 function drawHUD() {
   const p = P, vw = view.vw, t = Loop.frame;
+  const xw = (p.maxHp - 100) * .8;   // 최대 체력이 늘면 막대도 길어진다
   // 체력 바
-  g.fillStyle = 'rgba(10,22,34,.72)'; rrect(g, 6, 6, 128, 30, 8); g.fill();
+  g.fillStyle = 'rgba(10,22,34,.72)'; rrect(g, 6, 6, 128 + xw, 30, 8); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.stroke();
-  g.fillStyle = 'rgba(0,0,0,.45)'; rrect(g, 12, 11, 116, 9, 4.5); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.45)'; rrect(g, 12, 11, 116 + xw, 9, 4.5); g.fill();
   const hp = Math.max(0, p.hp / p.maxHp), low = p.hp <= 30;
   const hg = g.createLinearGradient(0, 11, 0, 20); hg.addColorStop(0, low && t % 20 < 10 ? '#ffb0b8' : '#ff8fa0'); hg.addColorStop(1, low ? '#e8203a' : '#e8485e');
-  g.fillStyle = hg; rrect(g, 12, 11, Math.max(4, 116 * hp), 9, 4.5); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.45)'; rrect(g, 14, 12, Math.max(2, 112 * hp), 2.5, 1.5); g.fill();
+  g.fillStyle = hg; rrect(g, 12, 11, Math.max(4, (116 + xw) * hp), 9, 4.5); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.45)'; rrect(g, 14, 12, Math.max(2, (112 + xw) * hp), 2.5, 1.5); g.fill();
   // 능력 배지
   const ab = p.ability ? ABILITY[p.ability] : null;
   g.fillStyle = ab ? ab.cap : (full() ? '#ffb0b8' : '#7fe0c3'); g.beginPath(); g.arc(19, 28.5, 5, 0, 7); g.fill();
@@ -3833,7 +3873,7 @@ function render() {
   const { vw, vh, scale: ps } = view;
   // 1) 게임 화면: pixelcore가 구운 레이어에 빛을 계산해 그린다. 캐릭터와 이펙트는 그 위에 매 프레임 찍는다
   g = GL; GL.setTransform(1, 0, 0, 1, 0, 0); GL.clearRect(0, 0, LR.width, LR.height); GL.imageSmoothingEnabled = false; TQ.length = 0;
-  const title = scene === 'title' || scene === 'story';
+  const title = isMenu();
   const camX = title ? Math.round(TITLE_MAP.pw / 2 - vw / 2) : Math.round(Cam.x + Cam.sx), camY = title ? TITLE_MAP.ph - vh : Math.round(Cam.y + Cam.sy);
   RR = GFX.begin(camX, camY, Loop.frame / 60);
   g.save(); g.translate(-camX, -camY);
@@ -3878,7 +3918,10 @@ function drawUI() {
   view.vw = cv.width / hs; view.vh = cv.height / hs; G0.setTransform(hs, 0, 0, hs, 0, 0);
   if (scene === 'title') drawTitleUI();
   if (scene === 'story') drawStory(G0, story.i, story.t, view.vw, view.vh, (n, x, y, h, flip) => { const F = HERO_HD.frames[n]; if (F) drawAtlas(n, x, y - h / 2, h * F.w / F.h, flip, G0.globalAlpha); }, Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요');
-  if (scene !== 'title' && scene !== 'story') {
+  const okText = Input.device === 'keyboard' ? 'Space: 다음' : Input.device === 'pad' ? 'A: 다음' : '화면을 터치하면 넘어가요';
+  if (scene === 'rescue') drawRescue(G0, rescue, view.vw, view.vh, drawArmored, okText, hpOf);
+  if (scene === 'album') drawAlbum(G0, album, view.vw, view.vh, drawArmored, Input.device === 'keyboard' ? 'Space: 그때 이야기 다시 보기' : Input.device === 'pad' ? 'A: 그때 이야기 다시 보기' : '한 번 더 누르면 그때 이야기를 볼 수 있어요', hpOf);
+  if (!isMenu()) {
     drawHUD();
     if (W.showHit) txt(`FPS ${Loop.fps} · ${P.state} · ${P.x.toFixed(0)},${P.y.toFixed(0)} · 입력 ${Input.device} · ×${ps}`, 8, 46, 8.5, '#c8ffe8', 'left');
   }
@@ -3984,15 +4027,15 @@ function drawBangHD(q) {
 const RUN_BODY = { n: 'run2', cut: [[24, 94, 32, 60], [0, 102, 24, 60], [56, 102, 44, 60], [100, 96, 60, 60], [0, 62, 33, 42], [108, 62, 40, 36]],
   hip: [[62, 96], [78, 98]], sho: [[48, 84], [90, 90]] };
 const LEGLESS = new Map();
-function leglessBody(ab) {
-  const k = ab || '-'; let c = LEGLESS.get(k); if (c) return c;
+function leglessBody(ab, m = armorMask) {
+  const k = (ab || '-') + ':' + m; let c = LEGLESS.get(k); if (c) return c;
   const F = HERO_HD.frames[RUN_BODY.n]; c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d');
-  const B = ab && heroBase(RUN_BODY.n, ab); if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
+  const B = ab && heroBase0(RUN_BODY.n, ab); if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
   for (const r of RUN_BODY.cut) q.clearRect(r[0], r[1], r[2], r[3]);
   // 몸통 위에 걸쳐 있던 뒷팔 소매(흰 띠)를 몸 색으로 덮는다
   const im = q.getImageData(26, 62, 30, 40), d = im.data, body = ab && HD_TINT.has(ab) && AB_TINT[ab] ? hexRGB(AB_TINT[ab][2]) : [176, 242, 222];
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i] > 170 && d[i + 1] > 170 && d[i + 2] > 170 && Math.abs(d[i] - d[i + 1]) < 30) { d[i] = body[0]; d[i + 1] = body[1]; d[i + 2] = body[2]; }
-  q.putImageData(im, 26, 62);
+  q.putImageData(im, 26, 62); if (m) paintArmor(q, heroPixels(RUN_BODY.n), F, m, !ab, false);
   LEGLESS.set(k, c); return c;
 }
 // 팔: 다리와 반대로 앞뒤로 힘차게 흔든다 (팔꿈치는 직각으로 굽힘)
@@ -4003,15 +4046,15 @@ function runArm(q, sx, sy, ps, far) {
   q.beginPath(); q.moveTo(sx, sy); q.lineTo(ex, ey); q.lineTo(hx, hy);
   q.strokeStyle = line; q.lineWidth = 10; q.stroke(); q.strokeStyle = skin; q.lineWidth = 6; q.stroke();
   q.fillStyle = line; q.beginPath(); q.arc(hx, hy, 15.5, 0, TAU); q.fill();
-  q.fillStyle = far ? '#c8ccd4' : '#ffffff'; q.beginPath(); q.arc(hx, hy, 13, 0, TAU); q.fill();
-  q.fillStyle = far ? '#9aa0ac' : '#d4d8e0'; q.beginPath(); q.arc(hx + 3, hy + 3.5, 8.5, .2, 2.4); q.fill();
+  const au = armorMask & 2; q.fillStyle = au ? far ? '#c08a2c' : '#ffd658' : far ? '#c8ccd4' : '#ffffff'; q.beginPath(); q.arc(hx, hy, 13, 0, TAU); q.fill();
+  q.fillStyle = au ? far ? '#8a5c18' : '#e09a2a' : far ? '#9aa0ac' : '#d4d8e0'; q.beginPath(); q.arc(hx + 3, hy + 3.5, 8.5, .2, 2.4); q.fill();
   q.strokeStyle = line; q.lineWidth = 2.2; q.beginPath(); q.arc(hx - 1, hy - 1, 6.5, -1.9, .2); q.stroke();
   return [hx, hy];
 }
 function runLeg(q, hx, hy, ps, far, ab) {
   const { a, bend } = runStride(ps), L1 = 19, L2 = 18;
   const kx = hx + Math.sin(a) * L1, ky = hy + Math.cos(a) * L1, sh = a - bend, ax = kx + Math.sin(sh) * L2, ay = ky + Math.cos(sh) * L2;
-  const R = ab && HD_TINT.has(ab) && AB_TINT[ab], skin = R ? (far ? R[2] : R[3]) : far ? '#8ccfbe' : '#b8f8e8', line = far ? '#123832' : '#184840';
+  const R = ab && HD_TINT.has(ab) && AB_TINT[ab], skin = R ? (far ? R[2] : R[3]) : armorMask & 1 && !ab ? far ? '#a4b8d4' : '#e4effc' : far ? '#8ccfbe' : '#b8f8e8', line = far ? '#123832' : '#184840';
   q.lineCap = 'round'; q.lineJoin = 'round';
   q.beginPath(); q.moveTo(hx, hy); q.lineTo(kx, ky); q.lineTo(ax, ay);
   q.strokeStyle = line; q.lineWidth = 11; q.stroke(); q.strokeStyle = skin; q.lineWidth = 7; q.stroke();
@@ -4020,7 +4063,7 @@ function runLeg(q, hx, hy, ps, far, ab) {
   // 운동화: 발끝이 앞. 차고 나갈 땐 발끝이 아래, 앞으로 뻗을 땐 발끝이 위
   q.save(); q.translate(ax, ay + 3); q.rotate(clamp(-sh * .75 + .05, -.7, .9));
   q.fillStyle = line; q.beginPath(); q.ellipse(8, 1.5, 17, 9.5, 0, 0, TAU); q.fill();
-  q.fillStyle = far ? '#7a1a34' : '#c02848'; q.beginPath(); q.ellipse(8, .4, 15, 7.4, 0, 0, TAU); q.fill();
+  const au = armorMask & 1; q.fillStyle = au ? far ? '#b07820' : '#ffc93e' : far ? '#7a1a34' : '#c02848'; q.beginPath(); q.ellipse(8, .4, 15, 7.4, 0, 0, TAU); q.fill();
   q.fillStyle = far ? '#a0a4b0' : '#f0f0f4'; q.fillRect(-5, 5, 26, 3.2);
   q.strokeStyle = far ? '#c8c8d0' : '#ffffff'; q.lineWidth = 3; q.beginPath(); q.moveTo(3, -5); q.lineTo(9, 3.5); q.stroke();
   q.restore();
@@ -4044,7 +4087,7 @@ function drawHeroHD(p, scale = 1) {
   const ox = -F.cx / U, oy = -hU;
   let by = 0, hand = F.fo ? [F.fo[0] - 14, F.fo[1]] : null;
   const inF = fn => { G0.save(); G0.translate(ox, oy + by); G0.scale(1 / U, 1 / U); fn(); G0.restore(); };
-  const S = ab && DESIGN_AB.has(ab) ? (legRun ? shapeOf('run2#L', F, leglessBody(null)) : shapeOf(n, F)) : null;
+  const S = ab && DESIGN_AB.has(ab) ? (legRun ? shapeOf('run2#L', F, leglessBody(null, 0)) : shapeOf(n, F)) : null;
   if (legRun) {
     // 앞으로 기울인 몸 · 발이 땅을 찰 때 쑥 내려앉았다가 공중에서 떠오르는 반동 · 걸음마다 살짝 흔들리는 어깨
     const ps = p.anim * RUN_CAD, air = Math.abs(Math.sin(ps)), lean = .13 + .05 * Math.sin(ps * 2);
@@ -4185,8 +4228,22 @@ const MARKS = {
     q.restore();
   }
 };
-const HBASE = new Map();
-function heroBase(n, ab) {
+const HBASE = new Map(), HARM = new Map(), HPIX = new Map();
+const heroPixels = n => { let v = HPIX.get(n); if (v) return v; const F = HERO_HD.frames[n], c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h); v = q.getImageData(0, 0, F.w, F.h); HPIX.set(n, v); return v; };
+// 갑옷을 입은 그림: 능력이 없으면 온몸, 능력이 있으면 그 능력의 모습을 살리려고 장갑과 다리 보호대만
+function heroArmored(n, ab, m) {
+  const k = n + ':' + (ab || '-') + ':' + m; let c = HARM.get(k); if (c) return c; if (HARM.size > 220) HARM.clear();
+  const F = HERO_HD.frames[n], B = heroBase0(n, ab); c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d', { willReadFrequently: true });
+  if (B) q.drawImage(B, 0, 0); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h);
+  paintArmor(q, heroPixels(n), F, m, !ab); HARM.set(k, c); return c;
+}
+const heroBase = (n, ab) => armorMask && himgOK && !n.startsWith('fx_') ? heroArmored(n, ab, armorMask) : heroBase0(n, ab);
+// 이야기 장면용: 조각을 입은 주인공을 발 위치에 맞춰 그린다
+function drawArmored(n, x, y, h, flip, m) {
+  const F = HERO_HD.frames[n]; if (!F || !himgOK) return; const s = h / 143, c = m ? heroArmored(n, null, m) : heroBase0(n, null);
+  G0.save(); G0.translate(x, y); G0.scale(flip ? -s : s, s); if (c) G0.drawImage(c, -F.cx, -F.h); else G0.drawImage(HIMG, F.x, F.y, F.w, F.h, -F.cx, -F.h, F.w, F.h); G0.restore();
+}
+function heroBase0(n, ab) {
   const F = HERO_HD.frames[n], tint = ab && HD_TINT.has(ab) && AB_TINT[ab] && !AB_FRAMES.has(n);
   const band = ab && F.gl && CIRCLET[ab] && CIRCLET[ab][0];
   if (!(ab && (MARKS[ab] || band))) return tint ? heroTinted(n, ab) : null;
@@ -4319,7 +4376,7 @@ function drawBossHD(b) {
 }
 function renderHD() {
   const { vw, vh, scale: S } = view;
-  const title = scene === 'title' || scene === 'story', map = title ? TITLE_MAP : W.map;
+  const title = isMenu(), map = title ? TITLE_MAP : W.map;
   const camX0 = title ? TITLE_MAP.pw / 2 - vw / 2 : Cam.x + Cam.sx, camY0 = title ? TITLE_MAP.ph - vh : Cam.y + Cam.sy;
   const camX = Math.round(camX0 * S) / S, camY = Math.round(camY0 * S) / S;
   g = G0; RR = HDRR; TQ.length = 0;
@@ -4415,6 +4472,8 @@ function update() {
     if (Input.pressed('start')) endStory(); else if (go) { Sound.init(); nextStory(); }
     return;
   }
+  if (scene === 'rescue') { updateRescue(); return; }
+  if (scene === 'album') { updateAlbum(); return; }
   if (scene === 'title') {
     const un = unlockedStages();
     for (const [k, d] of [['left', -1], ['right', 1]]) if (Input.pressed(k) && un.includes(STAGE_ORDER[titleSel + d])) { titleSel += d; sfx.flap(); }
@@ -4435,12 +4494,13 @@ function update() {
   if (W.fight) { const b = W.fight, lo = b.x0 - 12, hi = b.x1 + 12 - view.vw, to = lo < hi ? clamp(Cam.x, lo, hi) : (lo + hi) / 2; Cam.x += (to - Cam.x) * .25; Cam.clamp(W.map); }
 }
 let titleTap = false;
-cv.addEventListener('pointerdown', e => { Sound.init(); if (scene === 'title' || scene === 'story') { const r = cv.getBoundingClientRect(); titleTap = { x: (e.clientX - r.left) / r.width * view.vw }; } });
+cv.addEventListener('pointerdown', e => { Sound.init(); if (isMenu()) { const r = cv.getBoundingClientRect(), uh = HDMODE ? 262 : 236, uw = uh * r.width / r.height, fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; titleTap = { x: fx * view.vw, ux: fx * uw, uy: fy * uh, w: uw, h: uh }; } });
 for (const id of STAGE_ORDER) { const nx = nextStage(id); if (nx && Save.data.stages[id] && Save.data.stages[id].clear && !Save.data.unlocked.includes(nx)) Save.data.unlocked.push(nx); }
 const unlockedStages = () => STAGE_ORDER.filter(id => Save.data.unlocked.includes(id));
 // 타이틀에서 처음 고른 스테이지: 열린 것 중 아직 못 깬 첫 스테이지(다 깼으면 마지막)
 let titleSel = (() => { const un = STAGE_ORDER.filter(id => Save.data.unlocked.includes(id)); const f = un.find(id => !Save.stage(id).clear); return STAGE_ORDER.indexOf(f || un[un.length - 1] || '1-1'); })();
 function toTitle() {
+  armorButton();
   scene = 'title'; document.body.classList.add('title'); P = null; if (HDMODE && viewNeedW !== 256) { viewNeedW = 256; resize(); } W.boss = null; W.enemies = []; W.eshots = []; W.shots = []; W.items = [];
   const un = unlockedStages(), f = un.find(id => !Save.stage(id).clear); titleSel = STAGE_ORDER.indexOf(f || un[un.length - 1]);
   GFX.setArea({ map: TITLE_MAP, theme: 'meadow', signs: [], doors: [], seed: 3 }); Sound.play('title');
@@ -4471,12 +4531,13 @@ addEventListener('touchstart', () => { if (Input.device !== 'pad') setTouchUI(tr
 addEventListener('keydown', () => Sound.init());
 
 const bPause = document.getElementById('bPause'), bMute = document.getElementById('bMute');
-function setPause(on) { if (scene === 'story') { endStory(); return; } if (scene === 'clear') { toTitle(); return; } if (scene !== 'play' && scene !== 'pause') return; scene = on ? 'pause' : 'play'; bPause.textContent = on ? '계속하기' : '일시정지'; }
+function setPause(on) { if (scene === 'story') { endStory(); return; } if (scene === 'rescue') { endRescue(); return; } if (scene === 'album') { endAlbum(); return; } if (scene === 'clear') { toTitle(); return; } if (scene !== 'play' && scene !== 'pause') return; scene = on ? 'pause' : 'play'; bPause.textContent = on ? '계속하기' : '일시정지'; }
 bPause.addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); setPause(scene !== 'pause'); });
 function toggleMute() { Sound.setMuted(!Sound.muted); Save.data.settings.mute = Sound.muted; Save.write(); bMute.textContent = Sound.muted ? '소리 꺼짐' : '소리 켜짐'; }
 function setSpeed(v) { Loop.speed = v; Save.data.settings.speed = v; Save.write(); for (const el of document.querySelectorAll('[data-speed]')) el.classList.toggle('on', +el.dataset.speed === v); }
 setSpeed(Save.data.settings.speed || .8);
 Sound.setMuted(!!Save.data.settings.mute); bMute.textContent = Sound.muted ? '소리 꺼짐' : '소리 켜짐';
+document.getElementById('bArmor').addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); if (scene === 'title') startAlbum(Math.max(0, popcount(armorMask) - 1)); });
 document.getElementById('bStory').addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); if (scene === 'title') startStory(); });
 bMute.addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); toggleMute(); });
 function toggleFs() {
@@ -4495,6 +4556,8 @@ abRow.innerHTML = ['none', ...Object.keys(ABILITY)].map(k => `<button type="butt
 dbg.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; b.blur(); Sound.init();
   if (scene === 'story') endStory();
+  if (scene === 'rescue') endRescue();
+  if (scene === 'album') endAlbum();
   if (scene === 'title') startStage(STAGE_ORDER[titleSel]);
   if (b.dataset.speed) { setSpeed(+b.dataset.speed); toast(`게임 속도 ${Math.round(Loop.speed * 100)}%`); return; }
   if (b.dataset.ab) { P.ability = b.dataset.ab === 'none' ? null : b.dataset.ab; P.mouth = []; P.state = 'normal'; if (P.ability) toast(`${ABILITY[P.ability].name}: ${abilityHelp(P.ability)}`, 3000); return; }
@@ -4506,7 +4569,7 @@ dbg.addEventListener('click', e => {
   if (c === 'heal') P.hp = P.maxHp;
   if (c === 'slow') { Loop.timeScale = Loop.timeScale < 1 ? 1 : .25; b.classList.toggle('on', Loop.timeScale < 1); }
   if (c === 'hit') { W.showHit = !W.showHit; b.classList.toggle('on', W.showHit); }
-  if (c === 'reset') { Save.data = Save.fresh(); Save.write(); toast('세이브를 초기화했어요'); }
+  if (c === 'reset') { Save.data = Save.fresh(); Save.write(); armorMask = 0; armorButton(); toast('세이브를 초기화했어요'); }
   if (['stage', 'door', 'boss'].includes(c)) dbg.classList.remove('show');
   if (scene === 'pause') setPause(false);
 });
@@ -4515,7 +4578,8 @@ resize();
 GFX.setArea({ map: TITLE_MAP, theme: 'meadow', signs: [], doors: [], seed: 3 });
 Sound.play('title');
 if (!Save.data.introSeen) startStory();
+armorButton();
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, startStory, story, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };
+window.__karbai = { get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, startStory, story, startRescue, startAlbum, rescue, album, heroArmored, get armor() { return armorMask; }, set armor(m) { armorMask = m; }, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };
