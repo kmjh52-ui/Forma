@@ -13,9 +13,9 @@ export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k 
 export function glow(g, x, y, r, c, a = 1) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.4, `rgba(${c},${a * .35})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
 export function sky(g, w, h, a, b, c) { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, a); q.addColorStop(.6, b); q.addColorStop(1, c); g.fillStyle = q; g.fillRect(0, 0, w, h); }
 export function stars(g, w, h, t, n = 90, a = 1) { for (let i = 0; i < n; i++) { const r = .4 + rnd(i) * .9; g.globalAlpha = a * (.35 + .55 * Math.abs(Math.sin(t * .02 + i * 1.7))); g.fillStyle = i % 7 ? '#ffffff' : '#ffe9a0'; g.beginPath(); g.arc(rnd(i + 200) * w, rnd(i + 400) * h, r, 0, TAU); g.fill(); } g.globalAlpha = 1; }
-function space(g, w, h, t, dark = 0) { sky(g, w, h, dark ? '#07060f' : '#0d1238', dark ? '#120c26' : '#231f5c', dark ? '#1c1030' : '#4a3178'); glow(g, w * .2, h * .3, h * .6, dark ? '60,30,90' : '90,90,220', .28); glow(g, w * .85, h * .55, h * .55, dark ? '70,20,80' : '200,90,190', .2); stars(g, w, h, t); }
+export function space(g, w, h, t, dark = 0) { sky(g, w, h, dark ? '#07060f' : '#0d1238', dark ? '#120c26' : '#231f5c', dark ? '#1c1030' : '#4a3178'); glow(g, w * .2, h * .3, h * .6, dark ? '60,30,90' : '90,90,220', .28); glow(g, w * .85, h * .55, h * .55, dark ? '70,20,80' : '200,90,190', .2); stars(g, w, h, t); }
 // 별 솔라 (k: 밝기)
-function sola(g, x, y, r, t, k = 1) {
+export function sola(g, x, y, r, t, k = 1) {
   glow(g, x, y, r * 4.2, '255,214,110', .75 * k);
   g.save(); g.translate(x, y); g.fillStyle = `rgba(255,226,130,${.5 * k})`;
   for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * TAU / 12 + t * .003); const L = r * (1.55 + .16 * Math.sin(t * .05 + i * 2)); g.beginPath(); g.moveTo(-r * .16, -r * .95); g.lineTo(0, -L); g.lineTo(r * .16, -r * .95); g.fill(); g.restore(); }
@@ -25,7 +25,7 @@ function sola(g, x, y, r, t, k = 1) {
 }
 // 세 위성
 const MOON = [['#8fe07a', '#3f9a4e', '#24603c', '누리온'], ['#7fd6ff', '#2f7fd0', '#1c4488', '마레온'], ['#d0b8e8', '#7a68a8', '#43386a', '베리온']];
-function moon(g, x, y, r, k, t, dim = 0) {
+export function moon(g, x, y, r, k, t, dim = 0) {
   const [a, b, c] = MOON[k]; glow(g, x, y, r * 2, k === 0 ? '150,240,140' : k === 1 ? '120,200,255' : '200,170,255', .35 * (1 - dim));
   g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip();
   const q = g.createLinearGradient(x - r, y - r, x + r, y + r); q.addColorStop(0, a); q.addColorStop(.55, b); q.addColorStop(1, c); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2);
@@ -129,10 +129,14 @@ export function drawStory(g, i, t, w, h, hero, ok) {
     for (let j = 0; j < 5; j++) { const u = (t * .03 + j / 5) % 1; g.globalAlpha = (1 - u) * .6; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(hx - 28 - u * 40, gy - 2 - u * 6, 3 + u * 5, 0, TAU); g.fill(); } g.globalAlpha = 1;
     relic(g, 0, X + Math.min(w * .27, 120), Y - 4 + Math.sin(t * .05) * 5, .95); g.save(); g.globalCompositeOperation = 'source-over'; glow(g, X + Math.min(w * .27, 120), Y - 4, 50, '255,250,200', .45); g.restore();
   }
-  const f = 1 - clamp(t / 22); if (f > 0) { g.fillStyle = `rgba(0,0,0,${f})`; g.fillRect(0, 0, w, H); }
-  const L = INTRO[i].lines, n = Math.floor((t - 14) / 2.2), tot = L[0].length + L[1].length; caption(g, w, h, L, n, n >= tot, t, ok);
-  // 몇 번째 장면인지 점으로 보여 준다
-  INTRO.forEach((_, j) => { g.fillStyle = j === i ? '#ffcc33' : 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(14 + j * 9, h * .76 - 9, j === i ? 3 : 2, 0, TAU); g.fill(); });
-  g.restore();
+  finish(g, INTRO, i, t, w, h, ok); g.restore();
 }
-export const storyLen = i => 14 + Math.ceil((INTRO[i].lines[0].length + INTRO[i].lines[1].length) * 2.2) + 1;
+/** 장면 위에 어두워짐·글·장면 점을 그린다 */
+export function finish(g, S, i, t, w, h, ok) {
+  const H = h * .76;
+  const f = 1 - clamp(t / 22); if (f > 0) { g.fillStyle = `rgba(0,0,0,${f})`; g.fillRect(0, 0, w, H); }
+  const L = S[i].lines, n = Math.floor((t - 14) / 2.2), tot = L[0].length + L[1].length; caption(g, w, h, L, n, n >= tot, t, ok);
+  // 몇 번째 장면인지 점으로 보여 준다
+  S.forEach((_, j) => { g.fillStyle = j === i ? '#ffcc33' : 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(14 + j * 9, h * .76 - 9, j === i ? 3 : 2, 0, TAU); g.fill(); });
+}
+export const storyLen = (S, i) => 14 + Math.ceil((S[i].lines[0].length + S[i].lines[1].length) * 2.2) + 1;
