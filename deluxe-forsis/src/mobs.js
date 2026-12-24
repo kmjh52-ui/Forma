@@ -2,16 +2,17 @@
 import { MOB } from './mobmap.js';
 import SHEET from './hd/mobs.json';
 import URL_ from './hd/mobs.webp';
+import { has, cel } from './paint.js';
 const TAU = Math.PI * 2, PX = .35;  // 그림의 점 하나 = 게임 0.35칸
 const IMG = new Image(); let ok = false; IMG.onload = () => { ok = true; }; IMG.src = URL_;
 const TINT = new Map();
 /** 색을 입힌 한 칸 (공격 신호용). 처음 쓸 때 한 번만 만든다 */
 function tint(s, i, c) {
-  const k = s + i + c; let t = TINT.get(k); if (t) return t; const S = SHEET[s]; t = document.createElement('canvas'); t.width = S.w; t.height = S.h; const q = t.getContext('2d');
-  q.drawImage(IMG, S.at[i * 2], S.at[i * 2 + 1], S.w, S.h, 0, 0, S.w, S.h); q.globalCompositeOperation = 'source-atop'; q.fillStyle = c; q.fillRect(0, 0, S.w, S.h); TINT.set(k, t); if (TINT.size > 240) TINT.delete(TINT.keys().next().value); return t;
+  const k = s + i + c; let t = TINT.get(k); if (t) return t; const S = SHEET[s]; const N = has('m_' + s) && cel('m_' + s, i); t = document.createElement('canvas'); t.width = N ? N.c.width : S.w; t.height = N ? N.c.height : S.h; const q = t.getContext('2d');
+  if (N) q.drawImage(N.c, 0, 0); else q.drawImage(IMG, S.at[i * 2], S.at[i * 2 + 1], S.w, S.h, 0, 0, S.w, S.h); q.globalCompositeOperation = 'source-atop'; q.fillStyle = c; q.fillRect(0, 0, t.width, t.height); TINT.set(k, t); if (TINT.size > 240) TINT.delete(TINT.keys().next().value); return t;
 }
 /** 선명하게 그린다: 작은 종이 위라면 나중에 큰 화면에 바로 찍도록 줄을 세운다 */
-function put(g, im, sx, sy, sw, sh, dx, dy, dw, dh) { if (g.crispImage) g.crispImage(im, sx, sy, sw, sh, dx, dy, dw, dh); else { const m = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh); g.imageSmoothingEnabled = m; } }
+function put(g, im, sx, sy, sw, sh, dx, dy, dw, dh) { if (g.crispImage) g.crispImage(im, sx, sy, sw, sh, dx, dy, dw, dh); else { const m = g.imageSmoothingEnabled, T = g.getTransform(); g.imageSmoothingEnabled = Math.hypot(T.a, T.b) * dw / sw < 1.4; g.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh); g.imageSmoothingEnabled = m; } }
 export const mobTop = e => { const M = MOB[e.k]; return M && ok ? (AIR.test(e.d.ai) ? e.h / 2 : 0) + SHEET[M.s].h * PX * (M.z || 1) * (AIR.test(e.d.ai) ? .5 : 1) : 0; };
 const AIR = /^(float|fly|swim|jelly|puff|saw|ufo|orbit)$/;
 const BEAM = { saucer: ['255,240,140', '255,120,90'], camDrone: ['255,74,200', '255,74,200'], orbEye: ['255,74,120', '255,74,120'] };
@@ -35,6 +36,7 @@ export function drawMob(g, e, t) {
   if (roll) { r = T * .34; y = -Math.min(w, h) / 2; }
   const i = stop ? 0 : Math.floor(T * (go ? 2 : 1) * 8 / Math.max(24, S.n * 1.6)) % 8, c = hot && T % 8 < 4 ? 'rgba(255,60,50,.5)' : go ? 'rgba(255,250,210,.22)' : e.zap > 0 && T % 6 < 3 ? 'rgba(255,250,150,.5)' : null;
   g.save(); g.translate(x, y); if (r) g.rotate(r); g.scale(sx, sy);
-  if (c) put(g, tint(M.s, i, c), 0, 0, S.w, S.h, -w / 2, -h / 2, w, h); else put(g, IMG, S.at[i * 2], S.at[i * 2 + 1], S.w, S.h, -w / 2, -h / 2, w, h);
+  if (has('m_' + M.s)) { const N = cel('m_' + M.s, i); put(g, c ? tint(M.s, i, c) : N.c, 0, 0, N.c.width, N.c.height, -w / 2 + N.x * u, -h / 2 + N.y * u, N.w * u, N.h * u); }
+  else if (c) put(g, tint(M.s, i, c), 0, 0, S.w, S.h, -w / 2, -h / 2, w, h); else put(g, IMG, S.at[i * 2], S.at[i * 2 + 1], S.w, S.h, -w / 2, -h / 2, w, h);
   g.restore(); return true;
 }

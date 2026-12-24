@@ -1,6 +1,7 @@
 // 행성 지도: 위에서 내려다본 땅의 길을 따라 걸어서 스테이지를 고르고, 로켓을 타고 다른 행성으로 간다
 import { Dots, H2, col, M, mod, noise, dith, RPX } from './retro.js';
-import { spr, artFrames, groundTex, sceneOK } from './scene.js';
+import { backdrop } from './backdrop.js';
+import { fine, spr, artFrames, groundTex, sceneOK } from './scene.js';
 import { WORLDS } from './menu.js';
 import { LAND, SOIL, MAPS, big, small } from './land.js';
 const TAU = Math.PI * 2, N = 11, STEP = TAU / N, R = 236, PAD = 6, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -39,7 +40,7 @@ export function makeMap(C) {
   }
 
   /* ---------- 그리기 ---------- */
-  const put = (g, n, x, y, o = {}) => { const F = artFrames(n), im = spr(n, 1, o.hz || null, F > 1 ? Math.floor(S.t / 9) % F : 0); if (!im) return; const w = im.width * RPX * (o.z || 1), h = im.height * RPX * (o.z || 1); if (o.flip) { g.save(); g.translate(x, y - h / 2); g.scale(1, -1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); } else g.drawImage(im, x - w / 2, y - h, w, h); };
+  const put = (g, n, x, y, o = {}) => { const F = artFrames(n), im = spr(n, 1, o.hz || null, F > 1 ? Math.floor(S.t / 9) % F : 0); if (!im) return; const w = (im.lw || im.width) * RPX * (o.z || 1), h = (im.lh || im.height) * RPX * (o.z || 1); if (im.lw) { g.save(); g.translate(x, o.flip ? y : y - h); if (o.flip) g.scale(1, -1); fine(g, im, -w / 2, 0, w, h); g.restore(); return; } if (o.flip) { g.save(); g.translate(x, y - h / 2); g.scale(1, -1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); } else g.drawImage(im, x - w / 2, y - h, w, h); };
   const DIM = ['#1a2348', .74];
   function sky(g, vw, vh, w, cy) {
     const L = LOOK[w], G = g.createLinearGradient(0, 0, 0, vh); G.addColorStop(0, L.sky[0]); G.addColorStop(1, L.sky[1]); g.fillStyle = G; g.fillRect(0, 0, vw, vh);
@@ -94,12 +95,19 @@ export function makeMap(C) {
       return { c: Q.done(), x: x0, y: y0 }; });
     T = { c: D.done(), things, roads }; TERR.set(w, T); return T;
   }
+  /** 매끈한 길: 굵은 선 위에 밝은 길, 다리는 널빤지 */
+  function road(g, L, br) {
+    const line = (c, z, a = 0, b = L.length - 1, dy = 0) => { g.strokeStyle = c; g.lineWidth = z; g.beginPath(); for (let i = a; i <= b; i++) g.lineTo(L[i][0], L[i][1] + dy); g.stroke(); }; g.lineCap = g.lineJoin = 'round';
+    line('rgba(20,12,40,.28)', 15, 0, L.length - 1, 2.5); line('#3a2430', 13.5); line('#e2bd7c', 11); line('#f7e3ae', 8.6, 0, L.length - 1, -.7);
+    for (let i = 2; i < L.length - 2; i += 3) { g.fillStyle = 'rgba(190,140,80,.5)'; g.beginPath(); g.ellipse(L[i][0] + (i % 2 ? 2 : -2), L[i][1] + (i % 4 - 1.5) * .9, 1.3, .8, 0, 0, TAU); g.fill(); }
+    if (br) { const n = L.length - 1, a = Math.round(n * .33), b = Math.round(n * .67); let d = 9; g.lineCap = 'butt'; line('#3a2010', 16, a, b); line('#6a3c1c', 13.6, a, b); for (let i = a; i < b; i++) { const [x0, y0] = L[i], [x1, y1] = L[i + 1], s = Math.hypot(x1 - x0, y1 - y0), r = Math.atan2(y1 - y0, x1 - x0); for (let u = 0; u < s; u += .5) if ((d += .5) >= 5) { d = 0; g.save(); g.translate(x0 + (x1 - x0) * u / s, y0 + (y1 - y0) * u / s); g.rotate(r); g.fillStyle = '#3a2010'; g.fillRect(-2.4, -8, 4.8, 16); g.fillStyle = '#c98a4a'; g.fillRect(-1.8, -7.2, 3.6, 14.4); g.fillStyle = '#eab878'; g.fillRect(-1.8, -7.2, 1.2, 14.4); g.restore(); } } }
+  }
   function walkView(g, vw, vh) {
-    const w = S.w, T = terrain(w), m = MAPS[w], X0 = Math.round(S.cx * 2) / 2, Y0 = Math.round(S.cy * 2) / 2; g.fillStyle = m.sea[0]; g.fillRect(0, 0, vw, vh); g.save(); g.translate(-X0, -Y0); g.imageSmoothingEnabled = false; g.drawImage(T.c, 0, 0, MW, MH);
+    const w = S.w, T = terrain(w), m = MAPS[w], X0 = Math.round(S.cx * 2) / 2, Y0 = Math.round(S.cy * 2) / 2; g.fillStyle = m.sea[0]; g.fillRect(0, 0, vw, vh); g.save(); g.translate(-X0, -Y0); const PM = backdrop('map' + w); g.imageSmoothingEnabled = !!PM; g.imageSmoothingQuality = 'high'; g.drawImage(PM || T.c, 0, 0, MW, MH);
     const vis = (x, y, r = 50) => x > X0 - r && x < X0 + vw + r && y > Y0 - 12 && y < Y0 + vh + r * 1.4;
     if (w === 4) { const [x, y] = m.at[9]; for (let i = 0; i < 40; i++) { const a = i * 2.4 + S.t * .012, r = 52 + mod(i * 17 - S.t * .16, 90); g.globalAlpha = clamp((r - 50) / 20, 0, 1) * .7; g.fillStyle = i % 3 ? '#b45ae0' : '#ffb070'; g.fillRect(x + Math.cos(a) * r, y - 20 + Math.sin(a) * r * .55, 2, 1.5); } g.globalAlpha = 1; }
     else for (let i = 0; i < 46; i++) { const x = H2(i, 71) * MW, y = H2(i, 72) * MH, f = Math.sin(S.t * .03 + i * 2.1); if (f < .3 || !vis(x, y)) continue; const p1 = T.sea || (T.sea = {}), k = i; if (p1[k] === undefined) p1[k] = !T.things.some(q => Math.hypot(q.x - x, q.y - y) < 26) && !m.at.some(([a, b]) => Math.hypot(a - x, b - y) < 80); if (!p1[k]) continue; g.globalAlpha = (f - .3) * .8; g.fillStyle = m.sea[3]; g.fillRect(x, y, 7, 1); g.fillRect(x + 2, y + 2, 4, .5); } g.globalAlpha = 1;
-    for (let e = 0; e < N; e++) { const q = T.roads[e], op = S.open && S.open.es.includes(e), full = roadOpen(e); if (full || op) { g.save(); if (op) { const [ax, ay] = m.at[e], r = clamp((S.open.t - 8) / 50, 0, 1) * (way(w, e).len + 12); g.beginPath(); g.arc(ax, ay, Math.max(.1, r), 0, TAU); g.clip(); } g.drawImage(q.c, q.x, q.y, q.c.width * RPX, q.c.height * RPX); g.restore(); }
+    for (let e = 0; e < N; e++) { const q = T.roads[e], op = S.open && S.open.es.includes(e), full = roadOpen(e); if (full || op) { g.save(); if (op) { const [ax, ay] = m.at[e], r = clamp((S.open.t - 8) / 50, 0, 1) * (way(w, e).len + 12); g.beginPath(); g.arc(ax, ay, Math.max(.1, r), 0, TAU); g.clip(); } if (PM) road(g, way(w, e), (m.bridge || []).includes(e)); else g.drawImage(q.c, q.x, q.y, q.c.width * RPX, q.c.height * RPX); g.restore(); }
       if (!full) { const L = way(w, e); g.fillStyle = 'rgba(255,255,255,.34)'; for (let i = 3; i < 38; i += 3) g.fillRect(L[i][0] - 1, L[i][1] - .5, 2.5, 1.5); } }
     const Z = []; for (const q of T.things) if (vis(q.x, q.y)) Z.push([q.y, () => put(g, q.n, q.x, q.y + 2, { hz: shown(q.k) ? null : DIM })]);
     m.at.forEach(([x, y], k) => { if (!vis(x, y, 70)) return; const id = idAt(k), st = id[1] === '-', ok = shown(k), hz = ok ? null : DIM, q = st ? C.stage(id) : null, here = S.near === id, c = !ok ? '#59627e' : !st ? '#7ad0ff' : q.run ? '#8ff0ff' : q.clear ? '#ffcc33' : '#ff6a5a';

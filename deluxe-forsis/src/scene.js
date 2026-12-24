@@ -2,6 +2,8 @@
 import { Dots, H2, col, M, mod, wave, noise, dith, RPX } from './retro.js';
 import { SCN, GTEX, DECOR, SEADECOR, ITEM, AB_ART } from './scenes.js';
 import SHEET from './hd/scenery.json';
+import { has, prop } from './paint.js';
+import { backdrop, drawBackdrop } from './backdrop.js';
 import URL_ from './hd/scenery.webp';
 const IMG = new Image(); let ok = false; IMG.onload = () => { ok = true; }; IMG.src = URL_;
 export const sceneOK = () => ok, sceneReady = new Promise(r => IMG.addEventListener('load', r));
@@ -10,7 +12,11 @@ const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w;
 /* ---------- 그림 한 장 꺼내기: u 배로 키우고 hz 색으로 물들인다 ---------- */
 const CACHE = new Map();
 export function spr(n, u = 1, hz = null, i = 0) {
-  const id = `${n}|${u}|${hz}|${i}`; let c = CACHE.get(id); if (c) return c; const S = SHEET[n]; if (!S) return null; if (CACHE.size > 500) CACHE.clear(); const [X, Y, w, h] = S; c = cvs(w * u, h * u); const g = c.getContext('2d', { willReadFrequently: u === 2 }); g.imageSmoothingEnabled = false;
+  const id = `${n}|${u}|${hz}|${i}`; let c = CACHE.get(id); if (c) return c; const S = SHEET[n]; if (!S) return null; if (CACHE.size > 500) CACHE.clear(); const [X, Y, w, h] = S;
+  { const b = n.split('.')[0], F = S[4] || 1, m = b === 'treasurechest' && i >= F - 1 && has('p_chestopen') ? 'chestopen' : b; if (has('p_' + m)) { const p = prop(m, w * u, h * u), g = (c = cvs(p.width, p.height)).getContext('2d'); let sx = 1, sy = 1, a = 1;   // 새 그림: 움직임은 늘였다 줄였다
+      if (b === 'coin') sx = Math.max(.16, Math.abs(Math.cos(i * Math.PI / F))); else if (b === 'flame') { sy = [1, .93, .97, .9, 1, .95][i % 6]; sx = [1, 1.04, .94, 1, .95, 1.03][i % 6]; } else if (/^(explosion|impact|smokepuff|splash)$/.test(b)) { sx = sy = [.55, .86, 1, 1][i % 4]; a = [1, 1, .9, .55][i % 4]; }
+      g.globalAlpha = a; g.translate(c.width / 2, b === 'coin' || a < 1 || sx < 1 && b !== 'flame' ? c.height / 2 : c.height); g.scale(sx, sy); g.drawImage(p, -p.width / 2, b === 'coin' || a < 1 || sx < 1 && b !== 'flame' ? -p.height / 2 : -p.height); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+      if (hz && hz[1] > 0) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = hz[1]; g.fillStyle = hz[0]; g.fillRect(0, 0, c.width, c.height); } c.lw = w * u; c.lh = h * u; CACHE.set(id, c); return c; } } c = cvs(w * u, h * u); const g = c.getContext('2d', { willReadFrequently: u === 2 }); g.imageSmoothingEnabled = false;
   if (u === 2) {   // 두 배: 모서리를 따라 곱게
     const t = cvs(w, h), q = t.getContext('2d'); q.drawImage(IMG, X + i * w, Y, w, h, 0, 0, w, h); const s = new Uint32Array(q.getImageData(0, 0, w, h).data.buffer), o = new ImageData(w * 2, h * 2), d = new Uint32Array(o.data.buffer), at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : s[y * w + x];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const P = at(x, y), T = at(x, y - 1), R = at(x + 1, y), B = at(x, y + 1), L = at(x - 1, y), k = y * 4 * w + x * 2; d[k] = L === T && L !== B && T !== R ? T : P; d[k + 1] = T === R && T !== L && R !== B ? R : P; d[k + w * 2] = L === B && L !== T && B !== R ? L : P; d[k + w * 2 + 1] = B === R && L !== B && T !== R ? R : P; } g.putImageData(o, 0, 0);
@@ -55,7 +61,8 @@ const SEEDS = {}; let sn = 3; for (const k in SCN) SEEDS[k] = sn += 13;
 const BK = new Map();
 export function scene(name, H, S) {
   if (!ok || !SCN[name]) return null; const id = `${name}:${H}:${S}`; let L = BK.get(id); if (L) return L; if (BK.size > 2) BK.delete(BK.keys().next().value);
-  const s = SCN[name], sd = SEEDS[name], k = S * RPX, h = Math.ceil(H / k), W = Math.max(960, Math.round(h * 2.9 / 32) * 32), U = Math.min(h, 400), LH = Math.round(h * 1.2); L = { W, h, k, LH, s, U, dark: hex(s.sky[2]).reduce((p, q) => p + q, 0) < 330 };
+  const s = SCN[name], sd = SEEDS[name], k = S * RPX, h = Math.ceil(H / k), W = Math.max(960, Math.round(h * 2.9 / 32) * 32), U = Math.min(h, 400), LH = Math.round(h * 1.2); L = { name, W, h, k, LH, s, U, dark: hex(s.sky[2]).reduce((p, q) => p + q, 0) < 330 };
+  if (backdrop(name) !== undefined) { L.bottom = s.L[s.L.length - 1].none ? s.sky[5] : s.L[s.L.length - 1].h.at(-1); BK.set(id, L); return L; }   // 새 그림이 있으면 옛 켜는 굽지 않는다
   { const D = new Dots(W, h), C = s.sky.map(col); for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) { const n = (noise(x, y * 7, 46, 3, W) - .5) * .9 + (noise(x, y * 4, 16, 9, W) - .5) * .28 + (dith(x, y) - .5) * .5, v = y / (h * .76) * 5 + n; D.set(x, y, C[Math.max(0, Math.min(5, Math.floor(v + .5)))]); }
     if (s.st) for (let i = 0; i < W / 7; i++) { const x = H2(i, 61) * W | 0, y = H2(i, 62) ** 1.3 * h * .72 | 0, b = H2(i, 63); D.set(x, y, b < .5 ? C[5] : 0xfffff4dc); if (b > .9) for (const [a, e] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) D.set(x + a, y + e, C[4]); }
     if (s.wall) wallDots(D, W, h, s.wall, s.wall.win ? ((q, n) => { const st = W / n, wy = q[3] * h | 0; return (x, y) => { const X = Math.abs(mod(x, st) - st / 2), Y = y - wy; return X < q[1] / 2 && Y < q[2] && (Y > q[1] / 2 || Math.hypot(X, Y - q[1] / 2) < q[1] / 2) && X > 2 && Math.abs(X - q[1] / 4) > 1 && Math.abs(Y - q[2] * .45) > 2 && (D.set(x, y, M(q[4], '#ffe8a0', Math.max(0, Math.min(1, Math.round((1 - Y / q[2]) * 5) / 5)))), true); }; })(s.wall.win, Math.round(W / s.wall.win[0])) : null);
@@ -68,6 +75,8 @@ let LIVE = false; export const newBG = () => LIVE;   // 새 배경이 깔렸으�
 let SHIFT = 0; export const sceneShift = v => { SHIFT = v; };   // 달리는 싸움터에서 더 흘러간 거리
 export function drawScene(g, L, camX, camY, maxCamY, t, W = g.canvas.width, H = g.canvas.height) {
   const k = L.k, s = L.s, sm = g.imageSmoothingEnabled, cx = camX + SHIFT; SHIFT = 0; LIVE = true; g.imageSmoothingEnabled = false; const T = L.W * k;
+  { const im = backdrop(L.name); if (im !== undefined) { if (im) drawBackdrop(g, im, cx, maxCamY - camY, k / RPX, W, H); else { const G = g.createLinearGradient(0, 0, 0, H); s.sky.forEach((c, i) => G.addColorStop(i / 7, c)); G.addColorStop(1, L.bottom); g.fillStyle = G; g.fillRect(0, 0, W, H); }
+    g.globalAlpha = L.dark ? .16 : .12; g.fillStyle = s.sky[L.dark ? 1 : 4]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return; } }
   const row = (img, off, y, hh) => { let ox = -mod(Math.round(off), L.W) * k; for (let x = ox; x < W; x += T) g.drawImage(img, Math.round(x), Math.round(y), Math.ceil(T), Math.ceil(hh * k)); return ox; };
   g.drawImage(L.sky, 0, 0, T, H); const put = (n, x, y, u, hz, a = 1) => { const q = spr(n, u, hz, frames(n) > 1 ? Math.floor(t * 5) % frames(n) : 0); if (!q) return; g.globalAlpha = a; g.drawImage(q, Math.round((x * W - q.width * k / 2) / k) * k, Math.round((y * H - q.height * k / 2) / k) * k, q.width * k, q.height * k); g.globalAlpha = 1; };
   if (s.st) for (let i = 0; i < 26; i++) { const a = Math.sin(t * 2 + i * 1.7); if (a < .2) continue; const x = Math.round(H2(i, 1) * W / k) * k, y = Math.round(H2(i, 2) * H * .5 / k) * k; g.fillStyle = 'rgba(255,248,224,.95)'; g.fillRect(x, y, k, k); if (a > .8) { g.fillStyle = 'rgba(255,248,224,.45)'; g.fillRect(x - k, y, k * 3, k); g.fillRect(x, y - k, k, k * 3); } }
@@ -80,12 +89,15 @@ export function drawScene(g, L, camX, camY, maxCamY, t, W = g.canvas.width, H = 
 }
 /* ---------- 물속 뒤쪽 켜: 작은 종이 위(좌표 = 게임 단위)에 그린다 ---------- */
 export function drawSeaScene(g, name, x, y, w, h, ph) {
+  const im = backdrop('sea_' + name); if (im !== undefined) { if (im) { const m = g.getTransform(), W = g.canvas.width, H = g.canvas.height; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); drawBackdrop(g, im, x, Math.max(0, ph - y - h), m.a, W, H, { f: .2, fy: .14, z: 1.16 }); g.restore(); g.globalAlpha = .1; g.fillStyle = SCN['$' + name] ? SCN['$' + name].L[1].hz[0] : '#2060a0'; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.globalAlpha = 1; } return true; }
   const s = SCN['$' + name]; if (!ok || !s) return false; const id = '$' + name; let L = BK.get(id); if (!L) { if (BK.size > 2) BK.delete(BK.keys().next().value); BK.set(id, L = { L: s.L.map((l, i) => bakeLayer(l, i, 1120, 400, 400, 420, SEEDS[id])) }); }
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; L.L.forEach((l, i) => { const W = 560, ox = x - mod(Math.round(x * l.f * 2) / 2, W), Y = Math.round((y + h - l.LH * RPX + (ph - y - h) * (i ? .3 : .14)) * 2) / 2, X0 = Math.floor(ox * 2) / 2; for (let X = X0; X < x + w + 1; X += W) g.drawImage(l.c, X, Y, W, l.LH * RPX); for (const [n, u, hz, X1, Y1] of l.anim) for (let X = X0 - W; X < x + w + 1; X += W) { const q = spr(n, u, hz, Math.floor(performance.now() / 170) % frames(n)); if (X + X1 * RPX < x + w && X + X1 * RPX + q.width * RPX > x) g.drawImage(q, X + X1 * RPX, Y + Y1 * RPX, q.width * RPX, q.height * RPX); }
     const by = Y + l.LH * RPX; if (by < y + h + 1) { g.fillStyle = s.L[i].h.at(-1); g.fillRect(x - 1, by - .5, w + 2, y + h - by + 2); } }); g.globalAlpha = .24; g.fillStyle = s.L[1].hz[0]; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.globalAlpha = 1; g.imageSmoothingEnabled = sm; return true;
 }
+/** 고운 그림: 작은 종이 위라면 나중에 큰 화면에 바로 */
+export const fine = (g, q, x, y, w, h) => { if (g.crispImage) g.crispImage(q, 0, 0, q.width, q.height, x, y, w, h); else { const m = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(q, x, y, w, h); g.imageSmoothingEnabled = m; } };
 /* ---------- 땅 위의 작은 장식 ---------- */
-const small = (g, n, x, y, f) => { const q = spr(n); if (!q) return; const w = q.width * RPX, h = q.height * RPX, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; if (f) { g.save(); g.translate(Math.round(x * 2) / 2, 0); g.scale(-1, 1); g.drawImage(q, -w / 2, Math.round((y - h) * 2) / 2, w, h); g.restore(); } else g.drawImage(q, Math.round((x - w / 2) * 2) / 2, Math.round((y - h) * 2) / 2, w, h); g.imageSmoothingEnabled = sm; };
+const small = (g, n, x, y, f) => { const q = spr(n); if (!q) return; const w = (q.lw || q.width) * RPX, h = (q.lh || q.height) * RPX, sm = g.imageSmoothingEnabled; if (q.lw) { g.save(); g.translate(x, y - h); if (f) g.scale(-1, 1); fine(g, q, -w / 2, 0, w, h); g.restore(); return; } g.imageSmoothingEnabled = false; if (f) { g.save(); g.translate(Math.round(x * 2) / 2, 0); g.scale(-1, 1); g.drawImage(q, -w / 2, Math.round((y - h) * 2) / 2, w, h); g.restore(); } else g.drawImage(q, Math.round((x - w / 2) * 2) / 2, Math.round((y - h) * 2) / 2, w, h); g.imageSmoothingEnabled = sm; };
 export function drawLand(g, theme, map, x, y, w, h) {
   const D = DECOR[theme]; if (!ok || !D) return; const [K, pr] = D;
   for (let tx = Math.max(1, Math.floor(x / 16) - 1); tx <= Math.min(map.w - 2, Math.ceil((x + w) / 16) + 1); tx++) for (let ty = Math.max(1, Math.floor(y / 16)); ty <= Math.min(map.h - 1, Math.ceil((y + h) / 16) + 1); ty++) {
@@ -106,7 +118,9 @@ export const shadeDot = (c, k) => (255 << 24 | Math.round((c >> 16 & 255) * k) <
 /* ---------- 물건 · 능력 아이콘 · 블록 · 문 · 폭발 ---------- */
 /** 그림을 (X, Y) 가운데에. px = 점 하나의 크기 */
 export function art(g, n, X, Y, o = {}) {
-  if (!ok || !SHEET[n]) return false; const q = spr(n, 1, o.hz || null, o.i || 0), z = (o.px || RPX) * (o.z || 1), w = q.width * z, h = q.height * z, sm = g.imageSmoothingEnabled, r = v => o.free ? v : Math.round(v / RPX) * RPX; g.imageSmoothingEnabled = !!o.soft; if (o.sx !== undefined || o.f < 0) { g.save(); g.translate(r(X), 0); g.scale((o.f || 1) * (o.sx === undefined ? 1 : o.sx), 1); g.drawImage(q, -w / 2, r(o.foot ? Y - h : Y - h / 2), w, h); g.restore(); } else g.drawImage(q, r(X - w / 2), r(o.foot ? Y - h : Y - h / 2), w, h); g.imageSmoothingEnabled = sm; return true;
+  if (!ok || !SHEET[n]) return false; const q = spr(n, 1, o.hz || null, o.i || 0), z = (o.px || RPX) * (o.z || 1), w = (q.lw || q.width) * z, h = (q.lh || q.height) * z, sm = g.imageSmoothingEnabled, r = v => o.free ? v : Math.round(v / RPX) * RPX;
+  if (q.lw) { g.save(); g.translate(X, o.foot ? Y - h : Y - h / 2); g.scale((o.f || 1) * (o.sx === undefined ? 1 : o.sx), 1); fine(g, q, -w / 2, 0, w, h); g.restore(); return true; }
+  g.imageSmoothingEnabled = !!o.soft; if (o.sx !== undefined || o.f < 0) { g.save(); g.translate(r(X), 0); g.scale((o.f || 1) * (o.sx === undefined ? 1 : o.sx), 1); g.drawImage(q, -w / 2, r(o.foot ? Y - h : Y - h / 2), w, h); g.restore(); } else g.drawImage(q, r(X - w / 2), r(o.foot ? Y - h : Y - h / 2), w, h); g.imageSmoothingEnabled = sm; return true;
 }
 export const artFrames = frames;
 export const itemArt = (g, kind, X, Y, o) => ITEM[kind] ? art(g, ITEM[kind], X, Y, o) : false;

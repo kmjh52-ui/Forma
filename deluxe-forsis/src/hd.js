@@ -12,6 +12,8 @@ const rgba = (h, a) => { const [r, g, b] = hex(h); return `rgba(${r},${g},${b},$
 
 import { drawSeaEnemy } from './sea.js';
 import { bakeRetro, drawRetro, groundDots, toDots } from './retro.js';
+import { has, prop } from './paint.js';
+import { groundPic, groundCell, CELL, blockPic } from './ground.js';
 import { scene, drawScene, sceneOK, groundTex, shadeDot, art, itemArt, abArt, blockArt, plankArt } from './scene.js';
 /** 레트로(점) 그림이 기본. 주소에 look=smooth 를 붙이면 예전의 매끈한 그림 */
 export const RETRO = !(typeof location !== 'undefined' && /[?&](look=smooth|gfx=pixel)\b/.test(location.search));
@@ -470,6 +472,22 @@ export function createHD() {
       const bottom = lay(BG.near, .45, .35, BG.nearH);
       if (bottom < Hs) { g.fillStyle = BG.nearBottom; g.fillRect(0, bottom - 1, W, Hs - bottom + 1); }
     },
+    /** 새로 그린 땅이 준비됐나 */
+    painted() { return RETRO && !!groundPic(theme === 'flipmead' ? 'meadow' : HD_THEME[theme] ? theme : 'meadow'); },
+    /** 새로 그린 땅: 큰 화면에 바로. 칸의 모서리를 화소에 맞춰 틈이 없다 */
+    drawPainted(g, camX, camY, vw, vh, S) {
+      const nm = theme === 'flipmead' ? 'meadow' : HD_THEME[theme] ? theme : 'meadow', th = HD_THEME[nm], P1 = groundPic(nm), P2 = th.plank && map.floor ? groundPic('reef') || P1 : P1, X = tx => Math.round((tx * 16 - camX) * S), Y = ty => Math.round((ty * 16 - camY) * S), { Q, PADT, B } = CELL;
+      const x0 = Math.max(0, Math.floor(camX / 16) - 1), x1 = Math.min(map.w - 1, Math.ceil((camX + vw) / 16) + 1), y0 = Math.max(0, Math.floor(camY / 16) - 1), y1 = Math.min(map.h - 1, Math.ceil((camY + vh) / 16) + 1);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true;
+      for (let ty = y1; ty >= y0; ty--) for (let tx = x0; tx <= x1; tx++) {
+        const v = map.get(tx, ty); if (!isG(v) || !v) continue; const m = { u: isG(map.get(tx, ty - 1)) || ty === 0, d: isG(map.get(tx, ty + 1)) || ty === map.h - 1, l: isG(map.get(tx - 1, ty)) || tx === 0, r: isG(map.get(tx + 1, ty)) || tx === map.w - 1 };
+        const low = P2 !== P1 && ty >= map.floor, c = groundCell(low ? 'reef' : nm, low ? P2 : P1, m, tx, ty), a = X(tx), b = Y(ty), w = X(tx + 1) - a, h = Y(ty + 1) - b, k = w / Q, L = m.l ? 0 : B, R = m.r ? 0 : B, T = m.u ? 0 : PADT, D = m.d ? 0 : B;
+        g.drawImage(c, B - L, PADT - T, Q + L + R, Q + T + D, a - L * k, b - T * k, w + (L + R) * k, h + (T + D) * k);
+        const dp = ground[ty * map.w + tx] - 1; if (dp > 0) { g.fillStyle = `rgba(14,8,34,${Math.min(.36, dp * .075)})`; g.fillRect(a, b, w, h); }
+      }
+      for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const v = map.get(tx, ty); if (!v || v === 11 || v === 12 || isG(v)) continue; const q = blockPic(v, th); if (q) g.drawImage(q[0], X(tx) + q[1] * S, Y(ty) + q[2] * S, q[3] * S, q[4] * S); else { g.save(); g.setTransform(S, 0, 0, S, X(tx), Y(ty)); specialTile(g, v, tx, ty, th); g.restore(); } }
+      g.restore();
+    },
     /** 지형: 게임 좌표 변환이 걸린 상태에서 그린다 */
     drawTiles(g, camX, camY, vw, vh) {
       const th = HD_THEME[theme] || HD_THEME.meadow;
@@ -500,6 +518,11 @@ export function createHD() {
 // ------------------------------------------------------------ 팻말 · 문
 export function drawSignHD(g, sg, w) {
   const x = Math.round(sg.x), y = Math.round(sg.y - 7);
+  if (RETRO && has('p_signboard')) {   // 새 그림: 양끝은 그대로, 가운데만 늘인다
+    g.fillStyle = '#1a1226'; g.fillRect(x + 3.2, y + 14, 6, 30); g.fillStyle = '#9a6236'; g.fillRect(x + 4.2, y + 14, 4, 30); g.fillStyle = '#c48a52'; g.fillRect(x + 4.2, y + 14, 1.3, 30);
+    const p = prop('signboard', 60, 18, true, 6), e = p.height * .7, a = 18 * .7, X = x - 4, W = w + 8, Y = y - 2, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
+    g.drawImage(p, e, 0, p.width - 2 * e, p.height, X + a - .2, Y, W - 2 * a + .4, 18); g.drawImage(p, 0, 0, e, p.height, X, Y, a, 18); g.drawImage(p, p.width - e, 0, e, p.height, X + W - a, Y, a, 18); g.imageSmoothingEnabled = sm; return;
+  }
   g.fillStyle = '#6a4424'; g.fillRect(x + 5, y + 13, 3, 31); g.fillStyle = '#8a5a30'; g.fillRect(x + 5, y + 13, 1, 31);
   const gr = g.createLinearGradient(0, y - 1, 0, y + 15); gr.addColorStop(0, '#e0b07a'); gr.addColorStop(1, '#b07a44');
   g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(x - 1, y - 1, w + 2, 16, 2.5) : g.rect(x - 1, y - 1, w + 2, 16); g.fill();

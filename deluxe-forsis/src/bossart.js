@@ -2,17 +2,18 @@
 // L 안에서는 그림의 점 하나 = 1, (0,0) = 그림 왼쪽 위
 import SHEET from './hd/bosses.json';
 import URL_ from './hd/bosses.webp';
+import { has, cel as paint } from './paint.js';
 const TAU = Math.PI * 2, OL = '#160e2a', IMG = new Image(); let ok = false; IMG.onload = () => { ok = true; }; IMG.src = URL_;
 const TINT = new Map(), CEL = new Map(), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const keep = (M, k, v, n) => { M.set(k, v); if (M.size > n) M.delete(M.keys().next().value); return v; };
 function tint(k, i, c) {
-  const id = k + i + c, h = TINT.get(id); if (h) return h; const S = SHEET[k], t = document.createElement('canvas'); t.width = S.w; t.height = S.h; const q = t.getContext('2d');
-  q.drawImage(IMG, S.at[i * 2], S.at[i * 2 + 1], S.w, S.h, 0, 0, S.w, S.h); q.globalCompositeOperation = 'source-atop'; q.fillStyle = c; q.fillRect(0, 0, S.w, S.h); return keep(TINT, id, t, 70);
+  const id = k + i + c, h = TINT.get(id); if (h) return h; const S = SHEET[k], N = has('b_' + k) && paint('b_' + k, i), t = document.createElement('canvas'); t.width = N ? N.c.width : S.w; t.height = N ? N.c.height : S.h; const q = t.getContext('2d');
+  if (N) q.drawImage(N.c, 0, 0); else q.drawImage(IMG, S.at[i * 2], S.at[i * 2 + 1], S.w, S.h, 0, 0, S.w, S.h); q.globalCompositeOperation = 'source-atop'; q.fillStyle = c; q.fillRect(0, 0, t.width, t.height); return keep(TINT, id, t, 70);
 }
 function put(g, im, sx, sy, sw, sh, dx, dy, dw, dh) { if (g.crispImage && !g.flatArt) g.crispImage(im, sx, sy, sw, sh, dx, dy, dw, dh); else { const m = g.imageSmoothingEnabled, T = g.getTransform(); g.imageSmoothingEnabled = Math.hypot(T.a, T.b) * dw / sw < 1.4; g.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh); g.imageSmoothingEnabled = m; } }
 /** 그림 위에 얹을 것(모자, 방패 …)을 같은 크기의 점으로 찍는다. id 가 같으면 한 번만 그린다. (x, y) = 가운데, d = 점 하나의 크기 */
-export function cel(g, id, w, h, x, y, draw, d = 1, r = 0, fx = 1) {
-  const W = Math.ceil(w / d), H = Math.ceil(h / d); let c = CEL.get(id); if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d', { willReadFrequently: true }); q.setTransform(1 / d, 0, 0, 1 / d, W / 2, H / 2); q.lineJoin = q.lineCap = 'round'; draw(q); const D = q.getImageData(0, 0, W, H), a = D.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 110 ? 255 : 0; q.putImageData(D, 0, 0); keep(CEL, id, c, 160); }
+export function cel(g, id, w, h, x, y, draw, d = 1, r = 0, fx = 1, fine = false) {
+  if (fine) d /= 2.5; const W = Math.ceil(w / d), H = Math.ceil(h / d); let c = CEL.get(id); if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d', { willReadFrequently: true }); q.setTransform(1 / d, 0, 0, 1 / d, W / 2, H / 2); q.lineJoin = q.lineCap = 'round'; draw(q); if (!fine) { const D = q.getImageData(0, 0, W, H), a = D.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 110 ? 255 : 0; q.putImageData(D, 0, 0); } keep(CEL, id, c, 160); }
   g.save(); g.translate(x, y); if (r) g.rotate(r); if (fx !== 1) g.scale(fx, 1); put(g, c, 0, 0, W, H, -W * d / 2, -H * d / 2, W * d, H * d); g.restore();
 }
 const fs = (g, c, o = OL, w = 2.4) => { g.fillStyle = c; g.fill(); if (o) { g.strokeStyle = o; g.lineWidth = w; g.stroke(); } };
@@ -54,8 +55,9 @@ const red = 'rgba(255,50,50,.42)';
 export function sprite(g, k, x, y, t, o = {}, b = null) {
   if (!ok || g.canvas && g.canvas.width < 100) return false; const S = SHEET[k], d = S.d || 1, w = S.w / d, h = S.h / d, u = o.u || .4, i = o.i !== undefined ? o.i : Math.floor(t * (o.sp || 1) * 8 / Math.max(28, S.n * 1.7)) % 8, cut = clamp(o.cut || 0), H = Math.round(S.h * (1 - cut)); if (H < 2) return true;
   g.save(); g.translate(x, y); if (o.r) g.rotate(o.r); g.scale((o.f || 1) * u * (o.sx || 1), u * (o.sy || 1)); g.translate(-w * (o.ax === undefined ? .5 : o.ax), -h * (o.cy ? .5 : 1 - cut));
-  if (o.c) put(g, tint(k, i, o.c), 0, 0, S.w, H, 0, 0, w, H / d); else put(g, IMG, S.at[i * 2], S.at[i * 2 + 1], S.w, H, 0, 0, w, H / d);
-  if (DECO[k] && !o.bare && cut < .5) DECO[k]({ cel: (id, a, c, X, Y, f, r, s) => cel(g, k + id, a, c, X, Y, f, 1 / d, r, s), i, dy: S.ty ? S.ty[i] : 0, t, calm: o.calm }, b || {});
+  if (has('b_' + k)) { const N = paint('b_' + k, i), hh = cut ? Math.min(N.h, h * (1 - cut) - N.y) : N.h; if (hh > 0) put(g, o.c ? tint(k, i, o.c) : N.c, 0, 0, N.c.width, Math.round(hh * N.d), N.x, N.y, N.w, hh); }
+  else if (o.c) put(g, tint(k, i, o.c), 0, 0, S.w, H, 0, 0, w, H / d); else put(g, IMG, S.at[i * 2], S.at[i * 2 + 1], S.w, H, 0, 0, w, H / d);
+  if (DECO[k] && !o.bare && cut < .5) DECO[k]({ cel: (id, a, c, X, Y, f, r, s) => cel(g, k + id + has('b_' + k), a, c, X, Y, f, 1 / d, r, s, has('b_' + k)), i, dy: S.ty ? S.ty[i] : 0, t, calm: o.calm }, b || {});
   g.restore(); return true;
 }
 /** 싸우는 보스 하나: 기술 신호(빨갛게 깜빡, 부르르), 화난 색, 어질어질, 숨쉬기를 한꺼번에 */
