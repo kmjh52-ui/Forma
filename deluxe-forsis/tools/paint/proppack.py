@@ -5,7 +5,7 @@ from cut import cut
 OUT='/home/user/forma/deluxe-forsis/src/hd/';ix=json.load(open('pidx.json'));S=json.load(open(OUT+'scenery.json'))
 redo=json.load(open('predo.json')) if os.path.exists('predo.json') else {}   # 이름 → [종이, 칸]
 skip=set(json.load(open('pskip.json'))) if os.path.exists('pskip.json') else set()
-BLK=dict(cloudstep=(92,60),spike=(80,80),starblock=(96,96),iceblock=(96,96),rockblock=(96,96),crate=(96,96),elecblock=(96,96),ironblock=(96,96),plankstep=(96,42),panelstep=(96,42),signboard=(330,330),chestopen=(150,150))
+BLK=dict(cloudstep=(92,60),spike=(80,80),starblock=(96,96),iceblock=(96,96),rockblock=(96,96),crate=(96,96),elecblock=(96,96),ironblock=(96,96),plankstep=(96,42),panelstep=(96,42),signboard=(330,330),platform=(240,240),skyplat=(240,240),chestopen=(150,150))
 def dots(k): return max([max(S[n][2],S[n][3]) for n in S if n.split('.')[0]==k] or [60])
 L=[];C={}
 def get(n):

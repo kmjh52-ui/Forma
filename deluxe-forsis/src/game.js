@@ -1,3 +1,4 @@
+import { has, prop } from './paint.js';
 import { world1 } from './bossart.js';
 import { extendStages } from './zones.js';
 import { WORLD2, SEA_THEME, SEA_ALIAS, SEA_ENEMY, drawSeaBack, drawSeaFront, drawDecor } from './sea.js';
@@ -1574,8 +1575,9 @@ function drawGates() {
   const next = (W.locks || []).find(g => !g.open);
   for (const g of W.locks || []) {
     if (g.open > 40) continue; const up = g.open ? g.open / 40 : 0, H = W.fl * T * (1 - up), a = 1 - up * .5;
+    if (has('p_lockpillar')) { for (let y = H; y > -24; y -= 24) devArt('lockpillar', g.x - .5, y - 24, 17, 24.3, { a }); } else {
     F.rect(g.x + 1, 0, 14, H, 0x4a3a2a, a); F.rect(g.x + 3, 0, 4, H, 0xb07a44, a); F.rect(g.x + 9, 0, 4, H, 0xb07a44, a);
-    for (let y = H - 10; y > 0; y -= 32) F.rect(g.x, y, 16, 4, 0xffcc33, a);
+    for (let y = H - 10; y > 0; y -= 32) F.rect(g.x, y, 16, 4, 0xffcc33, a); }
     if (!g.open) for (let i = 0; i < 3; i++) { const y = (W.area.floor ? 14 : 11) * T + i * 12 - 10; F.circle(g.x + 8, y, 5, 0x2a1a10, 1); F.circle(g.x + 8, y, 3.4, g === next && i < W.keys ? 0xffe066 : 0x6a5a4a, 1); }
   }
   for (const g of W.locks || []) if (g.open) g.open++;
@@ -4095,10 +4097,17 @@ function drawVents() {
   for (const q of W.geysers) {
     if (q.x < xa || q.x > xb) continue;
     const m = geyPhase(q), hot = m >= GEY.warn, blink = hot && m < GEY.fire && m % 8 < 4;
+    if (devArt('vent', q.x - 12, q.y - 5, 24, 10)) { if (hot) { F.ellipse(q.x, q.y - 3, 7, 2, blink ? 0xfff2a8 : 0xff8a3a, .8); lite(q.x, q.y - 2, 0xff6a3a, 26, m >= GEY.fire ? 1 : .6, 'point', .3); } continue; }
     F.ellipse(q.x, q.y + 1.5, 10, 4.5, 0x2e2226, 1); F.ellipse(q.x - 2, q.y, 7, 2.6, 0x5a4c50, 1);
     F.ellipse(q.x, q.y, 5.5, 2, hot ? (blink ? 0xfff2a8 : 0xff8a3a) : 0x8a2a18, 1);
     if (hot) lite(q.x, q.y - 2, 0xff6a3a, 26, m >= GEY.fire ? 1 : .6, 'point', .3);
   }
+}
+/** 장치 새 그림: 있으면 그리고 true. (x, y) 왼쪽 위, w×h 게임 단위 */
+function devArt(n, x, y, w, h, o = {}) {
+  if (!RETRO || !has('p_' + n)) return false; const c = o.cap ? null : prop(n, w, h, true, 6), g = G0; g.save(); g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.globalAlpha *= o.a === undefined ? 1 : o.a; if (o.rot) { g.translate(x + w / 2, y + h / 2); g.rotate(o.rot); g.translate(-x - w / 2, -y - h / 2); }
+  if (o.cap) { const p = prop(n, h * 3.6, h, true, 6), z = p.height, W = o.W; g.drawImage(p, 0, 0, z, z, x, y, h, h); for (let a = h; a < W - h; a += h * 1.6) { const q = Math.min(h * 1.6, W - h - a); g.drawImage(p, z, 0, q / h * z, z, x + a - .1, y, q + .2, h); } g.drawImage(p, p.width - z, 0, z, z, x + W - h, y, h, h); }
+  else g.drawImage(c, x, y, w, h); g.restore(); return true;
 }
 function drawDevices() {
   if (!W.plats) return;
@@ -4108,7 +4117,7 @@ function drawDevices() {
     const a = Math.max(b.x0, xa), e = Math.min(b.x1, xb); if (a >= e) continue;
     F.rect(a, b.y - 1, e - a, 5, 0x2a2a3a, 1); F.rect(a, b.y - 1, e - a, 1, 0x6a6a8a, 1);
     for (let x = Math.floor(a / 8) * 8 + ((t * b.dir * .55) % 8 + 8) % 8; x < e - 3; x += 8) if (x > a) { const d = b.dir; F.line(x, b.y + .5, x + d * 2.5, b.y + 1.5, 1, 0xffcc33, 1); F.line(x + d * 2.5, b.y + 1.5, x, b.y + 2.5, 1, 0xffcc33, 1); }
-    for (const x of [b.x0 + 2, b.x1 - 2]) F.circle(x, b.y + 1.5, 2.2, 0x8a8aa8, 1);
+    for (const x of [b.x0 + 2, b.x1 - 2]) if (!devArt('beltwheel', x - 4, b.y - 2, 8, 8, { rot: t * b.dir * .08 })) F.circle(x, b.y + 1.5, 2.2, 0x8a8aa8, 1);
   }
   for (const q of W.blinks) {
     const x = q.tx * T, y = q.ty * T; if (x + q.w * T < xa || x > xb) continue;
@@ -4117,6 +4126,7 @@ function drawDevices() {
       const X = x + i * T, Y = y + j * T;
       if (!on) { const k = .35 + .2 * Math.sin(t * .1); for (let d = 0; d < 16; d += 4) { F.rect(X + d, Y, 2, 1, 0xc8a8ff, k); F.rect(X + d, Y + 15, 2, 1, 0xc8a8ff, k); F.rect(X, Y + d, 1, 2, 0xc8a8ff, k); F.rect(X + 15, Y + d, 1, 2, 0xc8a8ff, k); } continue; }
       const a = warn ? (t % 10 < 5 ? .35 : .9) : .95;
+      if (devArt('blinkblock', X, Y, T, T, { a })) continue;
       F.rect(X, Y, T, T, 0x5a3a9a, a); F.rect(X + 1, Y + 1, T - 2, T - 2, 0x8a62d8, a); F.rect(X + 2, Y + 2, T - 4, 3, 0xc8a8ff, a);
       F.circle(X + 5.5, Y + 9, 1.3, 0x2a1a4a, a); F.circle(X + 10.5, Y + 9, 1.3, 0x2a1a4a, a);
     }
@@ -4128,6 +4138,7 @@ function drawDevices() {
       let ty = Math.floor((q.y + STAL.h) / T); while (ty < W.map.h && !solidT(W.map.get(Math.floor(q.x / T), ty)) && W.map.get(Math.floor(q.x / T), ty) !== 2) ty++;
       F.ellipse(q.x, ty * T - 1, 6, 1.8, 0x0a0c1a, .45);
     }
+    if (devArt('stalactite', X - hw, Y - 1, hw * 2, L + 1)) { if (q.st === 'shake' && q.t % 8 < 4) F.tri(X - hw, Y, X + hw, Y, X, Y + L, 0xffffff, .35); continue; }
     F.tri(X - hw, Y, X + hw, Y, X, Y + L, 0x4a5888, 1);
     F.tri(X - hw, Y, X - hw * .1, Y, X - .5, Y + L * .96, 0x8a9ad0, 1);
     F.tri(X - hw * .7, Y + 1, X - hw * .3, Y + 1, X - .8, Y + L * .62, 0xc8f4ff, 1);
@@ -4136,6 +4147,7 @@ function drawDevices() {
   for (const q of W.springs) {
     if (q.x < xa || q.x > xb) continue;
     const k = q.t > 0 ? Math.sin(q.t / 14 * Math.PI) : 0, X = q.x + 8, by = q.y + 8, cap = 4 - k * 2.5;
+    if (devArt('spring', X - 9.5 - k * 2.5, by - 15 + k * 5, 19 + k * 5, 15 - k * 5)) continue;
     F.rect(X - 2.5, by - 5, 5, 5, 0xf4e8d0, 1);
     F.ellipse(X, by - 5 - cap * .4, 9 + k * 2, cap + 1.5, 0xc83a7a, 1); F.ellipse(X - 1, by - 6 - cap * .6, 7 + k * 2, cap * .7 + .8, 0xff6aa8, 1);
     for (const d of [-4, 1, 5]) F.circle(X + d, by - 6 - cap * .5 + Math.abs(d) * .15, 1.1, 0xfff0f6, 1);
@@ -4146,7 +4158,8 @@ function drawDevices() {
   }
   for (const q of W.plats) {
     if (q.x + q.w < xa || q.x > xb) continue;
-    if (sky) { F.rect(q.x + 1, q.y + 1, q.w - 2, 6, 0xffcc33, 1); F.rect(q.x + 2, q.y + 7, q.w - 4, 2, 0xc08a1a, 1); for (let x = q.x + 4; x < q.x + q.w - 2; x += 6) F.circle(x, q.y + 1.5, 4, 0x9ab8de, 1); for (let x = q.x + 4; x < q.x + q.w - 2; x += 6) F.circle(x - .5, q.y + .8, 3.5, 0xffffff, 1); }
+    if (sky ? devArt('skyplat', q.x - 1, q.y - 3, 0, 11, { cap: 1, W: q.w + 2 }) : devArt('platform', q.x - .5, q.y - .5, 0, Math.max(8, q.h + 1), { cap: 1, W: q.w + 1 })) ;
+    else if (sky) { F.rect(q.x + 1, q.y + 1, q.w - 2, 6, 0xffcc33, 1); F.rect(q.x + 2, q.y + 7, q.w - 4, 2, 0xc08a1a, 1); for (let x = q.x + 4; x < q.x + q.w - 2; x += 6) F.circle(x, q.y + 1.5, 4, 0x9ab8de, 1); for (let x = q.x + 4; x < q.x + q.w - 2; x += 6) F.circle(x - .5, q.y + .8, 3.5, 0xffffff, 1); }
     else { F.rect(q.x, q.y, q.w, q.h, 0x3a3a52, 1); F.rect(q.x + 1, q.y, q.w - 2, 2, 0x9a9ac0, 1); F.rect(q.x + 2, q.y + 3, q.w - 4, 1, 0xffcc33, 1); }
     if (q.pts) { const m = q.x + q.w / 2 + Math.sin(t * .12) * 2; for (const d of [-7, 0, 7]) F.tri(m + d - 2, q.y + 8, m + d - 2, q.y + 14, m + d + 3, q.y + 11, 0xffe066, .95); }
   }
@@ -4805,6 +4818,8 @@ function onPaper(i, ox, oy, S, vw, vh, draw) {
     const [k, s, x, y, mw, m, f, al, bl, fs, ss, lw, lj, ga] = o; G.setTransform(m.a * kk, m.b * kk, m.c * kk, m.d * kk, m.e * kk + dx, m.f * kk + dy); G.font = f; G.textAlign = al; G.textBaseline = bl; G.fillStyle = fs; G.strokeStyle = ss; G.lineWidth = lw; G.lineJoin = lj; G.globalAlpha = ga; mw === undefined ? G[k](s, x, y) : G[k](s, x, y, mw); }
   G.restore();
 }
+/** 팻말 기둥이 닿을 땅 */
+function signFoot(sg) { if (sg.foot === undefined) { const tx = Math.floor((Math.round(sg.x) + 6) / T); let ty = Math.floor((sg.y + 10) / T); const e = ty + 7; while (ty < e && !solidT(W.map.get(tx, ty))) ty++; sg.foot = ty < e ? ty * T : sg.y + 37; } return sg.foot; }
 function renderHD() {
   const { vw, vh, scale: S } = view;
   const title = isMenu(), map = title ? TITLE_MAP : W.map;
@@ -4834,8 +4849,8 @@ function renderHD() {
   if (NG && SEA) seaNow();
   lay(0, () => {
   if (!title && !SEA) PROP.drawBack(G0, camX, camY, vw, vh, Loop.frame);
-  if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s)));   // 팻말 판자는 지형 뒤
-  if (SEA) { if (!NG) seaNow(); for (const sg of W.signs) if (sg.y > W.sea && Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s))); drawDecor(G0, SEA, map, camX, vw, camY, vh, W.sea, Loop.frame); }
+  if (!title) for (const sg of W.signs) if (Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s)), signFoot(sg));   // 팻말 판자는 지형 뒤
+  if (SEA) { if (!NG) seaNow(); for (const sg of W.signs) if (sg.y > W.sea && Math.abs(sg.x - Cam.x - vw / 2) < vw) drawSignHD(G0, sg, sg.w || (sg.w = signW(sg.s)), signFoot(sg)); drawDecor(G0, SEA, map, camX, vw, camY, vh, W.sea, Loop.frame); }
   if (!title && SEA) PROP.drawBack(G0, camX, camY, vw, vh, Loop.frame);
   if (!title) { FA(); drawLava(); G0.globalCompositeOperation = 'source-over'; }
   if (NG) return;

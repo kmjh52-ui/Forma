@@ -481,10 +481,10 @@ export function createHD() {
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true;
       for (let ty = y1; ty >= y0; ty--) for (let tx = x0; tx <= x1; tx++) {
         const v = map.get(tx, ty); if (!isG(v) || !v) continue; const m = { u: isG(map.get(tx, ty - 1)) || ty === 0, d: isG(map.get(tx, ty + 1)) || ty === map.h - 1, l: isG(map.get(tx - 1, ty)) || tx === 0, r: isG(map.get(tx + 1, ty)) || tx === map.w - 1 };
-        const low = P2 !== P1 && ty >= map.floor, c = groundCell(low ? 'reef' : nm, low ? P2 : P1, m, tx, ty), a = X(tx), b = Y(ty), w = X(tx + 1) - a, h = Y(ty + 1) - b, k = w / Q, L = m.l ? 0 : B, R = m.r ? 0 : B, T = m.u ? 0 : PADT, D = m.d ? 0 : B;
+        const low = P2 !== P1 && ty >= map.floor, c = groundCell(low ? 'reef' : nm, low ? P2 : P1, m, tx, ty), a = X(tx), b = Y(ty), w = X(tx + 1) - a, h = Y(ty + 1) - b, k = w / Q, L = m.l ? 1 : B, R = m.r ? 1 : B, T = m.u ? 0 : PADT, D = m.d ? 1 : B;
         g.drawImage(c, B - L, PADT - T, Q + L + R, Q + T + D, a - L * k, b - T * k, w + (L + R) * k, h + (T + D) * k);
-        const dp = ground[ty * map.w + tx] - 1; if (dp > 0) { g.fillStyle = `rgba(14,8,34,${Math.min(.36, dp * .075)})`; g.fillRect(a, b, w, h); }
       }
+      for (let ty = y0; ty <= y1; ty++) for (let tx = x0, e; tx <= x1; tx = e) { e = tx + 1; const v = map.get(tx, ty), dp = v && isG(v) ? ground[ty * map.w + tx] - 1 : 0; if (dp <= 0) continue; const same = x => { const q = map.get(x, ty); return q && isG(q) && ground[ty * map.w + x] - 1 === dp; }; while (e <= x1 && same(e)) e++; g.fillStyle = `rgba(14,8,34,${Math.min(.36, dp * .075)})`; g.fillRect(X(tx), Y(ty), X(e) - X(tx), Y(ty + 1) - Y(ty)); }   // 깊을수록 어둡게
       for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const v = map.get(tx, ty); if (!v || v === 11 || v === 12 || isG(v)) continue; const q = blockPic(v, th); if (q) g.drawImage(q[0], X(tx) + q[1] * S, Y(ty) + q[2] * S, q[3] * S, q[4] * S); else { g.save(); g.setTransform(S, 0, 0, S, X(tx), Y(ty)); specialTile(g, v, tx, ty, th); g.restore(); } }
       g.restore();
     },
@@ -516,10 +516,10 @@ export function createHD() {
 }
 
 // ------------------------------------------------------------ 팻말 · 문
-export function drawSignHD(g, sg, w) {
+export function drawSignHD(g, sg, w, foot = sg.y + 37) {
   const x = Math.round(sg.x), y = Math.round(sg.y - 7);
   if (RETRO && has('p_signboard')) {   // 새 그림: 양끝은 그대로, 가운데만 늘인다
-    g.fillStyle = '#1a1226'; g.fillRect(x + 3.2, y + 14, 6, 30); g.fillStyle = '#9a6236'; g.fillRect(x + 4.2, y + 14, 4, 30); g.fillStyle = '#c48a52'; g.fillRect(x + 4.2, y + 14, 1.3, 30);
+    const H = foot - y - 14; g.fillStyle = '#1a1226'; g.fillRect(x + 3.2, y + 14, 6, H); g.fillStyle = '#9a6236'; g.fillRect(x + 4.2, y + 14, 4, H); g.fillStyle = '#c48a52'; g.fillRect(x + 4.2, y + 14, 1.3, H);
     const p = prop('signboard', 60, 18, true, 6), e = p.height * .7, a = 18 * .7, X = x - 4, W = w + 8, Y = y - 2, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
     g.drawImage(p, e, 0, p.width - 2 * e, p.height, X + a - .2, Y, W - 2 * a + .4, 18); g.drawImage(p, 0, 0, e, p.height, X, Y, a, 18); g.drawImage(p, p.width - e, 0, e, p.height, X + W - a, Y, a, 18); g.imageSmoothingEnabled = sm; return;
   }

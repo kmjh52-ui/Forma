@@ -38,7 +38,7 @@ mirror|white marble edge, lavender blue crystal panels
 station|cyan glowing edge, pale blue gray metal panels with rivets'''.split('\n'))
 STY='side view platformer game ground tile, seamless terrain, top surface: %s, below, cartoon game art, bold clean dark outlines, smooth cel shading, vivid colors, plain background above'
 NEG='photo, realistic, 3d render, blurry, pixelated, mosaic, text, watermark, noise, characters, trees, sky, clouds, frame'
-def q(t,st=.56,seed=5,pr='28_g_'):
+def q(t,st=.47,seed=5,pr='28_g_'):
     d=D[t].replace('%s',GR);im=Image.open(f'in/g/g_{t}.png').convert('RGB').filter(ImageFilter.GaussianBlur(1.9));im.save(f'in/gr_{t}.png')
     json.dump(dict(p=STY%d,n=NEG,w=1024,h=512,init=f'in/gr_{t}.png',st=st,steps=22,cfg=6,cut=.75,seed=seed,tile=True,out=f'out/gr_{t}.png'),open(f'jobs/{pr}{t}.json','w'))
 if __name__=='__main__':

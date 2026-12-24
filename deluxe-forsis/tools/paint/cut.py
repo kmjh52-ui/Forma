@@ -20,6 +20,7 @@ def cut(name,out=None):
     fg=~bg;fg=N.binary_opening(fg,iterations=1);L,m=N.label(N.binary_dilation(fg,iterations=2));res=[]
     dist=N.distance_transform_edt(fg);core=dist>3.2;idx=N.distance_transform_edt(~core,return_distances=False,return_indices=True);inner=im[idx[0],idx[1]]
     den=np.sqrt(((inner-b)**2).sum(2))+1;al=np.clip((d-10)/(den*.86-10+1e-3),0,1);al=np.where(core,1,np.where(dist>0,al,0));col=np.where((al<.985)[...,None],np.clip((im-b*(1-al[...,None]))/np.maximum(al[...,None],.2),0,255),im);col=np.where((dist<2)[...,None],np.minimum(col,inner*1.15+8),col)
+    al=np.clip((al-.34)/.56,0,1)*np.where(dist<4,np.clip((d-26)/44,0,1),1)      # 바깥 옅은 띠 걷어 내기
     cen=N.center_of_mass(fg,L,range(1,m+1)) if m else [];area=N.sum(fg,L,range(1,m+1)) if m else []
     for i,bx in enumerate(M['bx']):
         if i==0 or not bx: res.append(None);continue
