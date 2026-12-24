@@ -2,6 +2,7 @@
 //   이름 = 큰 그림(점 160) · 이름.s = 중간(점 72) · 이름.t = 작은 그림(점 20)
 //   L: 먼 켜부터. f 움직이는 빠르기 · b 땅 높이(화면 아래에서) · hz [물들일 색, 세기] · h 언덕 색 다섯(밝은 것부터) · a 굴곡 · p [그림들, 간격, 놓을 확률, 더]
 //   더: u 크기 배수 · up 띄우는 높이 · sink 땅에 묻는 깊이 · back 언덕 뒤 · hz 따로 물들이기
+import { MAP_ART, MAP_ANIM } from './land.js';
 const T = (s, x, y, w, h, W, H, m) => ({ s, r: [x, y, w, h], W, H, m });
 /** 이어 붙이는 무늬: m = 'x' 'y' 'xy' 면 거울처럼 뒤집어 잇는다 */
 export const TEX = {   // [x, y, w, h] = 그림이 시작되는 모서리에서 잰 자리
@@ -195,7 +196,7 @@ export const ANIM = ['windmill', 'windmill.s', 'volcano', 'volcano.s', 'sky_wate
 export const AB_ART = { fire: 'flame', cutter: 'boomerang', stone: 'rock', spark: 'lightning', beam: 'magicwand', sword: 'ironsword', ice: 'snowflake', bomb: 'explosive', wing: 'feather', hammer: 'hammer', fighter: 'boxingglove', tornado: 'tornado', ninja: 'shuriken', gravity: 'blackhole', parasol: 'umbrella', bubble: 'raindrop', mirror: 'mirror', magnet: 'magnet', cook: 'fryingpan' };
 /** 물건: 이름.i높이 = 큰 그림을 곱게 줄이고 어두운 테두리를 두른 것 */
 export const ITEM = { food: 'apple.i24', tomato: 'tomato.i28', candy: 'lollipop.i32', key: 'key.i28', crystal: 'diamond.i22', bit: 'star.i20', star: 'star.i20' };
-export const THINGS = [...new Set(Object.values(ITEM)), 'star.i32', 'coin.i20', 'diamond.i14', 'treasurechest.i30', 'mimicbox.i34', 'mysterydoor.s', 'explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', 'raindrop.i16', 'snowflake.i18', 'tumbleweed.i36', 'icicle.i32', 'lavarock.i26', 'flame.i26', 'star.i26', ...Object.values(AB_ART).flatMap(n => [n + '.i22', n + '.i16'])];
-ANIM.push('explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', 'treasurechest.i30', 'mimicbox.i34', 'flame.i26', 'coin.i20');
+export const THINGS = [...MAP_ART, ...new Set(Object.values(ITEM)), 'star.i32', 'coin.i20', 'diamond.i14', 'treasurechest.i30', 'mimicbox.i34', 'mysterydoor.s', 'explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', 'raindrop.i16', 'snowflake.i18', 'tumbleweed.i36', 'icicle.i32', 'lavarock.i26', 'flame.i26', 'star.i26', ...Object.values(AB_ART).flatMap(n => [n + '.i22', n + '.i16'])];
+ANIM.push(...MAP_ANIM, 'explosion', 'explosion.s', 'impact.s', 'smokepuff.s', 'splash.s', 'treasurechest.i30', 'mimicbox.i34', 'flame.i26', 'coin.i20');
 /** 쓰는 그림 이름 모두 (모음 만들 때) */
 export const used = () => { const S = new Set(THINGS); for (const k in SCN) { const c = SCN[k]; if (c.orb) S.add(c.orb[0]); for (const m of c.more || []) S.add(m[0]); for (const m of c.cl ? c.cl[0] : []) S.add(m); for (const m of c.top || []) S.add(m); for (const l of c.L) for (const p of l.p) for (const n of p[0]) S.add(n); } for (const k in DECOR) for (const n of DECOR[k][0]) S.add(n); for (const k in SEADECOR) for (const n of SEADECOR[k]) S.add(n); return [...S]; };

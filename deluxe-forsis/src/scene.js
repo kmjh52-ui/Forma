@@ -96,9 +96,9 @@ export function seaDecor(g, k, X, Y, tx, a = 0) { if (!ok) return false; const K
 /* ---------- 땅 무늬: 그림 모음의 돌·벽돌·모래에 세상 색을 입힌다 ---------- */
 const GC = new Map();
 export function groundTex(name, th) {
-  if (!ok || !GTEX[name]) return null; let c = GC.get(name); if (c) return c; const [tn, k, ct = .8] = GTEX[name], t = texData(tn), R = [M(th.dirtDk, th.dirt, .25), M(th.dirtDk, th.dirt, .7), col(th.dirt), M(th.dirt, th.pebbleLit, .45), col(th.pebbleLit)].map(v => [v & 255, v >> 8 & 255, v >> 16 & 255]), o = new Uint32Array(t.w * t.h);
+  if (!ok || !GTEX[name]) return null; let c = GC.get(th.pebbleKey || name); if (c) return c; const [tn, k, ct = .8] = GTEX[name], t = texData(tn), R = [M(th.dirtDk, th.dirt, .25), M(th.dirtDk, th.dirt, .7), col(th.dirt), M(th.dirt, th.pebbleLit, .45), col(th.pebbleLit)].map(v => [v & 255, v >> 8 & 255, v >> 16 & 255]), o = new Uint32Array(t.w * t.h);
   for (let i = 0; i < o.length; i++) { const l = (.5 + (t.L[i] - .5) * ct) * 4, a = Math.min(3, l | 0), f = l - a; let v = 0; for (let q = 0; q < 3; q++) { const r = R[a][q] + (R[a + 1][q] - R[a][q]) * f, e = 128 + (t.d[i * 4 + q] - 128) * (.4 + ct * .6); v |= Math.min(255, Math.round((e + (r - e) * k) / 6) * 6) << q * 8; } o[i] = (255 << 24 | v) >>> 0; }
-  GC.set(name, c = { w: t.w, h: t.h, d: o }); return c;
+  GC.set(th.pebbleKey || name, c = { w: t.w, h: t.h, d: o }); return c;
 }
 /** 색을 어둡게 */
 export const shadeDot = (c, k) => (255 << 24 | Math.round((c >> 16 & 255) * k) << 16 | Math.round((c >> 8 & 255) * k) << 8 | Math.round((c & 255) * k)) >>> 0;

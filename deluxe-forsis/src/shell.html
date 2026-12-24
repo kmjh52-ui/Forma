@@ -43,7 +43,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 .notouch .pad{display:none}
 .title .pad,.story .pad{display:none}
 #bStory,#bArmor,#bLight,#bStage{display:none}
-.title:not(.story) #bStage{display:block}
+.map #bStage{display:block}
+.map #kB,.map #kG,.map #kX,.map #bMute,.map #bFs,#helpMap,.map #help{display:none}
 .title:not(.story) #bLight:not([hidden]){display:block}
 .title #bStory,.title #bArmor{display:block}
 .story #bStory,.story #bArmor,.title:not(.story) #bPause{display:none}
@@ -66,15 +67,19 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
   #c,#gl{height:min(58dvh,75vw)}
           #lp{bottom:max(28px,env(safe-area-inset-bottom))}
   #rp{bottom:max(28px,env(safe-area-inset-bottom))}
-  #help{display:block;position:absolute;left:16px;right:16px;top:calc(min(58dvh,75vw) + 14px);font-size:13px;line-height:1.5;color:#b9cbd8}
-  #help b{color:#fff;font-weight:400}
+  #help,#helpMap{position:absolute;left:16px;right:16px;top:calc(min(58dvh,75vw) + 14px);font-size:13px;line-height:1.5;color:#b9cbd8}
+  #help{display:block}
+  .map #help{display:none}
+  #help b,#helpMap b{color:#fff;font-weight:400}
+  .map #helpMap{display:block}.picking #helpMap{display:none}
 }
 </style>
 <div id="wrap">
 <div id="gl"></div>
 <canvas id="c"></canvas>
-<div class="bar"><button id="bTest" type="button">테스트</button><button id="bArmor" type="button">갑옷</button><button id="bLight" type="button" hidden>빛의 무구</button><button id="bStage" type="button">스테이지 고르기</button><button id="bStory" type="button">이야기</button><button id="bMute" type="button">소리 켜짐</button><button id="bFs" type="button">전체화면</button><button id="bPause" type="button">일시정지</button></div>
+<div class="bar"><button id="bTest" type="button">테스트</button><button id="bArmor" type="button">갑옷</button><button id="bLight" type="button" hidden>빛의 무구</button><button id="bStage" type="button">목록</button><button id="bStory" type="button">이야기</button><button id="bMute" type="button">소리 켜짐</button><button id="bFs" type="button">전체화면</button><button id="bPause" type="button">일시정지</button></div>
 <div id="toast"></div>
+<div id="helpMap"><b>스틱</b>이나 <b>화면 누르기</b>로 길을 따라 걸어요 · 스테이지 앞에서 <b>A</b>를 누르면 들어가요<br><b>로켓</b>을 타면 다른 행성으로 날아가요</div>
 <div id="help"><b>스틱</b> 이동(끝까지 밀면 달리기) · <b>A</b> 점프(공중에서 한 번 더: 2단 점프) · <b>B</b> 펀치 · <b>B 꾹</b> 빨아들이기 → <b>▼</b> 삼키면 능력 변신<br>기술: <b>▲+B</b> 어퍼컷 · <b>G+B</b> 에너지포 · 달리며 <b>B</b> 돌진 · 공중 <b>▼+B</b> 내려찍기 · <b>G</b> 가드 · <b>X</b> 능력 버리기</div>
 <div class="pad" id="lp">
   <div id="stB"><div id="stK"></div></div>
