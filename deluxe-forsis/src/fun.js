@@ -1,6 +1,7 @@
 // 재미 장치: 코인 길 · 연속으로 쓰러뜨리기(볼링) · 피버 · 스테이지 별 세 개
 //   코인 길은 스테이지의 길(way)이나, 길이 없으면 들머리에서 문까지 가장 넓은 길을 찾아 그 위에 놓는다
 import { art } from './scene.js';
+import { makeThrill } from './thrill.js';
 const OPEN = v => v === 0 || v === 2 || v === 9, HS = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 export const FEVER = 100, COMBO_T = 170;
 const WORD = [[12, '최고예요!'], [8, '굉장해요!'], [5, '멋져요!'], [3, '좋아요!']];
@@ -56,18 +57,20 @@ export function makeFun(C) {
     plan, total, have, get coins() { return coins; }, get loose() { return loose; }, get on() { return C.P() && C.P().candy > 0; },
     reset(q) { W.tl = blank(); W.fever = 0; W.cmb = W.cmbT = 0; if (q) { for (const k in q.got || {}) W.tl.got[k] = new Set(q.got[k]); W.tl.combo = q.combo || 0; W.tl.fell = q.fell || 0; W.fever = q.fever || 0; } },
     pack: () => ({ got: Object.fromEntries(Object.entries(W.tl.got).map(([k, s]) => [k, [...s]])), combo: W.tl.combo, fell: W.tl.fell, fever: Math.floor(W.fever) }),
-    load(id, ar, cp) { const R = W.rush ? { coins: [], rows: [] } : plan(id, ar), g = W.tl.got[ar] || (W.tl.got[ar] = new Set()); loose = []; W.cmb = W.cmbT = 0; coins = R.coins.map(([x, y], i) => ({ i, x: x * T + T / 2, y: y * T + T / 2 - 1, w: 0, h: 0, f: 0 })).filter(c => !g.has(c.i));
+    load(id, ar, cp) { const R = W.rush ? { coins: [], rows: [] } : plan(id, ar), g = W.tl.got[ar] || (W.tl.got[ar] = new Set()); loose = []; W.cmb = W.cmbT = 0; F.boss.reset(); coins = R.coins.map(([x, y], i) => ({ i, x: x * T + T / 2, y: y * T + T / 2 - 1, w: 0, h: 0, f: 0 })).filter(c => !g.has(c.i));
       for (const r of R.rows) if (r.x > cp + 6 || !cp) for (let i = 0; i < r.n; i++) { C.spawnEnemy(r.k, (r.x + i * 1.6) * T, (r.y + 1) * T); W.enemies[W.enemies.length - 1].t = 20; } },
+    bump() { cmbA = 12; },
+    burst(x, y, c) { for (let i = 0; i < c && loose.length < 50; i++) { const a = -Math.PI / 2 + (i - (c - 1) / 2) * .42; loose.push({ x, y, vx: Math.cos(a) * 2.4, vy: Math.sin(a) * 3, t: 0 }); } },
     gain(n) { if (W.boss || W.rush || F.on) return; W.fever = Math.min(FEVER, W.fever + n); if (W.fever >= FEVER) { W.fever = 0; full = 1; const P = C.P(); P.candy = 480; sfx.transform(); C.Cam.shake(3, 12); FX.stars(cx(P), cy(P), 14, '#ffe066'); toast('피버! 부딪히기만 해도 적이 날아가요', 2200); } },
     pick(c) { const P = C.P(); coinK = coinT > 0 ? Math.min(14, coinK + 1) : 0; coinT = 34; sfx.coin(coinK); pop = 6; FX.add({ x: c.x, y: c.y, life: 8, max: 8, k: 'ring', r: 7, c: '#ffe89a' }); F.gain(1); if (P.hp < P.maxHp && ++gotN % 10 === 0) { P.hp = Math.min(P.maxHp, P.hp + 3); } },
     /** 적을 쓰러뜨렸다 */
     ko(e, bowl) { const P = C.P(); if (!P) return; W.cmb = W.cmbT > 0 ? W.cmb + 1 : 1; W.cmbT = COMBO_T; cmbA = 12; W.tl.combo = Math.max(W.tl.combo, W.cmb); const n = W.cmb;
       if (n >= 2) sfx.combo(n); if (bowl) FX.text(cx(e), e.y - 12, '볼링!', '#8ff0ff'); const w = WORD.find(q => q[0] === n); if (w) FX.text(cx(P), P.y - 18, w[1], '#ff9ad0');
-      F.gain(4 + Math.min(6, n)); const c = Math.min(8, 2 + Math.floor(n / 2)); for (let i = 0; i < c && loose.length < 50; i++) { const a = -Math.PI / 2 + (i - (c - 1) / 2) * .42; loose.push({ x: cx(e), y: cy(e), vx: Math.cos(a) * 2.4, vy: Math.sin(a) * 3, t: 0 }); } },
+      F.gain(4 + Math.min(6, n)); F.burst(cx(e), cy(e), Math.min(8, 2 + Math.floor(n / 2))); },
     /** 날아가는 적이 다른 적을 맞힌다 */
     bowl(k) { if (k.kt > 22) return; for (const e of W.enemies) if (!e.dead && !(e.trap > 0) && k.hitE !== e && k.x < e.x + e.w + 3 && k.x + k.w > e.x - 3 && k.y < e.y + e.h + 4 && k.y + k.h > e.y - 4) { k.hitE = e; W.bowling = true; C.damageEnemy(e, e.big ? 16 : 40, Math.sign(k.kvx) || 1); W.bowling = false; k.kvy = -2.4; C.Loop.hitstop = Math.max(C.Loop.hitstop, 4); C.Cam.shake(2, 6); break; } },
-    hurt() { W.cmb = W.cmbT = 0; },
-    update() { const P = C.P(); if (!P) return; if (coinT > 0) coinT--; if (pop > 0) pop--; if (cmbA > 0) cmbA--; if (W.cmbT > 0 && --W.cmbT === 0) W.cmb = 0; Sound.rate(F.on ? 1.3 : 1);
+    hurt() { W.cmb = W.cmbT = 0; F.boss.hurt(); },
+    update() { const P = C.P(); if (!P) return; if (coinT > 0) coinT--; if (pop > 0) pop--; if (cmbA > 0) cmbA--; if (W.cmbT > 0 && --W.cmbT === 0) W.cmb = 0; Sound.rate(F.on ? 1.3 : F.boss.rate()); F.boss.update();
       const px = cx(P), py = cy(P), R = F.on ? 84 : 17, g = W.tl.got[W.areaName];
       if (full && !F.on) { full = 0; toast('피버 끝! 코인을 모아 또 해 봐요', 1500); }
       for (const c of coins) { const dx = px - c.x, dy = py - c.y; if (Math.abs(dx) > 100 && !c.f) continue; const d = Math.hypot(dx, dy); if (c.f || d < R) { c.f++; const v = Math.min(d, 3 + c.f * .5); c.x += dx / (d || 1) * v; c.y += dy / (d || 1) * v; if (d < 11) { c.dead = 1; g.add(c.i); F.pick(c); } } }
@@ -77,16 +80,17 @@ export function makeFun(C) {
     },
     draw(g, vis) { const f = C.Loop.frame; for (const c of coins) if (vis(c)) art(g, 'coin.i20', c.x, c.y + Math.sin(f * .08 + c.i) * 1, { i: ((f >> 3) + c.i) % 6 }); for (const c of loose) art(g, 'coin.i20', c.x, c.y, { i: (c.t >> 1) % 6 }); },
     /** 화면 위 막대: 코인 수와 피버 */
-    hud(g, txt, rrect, y, vw) { if (W.boss || W.rush) return; const f = C.Loop.frame, on = F.on, B = vw < 430 ? 52 : 78, k = on ? C.P().candy / (full ? 480 : 600) : W.fever / FEVER;
-      g.fillStyle = 'rgba(10,22,34,.72)'; rrect(g, 6, y, B + 50, 17, 7); g.fill(); art(g, 'coin.i20', 16, y + 8.5 - (pop > 3 ? 1.5 : 0), { free: true, soft: true, px: .54, i: 0 }); txt(String(have()), 24, y + 9, 9.5, '#ffe89a', 'left');
-      g.fillStyle = 'rgba(0,0,0,.5)'; rrect(g, 50, y + 4.5, B, 8, 4); g.fill(); if (k > .02) { const q = g.createLinearGradient(50, 0, 50 + B, 0); if (on) for (let i = 0; i <= 6; i++) q.addColorStop(i / 6, `hsl(${(i * 60 + f * 8) % 360},95%,66%)`); else { q.addColorStop(0, '#ffd23a'); q.addColorStop(1, '#ff6ab0'); } g.fillStyle = q; rrect(g, 50, y + 4.5, Math.max(7, B * Math.min(1, k)), 8, 4); g.fill(); }
-      txt(on ? '피버!' : '피버', 50 + B / 2, y + 9, 7.5, '#ffffff');
+    hud(g, txt, rrect, y, vw) { const bs = !!W.boss; if (W.rush && !bs || bs && (W.boss.dead || W.boss.intro > 0)) return; const f = C.Loop.frame, on = F.on, rd = bs && W.fever >= 100, B = vw < 430 ? 52 : 78, k = on ? C.P().candy / (full ? 480 : 600) : W.fever / FEVER;
+      g.fillStyle = 'rgba(10,22,34,.72)'; rrect(g, 6, y, B + 50, 17, 7); g.fill(); if (bs) txt('★', 16, y + 9, 11, '#ffd23a'); else art(g, 'coin.i20', 16, y + 8.5 - (pop > 3 ? 1.5 : 0), { free: true, soft: true, px: .54, i: 0 }); if (!bs) txt(String(have()), 24, y + 9, 9.5, '#ffe89a', 'left');
+      g.fillStyle = 'rgba(0,0,0,.5)'; rrect(g, 50, y + 4.5, B, 8, 4); g.fill(); if (k > .02) { const q = g.createLinearGradient(50, 0, 50 + B, 0); if (on || rd) for (let i = 0; i <= 6; i++) q.addColorStop(i / 6, `hsl(${(i * 60 + f * 8) % 360},95%,66%)`); else { q.addColorStop(0, '#ffd23a'); q.addColorStop(1, '#ff6ab0'); } g.fillStyle = q; rrect(g, 50, y + 4.5, Math.max(7, B * Math.min(1, k)), 8, 4); g.fill(); }
+      txt(on ? '피버!' : bs ? rd ? f % 20 < 12 ? '쏴라!' : '필살기' : '필살기' : '피버', 50 + B / 2, y + 9, 7.5, '#ffffff');
     },
     /** 연속 기록: 큰 숫자와 남은 시간 */
     combo(g, txt, rrect, vw, y) { if (W.cmb < 2) return; const k = W.cmbT / COMBO_T, n = W.cmb, s = 1 + cmbA / 12 * .5, c = n >= 12 ? `hsl(${C.Loop.frame * 9 % 360},95%,72%)` : n >= 8 ? '#ff8ac8' : n >= 5 ? '#ffb03a' : '#ffe066'; txt(String(n), vw - 52, y, 24 * s, c, 'right'); txt('연속!', vw - 48, y + 3, 11, '#ffffff', 'left'); g.fillStyle = 'rgba(10,22,34,.6)'; rrect(g, vw - 78, y + 14, 58, 4, 2); g.fill(); g.fillStyle = c; rrect(g, vw - 78, y + 14, Math.max(3, 58 * k), 4, 2); g.fill(); },
     /** 스테이지 별: 코인 80% · 10번 연속 · 한 번도 안 쓰러지기 */
     stars(id) { const n = have(), t = total(id) || 1; return { n, t, coin: n >= t * .8, combo: W.tl.combo >= 10, safe: !W.tl.fell, mask: (n >= t * .8 ? 1 : 0) | (W.tl.combo >= 10 ? 2 : 0) | (W.tl.fell ? 0 : 4) }; },
   };
+  F.boss = makeThrill(C, F);
   return F;
 }
 export const starText = m => [1, 2, 4].map(b => m & b ? '★' : '☆').sort().reverse().join('');

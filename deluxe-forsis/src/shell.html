@@ -42,7 +42,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #kX{right:62px;bottom:106px;width:54px;height:54px;font-size:17px}
 .notouch .pad{display:none}
 .title .pad,.story .pad{display:none}
-#bStory,#bArmor,#bLight{display:none}
+#bStory,#bArmor,#bLight,#bStage{display:none}
+.title:not(.story) #bStage{display:block}
 .title:not(.story) #bLight:not([hidden]){display:block}
 .title #bStory,.title #bArmor{display:block}
 .story #bStory,.story #bArmor,.title:not(.story) #bPause{display:none}
@@ -51,12 +52,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 .bar button:focus-visible,#dbg button:focus-visible{outline:3px solid var(--accent)}
 #bArmor.new,#bLight.new{border-color:var(--accent);color:var(--accent);animation:shine 1.2s ease-in-out infinite alternate}
 @keyframes shine{to{background:rgba(255,204,51,.5);color:#fff}}
-#menu{position:absolute;z-index:3;left:0;right:0;top:38vh;text-align:center;padding:0 10px}
-#menu[hidden]{display:none}
-#menu .row{display:flex;justify-content:center;gap:10px}
-#menu button{font:inherit;font-size:15px;color:#fff;background:rgba(8,20,30,.85);border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:8px 16px;min-height:46px}
-#menu button.on{background:var(--accent);color:#2a1a08;border-color:#fff}
-#menu p{margin:8px 0 0;font-size:12px;color:#cfefff;text-shadow:0 1px 2px #000}
 .paused .pad{opacity:0;pointer-events:none}
 #toast{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:max(46px,calc(env(safe-area-inset-top) + 42px),15vh);font-size:13px;background:rgba(8,20,30,.78);padding:6px 14px;border-radius:20px;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
@@ -69,11 +64,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #help{display:none}
 @media (orientation:portrait){
   #c,#gl{height:min(58dvh,75vw)}
-  #menu{top:calc(min(58dvh,75vw)*.38)}
-  #menu .row{gap:6px}
-  #menu button{font-size:13px;padding:6px 9px}
-  #menu p{font-size:11px}
-  #lp{bottom:max(28px,env(safe-area-inset-bottom))}
+          #lp{bottom:max(28px,env(safe-area-inset-bottom))}
   #rp{bottom:max(28px,env(safe-area-inset-bottom))}
   #help{display:block;position:absolute;left:16px;right:16px;top:calc(min(58dvh,75vw) + 14px);font-size:13px;line-height:1.5;color:#b9cbd8}
   #help b{color:#fff;font-weight:400}
@@ -82,8 +73,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 <div id="wrap">
 <div id="gl"></div>
 <canvas id="c"></canvas>
-<div class="bar"><button id="bTest" type="button">테스트</button><button id="bArmor" type="button">갑옷</button><button id="bLight" type="button" hidden>빛의 무구</button><button id="bStory" type="button">이야기</button><button id="bMute" type="button">소리 켜짐</button><button id="bFs" type="button">전체화면</button><button id="bPause" type="button">일시정지</button></div>
-<div id="menu" hidden><div class="row"><button type="button" data-m="go">계속하기</button><button type="button" data-m="retry">구역 처음부터</button><button type="button" data-m="quit">그만하고 제목으로</button></div><p id="menuNote"></p></div>
+<div class="bar"><button id="bTest" type="button">테스트</button><button id="bArmor" type="button">갑옷</button><button id="bLight" type="button" hidden>빛의 무구</button><button id="bStage" type="button">스테이지 고르기</button><button id="bStory" type="button">이야기</button><button id="bMute" type="button">소리 켜짐</button><button id="bFs" type="button">전체화면</button><button id="bPause" type="button">일시정지</button></div>
 <div id="toast"></div>
 <div id="help"><b>스틱</b> 이동(끝까지 밀면 달리기) · <b>A</b> 점프(공중에서 한 번 더: 2단 점프) · <b>B</b> 펀치 · <b>B 꾹</b> 빨아들이기 → <b>▼</b> 삼키면 능력 변신<br>기술: <b>▲+B</b> 어퍼컷 · <b>G+B</b> 에너지포 · 달리며 <b>B</b> 돌진 · 공중 <b>▼+B</b> 내려찍기 · <b>G</b> 가드 · <b>X</b> 능력 버리기</div>
 <div class="pad" id="lp">

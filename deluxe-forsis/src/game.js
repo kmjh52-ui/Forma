@@ -45,6 +45,8 @@ import heroURL from './hd/hero.webp';
 import { drawLand, art, abArt, newBG } from './scene.js';
 import { SCN } from './scenes.js';
 import { makeFun, starText } from './fun.js';
+import { ULT } from './thrill.js';
+import { makeMenu } from './menu.js';
 // 그래픽 모드: 기본은 HD(1080p 기준 벡터·고해상도 그림), 주소에 ?gfx=pixel 을 붙이면 예전 도트 그래픽
 const HDMODE = !/[?&]gfx=pixel\b/.test(location.search);
 const HDR = createHD();
@@ -145,6 +147,9 @@ const Sound = (() => {
     break: () => noise(.2, .18, 1500),
     coin: (n = 0) => { const f = 988 * Math.pow(2, Math.min(14, n) / 24); tone(f, f, .05, 'square', .035); tone(f * 1.335, f * 1.335, .12, 'square', .035, .045); },
     combo: n => { const f = 392 * Math.pow(2, Math.min(16, n) / 12); [1, 1.26, 1.5].forEach((k, i) => tone(f * k, f * k, .08, 'square', .055, i * .04)); },
+    dodge: () => { tone(1600, 500, .22, 'sine', .07); tone(2100, 900, .2, 'triangle', .04, .03); },
+    charge: () => { tone(180, 1300, .55, 'sawtooth', .05); [1046, 1318, 1568, 2093].forEach((f, i) => tone(f, f, .1, 'square', .05, .3 + i * .06)); },
+    beamBig: () => { tone(1500, 240, .8, 'sawtooth', .08); tone(320, 90, .85, 'square', .08); noise(.8, .22, 1800); },
     item: () => [784, 1046].forEach((f, i) => tone(f, f, .08, 'square', .06, i * .06)),
     heal: () => [523, 784, 1046].forEach((f, i) => tone(f, f, .1, 'triangle', .07, i * .07)),
     fire: () => noise(.08, .06, 700),
@@ -1111,7 +1116,7 @@ function spawnEnemy(k, x, yBottom) {
 }
 // 바다 적의 움직임: 헤엄치는 물고기 · 오르내리는 해파리 · 부푸는 복어 · 칼치기 · 성게
 const AI_C = { W, P: () => P, T, cx: o => cx(o), cy: o => cy(o), sfx, FX, hurtPlayer: (...a) => hurtPlayer(...a), solidT: v => solidT(v), moveX: (...a) => moveX(...a), moveY: (...a) => moveY(...a) };
-const FUN = makeFun({ W, T, FX, sfx, cx, cy, solidT, buildMap, STAGES, ENEMY, Sound, Loop, Cam, P: () => P, toast: (...a) => toast(...a), spawnEnemy, damageEnemy });
+const FUN = makeFun({ W, T, FX, sfx, cx, cy, solidT, buildMap, STAGES, ENEMY, Sound, Loop, Cam, P: () => P, toast: (...a) => toast(...a), spawnEnemy, damageEnemy, view, Input, hitBoss: (...a) => hitBoss(...a), test: () => window.__near, face: (...a) => ultFace(...a) });
 function seaEnemyAI(e, d) {
   const dx = P.hidden ? 9999 : cx(P) - cx(e), dy = cy(P) - cy(e), free = (x, y) => !solidT(W.map.get(Math.floor(x / T), Math.floor(y / T))) && y > W.sea + 8;
   const go = (vx, vy) => { const nx = e.x + vx, ny = e.y + vy; if (free(nx + (vx > 0 ? e.w : 0), e.y + 2) && free(nx + (vx > 0 ? e.w : 0), e.y + e.h - 2)) e.x = nx; else return false; if (free(e.x + 2, ny + (vy > 0 ? e.h : 0)) && free(e.x + e.w - 2, ny + (vy > 0 ? e.h : 0))) e.y = ny; return true; };
@@ -1999,7 +2004,7 @@ function updateBoss() {
 function onBoss(s) { const b = W.boss, w = W.twin; if (!b) return false; if (!b.duo) return overlap(s, b); b.hitO = !(b.down > 0) && overlap(s, b) ? b : w && !(w.down > 0) && overlap(s, w) ? w : null; return !!b.hitO; }
 function hitBoss(dmg, big = 1) {
   if (W.boss && W.boss.duo) {   // 쌍둥이: 저마다 체력이 따로다
-    const b = W.boss, o = b.hitO; if (!o || b.dead || b.intro > 0) return false; const r = b.duo(dmg, big, o); if (!r) return false; b.hp = r.hp; sfx.hit(); Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(o), o.y - 16, String(r.d), '#ffe066'); if (b.hp <= 0) { b.dead = true; Loop.slowT = 90; sfx.boom(); toast('격파!'); W.eshots = []; } return true;
+    const b = W.boss, o = b.hitO; if (!o || b.dead || b.intro > 0) return false; const r = b.duo(dmg, big, o); if (!r) return false; b.hp = r.hp; FUN.boss.hit(r.d); sfx.hit(); Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(o), o.y - 16, String(r.d), '#ffe066'); if (b.hp <= 0) { b.dead = true; Loop.slowT = 90; sfx.boom(); FUN.boss.die(); W.eshots = []; } return true;
   }
   const b = W.boss; if (!b || b.dead || b.intro > 0 || b.flash > 0 || b.under > 0) return false;
   if (b.guardT > 0) {   // 어둠 기사 막기 자세: 막고 곧 되받아친다
@@ -2017,11 +2022,12 @@ function hitBoss(dmg, big = 1) {
   if (W.tru && !W.lit) dmg = Math.round(dmg * 1.3);
   if (b.cap) dmg = Math.min(dmg, (b.dizzy > 0 ? b.cap * 1.5 : b.cap) * big * (W.tru && !W.lit ? 1.2 : 1));   // 살가죽이 두꺼운 보스는 센 기술도 한 번에 크게 다치지 않는다
   if ((b.dizzy > 0 || b.naked > 0) && SEA_DRAW[b.k]) dmg = Math.round(dmg * 1.5);   // 바다 보스는 어질어질할 때 더 아프다
+  dmg = FUN.boss.counter(dmg);
   if (b.in) dmg = Math.min(b.hp - 1, dmg);   // 고래 배 속: 마지막 한 방은 밖에서
-  b.hp -= dmg; b.flash = 10; sfx.hit();
+  b.hp -= dmg; b.flash = 10; sfx.hit(); FUN.boss.hit(dmg);
   if (b.on && !b.keepVx && b.k !== 'thunder' && b.k !== 'ghost' && !SEA_DRAW[b.k] && dmg >= 10) { const v = b.vx; b.vx = (Math.sign(cx(b) - cx(P)) || 1) * Math.min(4, dmg * .15); moveX(W.map, b); b.vx = v; } Loop.hitstop = Math.max(Loop.hitstop, 4); Cam.shake(2, 6); FX.text(cx(b), b.y - 6, String(dmg), '#ffe066');
   if (b.hp <= 0 && b.onZero && b.onZero()) return true;
-  if (b.hp <= 0) { b.hp = 0; b.dead = true; Loop.slowT = 90; sfx.boom(); toast('격파!'); W.eshots = []; }
+  if (b.hp <= 0) { b.hp = 0; b.dead = true; Loop.slowT = 90; sfx.boom(); FUN.boss.die(); W.eshots = []; }
   return true;
 }
 function updateEShots() {
@@ -3151,6 +3157,7 @@ const heroSpr = (n, ab) => { const k = n + (AB_TINT[ab] && !HERO_AB.frames[n] ? 
   return HSPR[k] = mkSpr(HERO.frames[n].rows, pal); };
 // 상태 → 그림 이름
 function heroFrame(p) {
+  if (W.ult && p === P && HDMODE) return W.ult.t < ULT.cut ? 'charge2' : 'beamfire';
   const st = p.state, t = Loop.frame, vy = p.vy || 0, walking = p.on && Math.abs(p.vx) > .3, run = walking && Math.abs(p.vx) > 2.2;
   const isFull = p.mouth && p.mouth.length > 0;
   if (typeof scene !== 'undefined' && scene === 'clear') return 'win';
@@ -3660,7 +3667,7 @@ function drawText(o) {
 }
 const fmt = f => { const s = f / 60; return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor(s * 10 % 10)}`; };
 function drawHUD() {
-  const p = P, vw = view.vw, t = Loop.frame;
+  const p = P, vw = view.vw, t = Loop.frame; if (W.boss && W.boss.intro > 0) { FUN.boss.hud(g, txt, rrect, vw, view.vh); return; }
   const xw = (p.maxHp - 100) * .8;   // 최대 체력이 늘면 막대도 길어진다
   // 체력 바
   g.fillStyle = 'rgba(10,22,34,.72)'; rrect(g, 6, 6, 128 + xw, 30, 8); g.fill();
@@ -3695,15 +3702,15 @@ function drawHUD() {
   // 싸움터·열쇠 안내
   const lk = W.locks && W.locks.find(l => !l.open && l.x - P.x > -40 && l.x - P.x < 800), info = W.fight ? `남은 싸움 ${W.fight.waves.length - W.fight.wave}` : lk ? `열쇠 ${W.keys} / 3` : '';
   if (info) { g.fillStyle = 'rgba(10,22,34,.72)'; rrect(g, 6, 60, 72, 16, 7); g.fill(); txt(info, 42, 68.5, 10, '#ffe066'); }
-  FUN.hud(g, txt, rrect, 39, vw); if (scene !== 'clear') FUN.combo(g, txt, rrect, vw, 62 + ly);
+  FUN.hud(g, txt, rrect, 39, vw); if (scene !== 'clear') { FUN.combo(g, txt, rrect, vw, 62 + ly); FUN.boss.hud(g, txt, rrect, vw, view.vh); }
   // 보스 체력
-  if (W.boss) {
+  if (W.boss && !(W.boss.intro > 0)) {
     const b = W.boss, bw = Math.min(220, vw - 60), bx = vw / 2 - bw / 2, by = view.vh - 18;
     g.fillStyle = 'rgba(10,22,34,.78)'; rrect(g, bx - 6, by - 14, bw + 12, 25, 8); g.fill(); g.strokeStyle = 'rgba(255,224,102,.6)'; g.lineWidth = 1; g.stroke();
     txt(b.name, vw / 2, by - 6, 9, '#ffe066');
     g.fillStyle = 'rgba(0,0,0,.5)'; rrect(g, bx, by, bw, 6, 3); g.fill();
     const bg = g.createLinearGradient(0, by, 0, by + 6); bg.addColorStop(0, '#ffd27a'); bg.addColorStop(1, '#ff7a2a');
-    g.fillStyle = bg; rrect(g, bx, by, Math.max(3, bw * b.hp / b.max), 6, 3); g.fill();
+    const dx = FUN.boss.bar(g, rrect, bx, by, bw); g.fillStyle = bg; rrect(g, bx + dx, by, Math.max(3, bw * b.hp / b.max), 6, 3); g.fill();
   }
 }
 
@@ -4262,7 +4269,7 @@ function drawUI() {
     drawHUD();
     if (W.showHit) txt(`FPS ${Loop.fps} · ${P.state} · ${P.x.toFixed(0)},${P.y.toFixed(0)} · 입력 ${Input.device} · ×${ps}`, 8, 46, 8.5, '#c8ffe8', 'left');
   }
-  if (scene === 'pause') { g.fillStyle = 'rgba(10,22,32,.6)'; g.fillRect(0, 0, view.vw, view.vh); txt('일시정지', view.vw / 2, view.vh * .2, 26); txt(`${W.stage.id} ${W.stage.name} · ${areaLabel({ area: W.areaName })}`, view.vw / 2, view.vh * .2 + 23, 11); txt('기술 목록', view.vw / 2, view.vh * .66, 11, '#ffe066'); drawControls(view.vh * .66 + 15, true); }
+  if (scene === 'pause') { g.fillStyle = 'rgba(10,22,32,.35)'; g.fillRect(0, 0, view.vw, view.vh); }
   if (scene === 'clear' && W.rush) {
     g.fillStyle = 'rgba(10,22,32,.55)'; g.fillRect(0, 0, view.vw, view.vh); const r = W.rush, x = view.vw / 2, y = view.vh * .3, ok = Input.device === 'keyboard' ? 'Space' : Input.device === 'pad' ? 'A' : 'A 버튼';
     txt('보스 아홉을 모두 이겼어요!', x, y, 24, '#ffcc33'); txt(`기록 ${fmt(W.time)}  ·  최고 ${fmt(Save.data.rush[r.w])}`, x, y + 32, 12); if (r.rec && !r.first) txt('새 기록이에요!', x, y + 52, 13, '#ff9ad0'); txt(`${ok}: 타이틀로`, x, y + 78, 12, '#ffe066');
@@ -4598,6 +4605,11 @@ const MARKS = {
 const HBASE = new Map(), HARM = new Map(), HPIX = new Map();
 const heroPixels = n => { let v = HPIX.get(n); if (v) return v; const F = HERO_HD.frames[n], c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(HIMG, F.x, F.y, F.w, F.h, 0, 0, F.w, F.h); v = q.getImageData(0, 0, F.w, F.h); HPIX.set(n, v); return v; };
 // 갑옷을 입은 그림: 능력이 없으면 온몸, 능력이 있으면 그 능력의 모습을 살리려고 장갑과 다리 보호대만
+/** 필살기 장면의 큰 얼굴 */
+function ultFace(q, x, y, h) {
+  const n = ['charge2', 'guard0', 'idle'].find(k => HERO_HD.frames[k].gl), F = HERO_HD.frames[n]; if (!himgOK || !F) return; const c = heroBase(n, P.ability), k = h / 92; q.save(); q.imageSmoothingEnabled = false; q.translate(x, y);
+  if (c) q.drawImage(c, 0, 0, F.w, F.h, -F.gl[0] * k, -F.gl[1] * k, F.w * k, F.h * k); else q.drawImage(HIMG, F.x, F.y, F.w, F.h, -F.gl[0] * k, -F.gl[1] * k, F.w * k, F.h * k); q.restore();
+}
 function heroArmored(n, ab, m) {
   const k = n + ':' + (ab || '-') + ':' + m; let c = HARM.get(k); if (c) return c; if (HARM.size > 220) HARM.clear();
   const F = HERO_HD.frames[n], B = heroBase0(n, ab); c = document.createElement('canvas'); c.width = F.w; c.height = F.h; const q = c.getContext('2d', { willReadFrequently: true });
@@ -4832,11 +4844,12 @@ function renderHD() {
   else {
     const th = (THEMES[W.area.theme] || THEMES.sky);
     G0.globalCompositeOperation = 'source-over';
-    if (!(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) { const f = P.fs === undefined || P.fs > .98 ? 1 : Math.abs(P.fs) < .12 ? .12 : P.fs; if (f !== 1) { G0.save(); G0.translate(0, cy(P)); G0.scale(1, f); G0.translate(0, -cy(P)); drawKarbai(P); G0.restore(); } else drawKarbai(P); }
+    P.eyeM = W.ult ? [] : null;
+    if (W.ult || !(P.inv > 0 && P.state !== 'roll' && P.state !== 'guard' && (P.inv >> 2) % 2)) { const f = P.fs === undefined || P.fs > .98 ? 1 : Math.abs(P.fs) < .12 ? .12 : P.fs; if (f !== 1) { G0.save(); G0.translate(0, cy(P)); G0.scale(1, f); G0.translate(0, -cy(P)); drawKarbai(P); G0.restore(); } else drawKarbai(P); }
     const SO = () => { G0.globalCompositeOperation = 'source-over'; };
     lay(2, () => {
     PROP.drawFront(G0, camX, vw, Loop.frame);
-    drawHint();
+    drawHint(); FUN.boss.bubble(G0, txt, rrect);
     for (const s of W.shots) { SO(); if (s.ra) { G0.save(); G0.translate(cx(s), cy(s)); G0.rotate(s.ra); G0.translate(-cx(s), -cy(s)); drawShot(s); G0.restore(); } else drawShot(s); }
     SO();
     drawFX();
@@ -4851,6 +4864,8 @@ function renderHD() {
   }
   G0.setTransform(1, 0, 0, 1, 0, 0); G0.globalCompositeOperation = 'source-over'; G0.globalAlpha = 1;
   if (!title) HDR.drawTint(G0);
+  if (!title && W.ult && W.boss) { const E = P.eyeM, o = W.ult.o, q = E && E.length ? [E[0].a * E[1] + E[0].c * E[2] + E[0].e, E[0].b * E[1] + E[0].d * E[2] + E[0].f] : [(cx(P) - camX) * S, (P.y - camY) * S]; FUN.boss.drawUlt(G0, cv.width, cv.height, q, [(cx(o) - camX) * S, (cy(o) - camY) * S], S); G0.setTransform(1, 0, 0, 1, 0, 0); G0.globalAlpha = 1; }
+  const zm = !title && FUN.boss.zoom(); if (zm) { const w = cv.width, h = cv.height, k = zm[0], sw = w / k, sh = h / k, sx = clamp((zm[1] - camX) * S - sw / 2, 0, w - sw), sy = clamp((zm[2] - camY) * S - sh / 2, 0, h - sh); G0.imageSmoothingEnabled = false; G0.drawImage(cv, sx, sy, sw, sh, 0, 0, w, h); G0.imageSmoothingEnabled = true; }
   if (Loop.flash > 0 && !title) { G0.fillStyle = `rgba(255,250,230,${Math.min(.8, Loop.flash)})`; G0.fillRect(0, 0, cv.width, cv.height); }
   drawUI();
 }
@@ -4926,6 +4941,7 @@ function update() {
   }
   if (scene === 'rescue') { updateRescue(); return; }
   if (scene === 'album') { updateAlbum(); return; }
+  if (scene === 'title' && MENU.open) { titleTap = false; MENU.key(Input); return; }
   if (scene === 'title') {
     const un = openPages();
     for (const [k, d] of [['left', -1], ['right', 1]]) if (Input.pressed(k) && un.includes(PAGES[titleSel + d])) { titleSel += d; titleOpt = 0; sfx.flap(); }
@@ -4938,9 +4954,11 @@ function update() {
     return;
   }
   if (scene === 'clear') { FX.update(); if (W.cleared++ > 40 && (Input.pressed('a') || Input.pressed('start'))) { const nx = !W.rush && nextStage(W.stage.id); if (nx) playStage(nx); else toTitle(); } return; }
-  if (scene === 'pause') { for (const [k, d] of [['left', -1], ['right', 1]]) if (Input.pressed(k) && menuBtns[menuSel + d]) { pickMenu(menuSel + d); sfx.flap(); } if (Input.pressed('a')) { doMenu(menuBtns[menuSel].dataset.m); return; } }
+  if (scene === 'pause') { MENU.key(Input); return; }
   if (Input.pressed('start')) setPause(scene !== 'pause');
   if (scene !== 'play' || fadeTo) return;
+  if (W.ult) { Loop.frame++; W.time++; if (Loop.flash > 0) Loop.flash = Math.max(0, Loop.flash - .05); FUN.boss.ult(); FX.update(); if (Cam.t > 0) { Cam.t--; const k = Cam.a * Cam.t / Cam.d; Cam.sx = rnd(-k, k); Cam.sy = rnd(-k, k); } return; }
+  if (Input.pressed('b') && FUN.boss.tryUlt()) return;
   if (Loop.hitstop > 0) { Loop.hitstop--; return; }
   Loop.frame++; W.time++; if (Loop.flash > 0) Loop.flash = Math.max(0, Loop.flash - .05);
   PROP.update(); updatePlats(); updatePlayer(); updateWind(); updateBattles(); updateHazards(); updateStals(); updateEnemies(); updateBoss(); updateShots(); updateEShots(); updateItems(); FUN.update(); FX.update(); if (W.ink && ++W.ink.t >= W.ink.dur) W.ink = null;
@@ -4994,16 +5012,36 @@ addEventListener('keydown', () => Sound.init());
 
 const bPause = document.getElementById('bPause'), bMute = document.getElementById('bMute');
 function setPause(on) { if (scene === 'story') { endStory(); return; } if (scene === 'rescue') { endRescue(); return; } if (scene === 'album') { endAlbum(); return; } if (scene === 'clear') { toTitle(); return; } if (scene !== 'play' && scene !== 'pause') return; scene = on ? 'pause' : 'play'; bPause.textContent = on ? '계속하기' : '일시정지'; showMenu(on); }
-// 일시정지 메뉴: 계속하기 · 구역 처음부터 · 그만하고 제목으로
-const menuEl = document.getElementById('menu'), menuBtns = [...menuEl.querySelectorAll('button')]; let menuSel = 0;
-const pickMenu = i => { menuSel = i; menuBtns.forEach((b, j) => b.classList.toggle('on', j === i)); };
-function showMenu(on) { menuEl.hidden = !on; toastEl.classList.remove('show'); document.body.classList.toggle('paused', on); if (!on) return; pickMenu(0); const q = !W.rush && runOf(W.stage.id); document.getElementById('menuNote').textContent = W.rush ? '그만하면 다음에 첫 보스부터 다시 시작해요.' : q ? `그만해도 괜찮아요. 다음에 ${areaLabel(q)}부터 이어서 할 수 있어요.` : '아직 중간 저장 전이라, 그만하면 다음에 처음부터 시작해요.'; }
+// 일시정지 메뉴와 스테이지 고르기 (menu.js)
+const SPEEDS = [[.7, '느리게'], [.8, '보통'], [.9, '빠르게'], [1, '아주 빠르게']];
+const MENU = makeMenu({
+  sfx, toast: (...a) => toast(...a), init: () => Sound.init(), device: () => Input.device, act: k => doMenu(k), open: id => Save.data.unlocked.includes(id),
+  where: () => W.rush ? `보스 이어하기 ${W.rush.i + 1}/9` : `${W.stage.id} ${W.stage.name} · ${areaLabel({ area: W.areaName })}`,
+  goals: () => { if (W.rush) return null; const s = FUN.stars(W.stage.id); return [[s.coin, `코인 ${Math.floor(s.n / s.t * 100)}% / 80%`], [s.combo, `연속 ${W.tl.combo} / 10`], [s.safe, s.safe ? '안 쓰러지는 중' : `${W.tl.fell}번 쓰러짐`]]; },
+  ability: () => P && P.ability ? { name: elem(P.ability).name, help: abilityHelp(P.ability) } : null, abilities: () => Save.data.abilitiesSeen.filter(a => ABILITY[a]).map(a => ({ name: elem(a).name, help: abilityHelp(a) || '' })),
+  settings: () => ({ mute: Sound.muted, speed: (SPEEDS.find(q => q[0] === Loop.speed) || SPEEDS[1])[1], fs: !!document.fullscreenElement }),
+  stage: id => { const s = Save.data.stages[id] || {}, q = runOf(id); return { open: Save.data.unlocked.includes(id), name: STAGES[id].name, clear: !!s.clear, stars: starText(s.star || 0), run: q ? areaLabel(q) : '' }; },
+  rush: () => beaten() ? { ...[1, 2, 3, 4].reduce((o, k) => { const v = (Save.data.rush || {})[k]; if (v) o[k] = `최고 ${fmt(v)}`; return o; }, {}) } : null,
+  start: (id, fresh) => { titleOpt = 0; if (fresh) startStage(id); else playStage(id); }, startRush: k => startRush(k),
+});
+function showMenu(on) { toastEl.classList.remove('show'); document.body.classList.toggle('paused', on); if (!on) return MENU.close(); const q = !W.rush && runOf(W.stage.id); MENU.menu(W.rush ? '나가면 다음에 첫 보스부터 다시 시작해요.' : q ? `나가도 괜찮아요. 다음에 ${areaLabel(q)}부터 이어서 할 수 있어요.` : '아직 저장 전이에요. 나가기 전에 저장하기를 눌러 주세요.'); }
+/** 저장하기: 마지막 중간 저장 자리와 지금까지 모은 것을 남긴다 */
+function saveNow() {
+  if (W.rush) return MENU.menu('보스 이어하기는 끝까지 한 번에 해야 해요.', 'save'); const id = W.stage.id, R = Save.data.runs || (Save.data.runs = {});
+  saveRun(); if (!R[id]) { R[id] = { area: W.areaName, cp: W.cp || 0, time: W.time, crystals: [...W.crystals], ability: P ? P.ability : null, fun: FUN.pack() }; Save.data.last = id; Save.write(); }
+  sfx.fanfare(); let ok = false; try { ok = !!JSON.parse(localStorage.getItem(Save.key)).runs[id]; } catch (e) { } MENU.menu(ok ? `저장했어요! 다음에 ${areaLabel(R[id])}${R[id].cp ? '' : ' 처음'}부터 이어서 할 수 있어요.` : '이 기기에서는 저장할 수 없어요. 사생활 보호 모드인지 확인해 주세요.', 'save');
+}
 function doMenu(k) {
+  if (k === 'title') { MENU.close(); return; }
   if (scene !== 'pause') return;
-  if (k === 'quit') { saveRunTime(); scene = 'play'; bPause.textContent = '일시정지'; showMenu(false); toTitle(); fade = 1; return; }
+  if (k === 'save') return saveNow();
+  if (k === 'mute') { toggleMute(); return MENU.set('mute'); }
+  if (k === 'speed') { const i = SPEEDS.findIndex(q => q[0] === Loop.speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length][0]); return MENU.set('speed'); }
+  if (k === 'fs') { toggleFs(); setTimeout(() => { if (MENU.panel === 'pSet') MENU.set('fs'); }, 400); return; }
+  if (k === 'quit') { const at = W.rush ? `${W.rush.w}-1` : W.stage.id, r = W.rush; saveRunTime(); scene = 'play'; bPause.textContent = '일시정지'; showMenu(false); toTitle(); fade = 1; MENU.stages(at, r ? 5 : 0); return; }
   setPause(false); if (k === 'retry') { fade = 1; fadeTo = () => { P.hp = P.maxHp; P.mouth = []; loadArea(W.stage.id, W.areaName, true); }; }
 }
-menuEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { b.blur(); sfx.flap(); doMenu(b.dataset.m); } });
+document.getElementById('bStage').addEventListener('click', e => { e.currentTarget.blur(); Sound.init(); if (scene !== 'title') return; const id = PAGES[titleSel]; MENU.stages(id[0] === 'r' ? `${id[1]}-1` : id); });
 // 화면을 벗어나거나 끄면 기록을 남기고 멈춰 둔다
 document.addEventListener('visibilitychange', () => { if (!document.hidden) return; saveRunTime(); if (scene === 'play') setPause(true); });
 addEventListener('pagehide', saveRunTime);
@@ -5061,4 +5099,4 @@ armorButton();
 (document.fonts && document.fonts.load ? document.fonts.load('20px Jua').catch(() => { }) : Promise.resolve()).finally(() => { resize(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); }); });
 
 // 자동 테스트용 훅 (게임 진행에는 영향 없음)
-window.__karbai = { FUN, stageClear, playStage, runOf, doMenu, get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, startStory, story, startRescue, startAlbum, rescue, album, heroArmored, bareHero, endStory, startRush, crystalSum, goalMet, WEAR, get titleSel() { return titleSel; }, get armor() { return armorMask; }, set armor(m) { armorMask = m; }, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };
+window.__karbai = { FUN, MENU, stageClear, playStage, runOf, doMenu, get P() { return P; }, get W() { return W; }, get scene() { return scene; }, GFX, startStage, startStory, story, startRescue, startAlbum, rescue, album, heroArmored, bareHero, endStory, startRush, crystalSum, goalMet, WEAR, get titleSel() { return titleSel; }, get armor() { return armorMask; }, set armor(m) { armorMask = m; }, Save, STAGES, loadArea, Cam, KC, composeKarbai, HAIR, Input, spawnEnemy, view, heroFrame, Loop, step(n = 1, draw = true) { for (let i = 0; i < n; i++) update(); if (draw) render(); } };
